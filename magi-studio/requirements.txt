@@ -1,0 +1,6 @@
+# MAGI Studio UI (MAGI-1's own requirements are installed by setup.sh)
+gradio>=4.44,<6
+huggingface_hub>=0.24
+imageio[ffmpeg]
+pillow
+numpy

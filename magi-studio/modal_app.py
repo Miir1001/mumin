@@ -1,0 +1,36 @@
+"""Run MAGI Studio in the cloud on Modal (new accounts get free monthly credits).
+
+    pip install modal && modal setup
+    modal run modal_app.py::download      # one-time: fetch weights into a Modal volume
+    modal serve modal_app.py              # temporary URL while the command runs
+    modal deploy modal_app.py             # permanent URL; GPU only bills while someone is generating
+
+Uses an NVIDIA L4 (24 GB, supports FP8). Each container shuts down after 5 idle minutes.
+"""
+
+import subprocess
+
+import modal
+
+image = (
+    modal.Image.from_registry("sandai/magi:latest")
+    .run_commands("git clone --depth 1 https://github.com/SandAI-org/MAGI-1.git /studio/MAGI-1")
+    .pip_install("gradio>=4.44,<6", "huggingface_hub>=0.24", "imageio[ffmpeg]", "pillow")
+    .env({"MAGI_ROOT": "/studio/MAGI-1", "MAGI_WEIGHTS": "/weights", "MAGI_OUTPUTS": "/weights/outputs"})
+    .add_local_dir(".", "/studio/app", ignore=["MAGI-1", "weights", "outputs", "__pycache__"])
+)
+weights = modal.Volume.from_name("magi-weights", create_if_missing=True)
+app = modal.App("magi-studio", image=image)
+
+
+@app.function(volumes={"/weights": weights}, timeout=3600)
+def download(model: str = "4.5B-distill-fp8"):
+    subprocess.run(["python", "/studio/app/download_weights.py", "--model", model, "--dest", "/weights"], check=True)
+    weights.commit()
+
+
+@app.function(gpu="L4", volumes={"/weights": weights}, timeout=3600, scaledown_window=300, max_containers=1)
+@modal.concurrent(max_inputs=50)
+@modal.web_server(7860, startup_timeout=300)
+def ui():
+    subprocess.Popen(["python", "/studio/app/app.py", "--port", "7860"], cwd="/studio/app")
