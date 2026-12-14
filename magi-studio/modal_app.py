@@ -15,7 +15,9 @@ import modal
 image = (
     modal.Image.from_registry("sandai/magi:latest", add_python="3.12")
     .run_commands("git clone --depth 1 https://github.com/SandAI-org/MAGI-1.git /studio/MAGI-1")
-    .pip_install("gradio>=4.44,<6", "huggingface_hub>=0.24", "imageio[ffmpeg]", "pillow")
+    # The base image's pip.conf points at a mirror Modal can't reach; ignore it so installs don't stall.
+    .env({"PIP_CONFIG_FILE": "/dev/null"})
+    .pip_install("gradio==5.50.0", "huggingface_hub>=0.24,<2", "imageio[ffmpeg]", "pillow")
     # The UI runs on Modal's Python 3.12; MAGI-1 itself runs on the image's Python 3.10 with its torch build.
     .env({"MAGI_PYTHON": "/usr/bin/python3.10", "MAGI_ROOT": "/studio/MAGI-1", "MAGI_WEIGHTS": "/weights", "MAGI_OUTPUTS": "/weights/outputs"})
     .add_local_dir(".", "/studio/app", ignore=["MAGI-1", "weights", "outputs", "__pycache__"])
