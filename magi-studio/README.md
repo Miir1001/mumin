@@ -8,6 +8,12 @@ A free, self-hosted web app for making videos with **[MAGI-1](https://github.com
 - Picks the fastest model your GPU supports
 - **Preview mode:** with no GPU it still runs and makes placeholder clips, so you can try the UI on any laptop
 
+## 100% free option (no card): Google Colab
+
+MAGI-1 can't run on free GPUs, so `free_colab.ipynb` runs a lighter open-source model, [CogVideoX-2B](https://huggingface.co/THUDM/CogVideoX-2b), on Google Colab's free T4 GPU. It is text-to-video only and lower quality than MAGI-1, but costs nothing.
+
+**[Open in Colab](https://colab.research.google.com/github/miir1001/mumin/blob/claude/eager-ptolemy-vcls9d/magi-studio/free_colab.ipynb)**, choose **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**. The last cell prints a `gradio.live` link that works while the Colab tab runs.
+
 ## What hardware you need
 
 MAGI-1 is a large model. Real generation needs an **NVIDIA GPU with CUDA**:
@@ -64,7 +70,7 @@ The first start downloads the weights into `./weights`.
 
 No cloud gives free GPUs that can run MAGI-1 with no limits. These are the cheapest workable routes:
 
-**Modal (free monthly credits, best fit).** New accounts get free monthly credit, which covers many hours on an L4 GPU. You pay only while a video is being generated; the server shuts itself down after 5 idle minutes.
+**Modal (free monthly credits, best fit).** Modal requires a payment card on the account before it runs GPUs. New accounts get free monthly credit, which covers many hours on an L4 GPU. You pay only while a video is being generated; the server shuts itself down after 5 idle minutes.
 
 ```bash
 pip install modal
