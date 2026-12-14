@@ -55,14 +55,12 @@ def gallery():
 
 
 def status_text():
-    cap = runner.gpu_capability()
+    info = runner.gpu_info()
     lines = []
-    if cap is None:
+    if info is None:
         lines.append("**GPU:** none detected - the app runs in *preview mode* (placeholder clips).")
     else:
-        import torch
-        name = torch.cuda.get_device_name(0)
-        mem = torch.cuda.get_device_properties(0).total_memory / 1024**3
+        name, mem, cap = info
         lines.append(f"**GPU:** {name} ({mem:.0f} GB, sm{cap[0]}{cap[1]})")
     lines.append(f"**MAGI-1 source:** {'found' if (runner.MAGI_ROOT / 'inference').exists() else 'missing - run setup.sh'}")
     ready = [k for k in MODELS if runner.weights_ready(k)]

@@ -13,10 +13,11 @@ import subprocess
 import modal
 
 image = (
-    modal.Image.from_registry("sandai/magi:latest")
+    modal.Image.from_registry("sandai/magi:latest", add_python="3.12")
     .run_commands("git clone --depth 1 https://github.com/SandAI-org/MAGI-1.git /studio/MAGI-1")
     .pip_install("gradio>=4.44,<6", "huggingface_hub>=0.24", "imageio[ffmpeg]", "pillow")
-    .env({"MAGI_ROOT": "/studio/MAGI-1", "MAGI_WEIGHTS": "/weights", "MAGI_OUTPUTS": "/weights/outputs"})
+    # The UI runs on Modal's Python 3.12; MAGI-1 itself runs on the image's Python 3.10 with its torch build.
+    .env({"MAGI_PYTHON": "/usr/bin/python3.10", "MAGI_ROOT": "/studio/MAGI-1", "MAGI_WEIGHTS": "/weights", "MAGI_OUTPUTS": "/weights/outputs"})
     .add_local_dir(".", "/studio/app", ignore=["MAGI-1", "weights", "outputs", "__pycache__"])
 )
 weights = modal.Volume.from_name("magi-weights", create_if_missing=True)
@@ -25,7 +26,8 @@ app = modal.App("magi-studio", image=image)
 
 @app.function(volumes={"/weights": weights}, timeout=3600)
 def download(model: str = "4.5B-distill-fp8"):
-    subprocess.run(["python", "/studio/app/download_weights.py", "--model", model, "--dest", "/weights"], check=True)
+    subprocess.run(["python", "download_weights.py", "--model", model, "--dest", "/weights"],
+                   check=True, cwd="/studio/app")
     weights.commit()
 
 

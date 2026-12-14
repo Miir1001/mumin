@@ -19,17 +19,27 @@ MAGI_ROOT = Path(os.environ.get("MAGI_ROOT", STUDIO_DIR / "MAGI-1")).resolve()
 WEIGHTS_DIR = Path(os.environ.get("MAGI_WEIGHTS", STUDIO_DIR / "weights")).resolve()
 OUTPUT_DIR = Path(os.environ.get("MAGI_OUTPUTS", STUDIO_DIR / "outputs")).resolve()
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+# Python interpreter that has MAGI-1's dependencies (torch, flash-attn...). May differ from the UI's.
+MAGI_PYTHON = os.environ.get("MAGI_PYTHON", sys.executable)
+
+
+def gpu_info():
+    """Return (name, memory_gb, (major, minor)) of GPU 0, or None. Uses nvidia-smi, so torch is optional."""
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,memory.total,compute_cap", "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=10, check=True,
+        ).stdout.strip().splitlines()[0]
+        name, mem, cap = [x.strip() for x in out.split(",")]
+        major, minor = cap.split(".")
+        return name, float(mem) / 1024, (int(major), int(minor))
+    except Exception:
+        return None
 
 
 def gpu_capability():
-    try:
-        import torch
-
-        if torch.cuda.is_available():
-            return torch.cuda.get_device_capability(0)
-    except Exception:
-        pass
-    return None
+    info = gpu_info()
+    return info[2] if info else None
 
 
 def weights_ready(model_key):
@@ -77,7 +87,7 @@ def run_magi(mode, prompt, model_key, *, image_path=None, video_path=None, **set
     out = OUTPUT_DIR / f"{time.strftime('%Y%m%d_%H%M%S')}_{mode}.mp4"
     cfg_path = build_config(model_key, **settings)
     cmd = [
-        sys.executable, "inference/pipeline/entry.py",
+        MAGI_PYTHON, "inference/pipeline/entry.py",
         "--config_file", cfg_path, "--mode", mode, "--prompt", prompt, "--output_path", str(out),
     ]
     if mode == "i2v":
