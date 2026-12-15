@@ -155,7 +155,7 @@ export class TourStage {
     this.object.scale.setScalar(1.2);
     this.scene.add(this.object);
 
-    new FontLoader().load("/fonts/helvetiker_bold.typeface.json", (font) => {
+    new FontLoader().load("fonts/helvetiker_bold.typeface.json", (font) => {
       if (this.disposed) return;
       this.font = font;
       if (this.current >= 0) this.showWord(this.current);
