@@ -6,6 +6,7 @@ import { cache } from "react";
 import { BusinessCard } from "@/components/business/business-card";
 import { BusinessProfile } from "@/components/profile/business-profile";
 import { getBusiness, searchBusinesses } from "@/lib/api";
+import { ProfileView } from "@/components/business/tracking";
 import { pageLinks } from "@/lib/page-metadata";
 
 type Props = PageProps<"/[locale]/business/[slug]">;
@@ -39,6 +40,7 @@ export default async function BusinessPage({ params }: Props) {
   ).then((found) => found.results.filter((b) => b.slug !== slug).slice(0, 4), () => []);
   return (
     <div className="shell py-6 lg:py-10">
+      <ProfileView slug={slug} />
       <BusinessProfile business={business} />
       {similar.length > 0 && (
         <section className="mt-16 border-t border-line pt-12">

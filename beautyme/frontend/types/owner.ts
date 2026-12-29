@@ -1,3 +1,5 @@
+import type { PlanCode } from "@/types/billing";
+
 export type StepId = "identity" | "location" | "contact" | "services" | "media" | "hours";
 export type MediaKind = "LOGO" | "COVER" | "INTERIOR" | "PORTFOLIO";
 export type OwnerMedia = { id: number; kind: MediaKind; url: string; width: number; height: number };
@@ -34,7 +36,13 @@ export type OwnerBusiness = {
   media: OwnerMedia[];
   missing: { step: StepId; code: string }[];
   updated_at: string;
+  plan: PlanCode;
+  /** Interior and portfolio photos together. */
+  max_photos: number;
 };
+
+export type OwnerOffer = { id: number; title: string; text: string; valid_until: string };
+export type OwnerManagers = { limit: number; managers: { id: number; full_name: string; phone: string }[] };
 
 export type OwnerEmployee = {
   id: number; name: string; specialty: string; services: number[];

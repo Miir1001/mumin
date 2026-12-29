@@ -28,6 +28,8 @@ INSTALLED_APPS = [
     "apps.businesses",
     "apps.administration",
     "apps.services",
+    "apps.billing",
+    "apps.analytics",
 ]
 
 MIDDLEWARE = [
@@ -72,11 +74,23 @@ CSRF_TRUSTED_ORIGINS = os.environ.get(
 
 # Rate limits are counted in the database so every server process shares them.
 CACHES = {
-    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache_table"}
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache_table",
+        # The default of 300 would push out rate limits that are still counting.
+        "OPTIONS": {"MAX_ENTRIES": 200_000},
+    }
 }
 
 # Dotted path of a function (phone, text). Without one, no code can be sent.
 SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "apps.notifications.sms.console" if DEBUG else "")
+
+# Payment providers. One without all its keys is not offered, and its webhook refuses every call.
+SITE_URL = os.environ.get("SITE_URL", CSRF_TRUSTED_ORIGINS[0] if CSRF_TRUSTED_ORIGINS else "")
+PAYME = {name: os.environ.get(f"PAYME_{name}", "") for name in ("MERCHANT_ID", "KEY")}
+PAYME_CHECKOUT_URL = os.environ.get("PAYME_CHECKOUT_URL", "https://checkout.paycom.uz")
+CLICK = {
+    name: os.environ.get(f"CLICK_{name}", "") for name in ("SERVICE_ID", "MERCHANT_ID", "SECRET_KEY")
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.environ.get("MEDIA_ROOT", BASE_DIR / "media")
@@ -92,6 +106,7 @@ REST_FRAMEWORK = {
     # The strict limits are per phone number.
     "DEFAULT_THROTTLE_RATES": {
         "code_ip": "30/hour", "login_ip": "100/hour", "login_phone": "15/hour", "upload": "200/hour",
+        "events": "300/min",
     },
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PAGINATION_CLASS": "apps.businesses.pagination.PagePagination",

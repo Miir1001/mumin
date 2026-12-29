@@ -5,6 +5,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { BusinessPreview } from "@/components/business/business-preview";
 import { Dialog } from "@/components/ui/dialog";
 import { cx } from "@/lib/cx";
+import { track } from "@/lib/track";
 import type { Business } from "@/types/business";
 
 /** Override with a different handler to change what opening a listing does. */
@@ -34,7 +35,7 @@ export function PreviewTrigger({ business, className }: { business: Business; cl
   return (
     <button
       type="button"
-      onClick={() => open(business)}
+      onClick={() => { track(business, "PREVIEW"); open(business); }}
       aria-label={t("openLabel", { name: business.name })}
       className={cx("text-left after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ink", className)}
     >

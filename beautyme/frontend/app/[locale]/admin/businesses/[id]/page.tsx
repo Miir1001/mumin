@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { getPlans } from "@/lib/api";
 import { formatDate, formatPhone } from "@/lib/format";
 import { ownerRequest } from "@/lib/server-session";
 import type { AdminBusiness } from "@/types/admin";
@@ -27,9 +28,9 @@ export default async function AdminBusinessPage({ params }: Props) {
   const { locale: raw, id } = await params;
   const locale = raw as Locale;
   if (!/^\d{1,9}$/.test(id)) notFound();
-  const [t, owner, missing, b] = await Promise.all([
+  const [t, owner, missing, b, plans] = await Promise.all([
     getTranslations("admin"), getTranslations("owner"), getTranslations("onboarding.missing"),
-    ownerRequest<AdminBusiness>(`owner/businesses/${id}`, locale, `/admin/businesses/${id}`),
+    ownerRequest<AdminBusiness>(`owner/businesses/${id}`, locale, `/admin/businesses/${id}`), getPlans(),
   ]);
   if (!b) notFound();
   const flags = b.flags.filter((flag) => !flag.resolved_at);
@@ -38,7 +39,7 @@ export default async function AdminBusinessPage({ params }: Props) {
     <>
       <PageTitle
         title={b.name}
-        note={<span className="flex flex-wrap items-center gap-2"><StatusBadge status={b.publication_status} label={owner(b.is_withheld ? "status.CHECKING" : `status.${b.publication_status}`)} />{b.is_sample && <Badge>{t("sample")}</Badge>}{t("businesses.created")}: {formatDate(b.created_at, true)}</span>}
+        note={<span className="flex flex-wrap items-center gap-2"><StatusBadge status={b.publication_status} label={owner(b.is_withheld ? "status.CHECKING" : `status.${b.publication_status}`)} />{b.is_sample && <Badge>{t("sample")}</Badge>}{b.plan !== "FREE" && <Badge tone="accent">{plans?.find((p) => p.code === b.plan)?.names[locale] ?? b.plan}</Badge>}{t("businesses.created")}: {formatDate(b.created_at, true)}</span>}
         actions={(
           <>
             <Link href={`/admin/businesses/${b.id}/edit`} className={buttonClasses("primary")}>{t("businesses.edit")}</Link>

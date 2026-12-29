@@ -10,8 +10,9 @@ const kinds: Record<MarkerKind, string> = {
 };
 
 /**
- * Price marker for MapLibre's HTML markers. Sponsored markers carry a text
- * label as well as a color so paid pins are never mistaken for organic ones.
+ * Price marker for MapLibre's HTML markers. "sponsored" is a paid map position,
+ * "premium" a business that pays for something else. Both carry a text label as
+ * well as a color, so they are never mistaken for organic ones.
  */
 export function MapMarker({ kind, price, name, sponsoredLabel, selected, className, ...props }: ComponentProps<"button"> & {
   kind: MarkerKind; price: string; name: string; sponsoredLabel?: string; selected?: boolean;
@@ -26,7 +27,7 @@ export function MapMarker({ kind, price, name, sponsoredLabel, selected, classNa
       <span className={cx("rounded-full border px-3 py-1 text-center text-sm leading-tight font-semibold whitespace-nowrap shadow-card transition-transform", kinds[kind], selected && "scale-110 ring-2 ring-accent")}>
         <span className="sr-only">{name}, </span>
         {price}
-        {kind === "sponsored" && <span className="block text-[0.6875rem] font-medium">{sponsoredLabel}</span>}
+        {kind !== "standard" && <span className="block text-[0.6875rem] font-medium">{sponsoredLabel}</span>}
       </span>
     </button>
   );

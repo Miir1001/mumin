@@ -28,3 +28,8 @@ export function formatDate(iso: string, withTime = false): string {
   const [date, time] = new Date(Date.parse(iso) + 5 * 3_600_000).toISOString().split("T");
   return `${date.split("-").reverse().join(".")}${withTime ? ` ${time.slice(0, 5)}` : ""}`;
 }
+
+/** A calendar day in Tashkent as 2026-12-28, today or some days later. For date fields. */
+export function tashkentDay(later = 0): string {
+  return new Date(Date.now() + (5 + later * 24) * 3_600_000).toISOString().slice(0, 10);
+}

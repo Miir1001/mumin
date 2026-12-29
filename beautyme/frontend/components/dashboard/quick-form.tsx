@@ -14,11 +14,13 @@ export type QuickField = {
   label: string;
   hint?: string;
   /** Empty means null for "number" and for a select with an empty option. */
-  type?: "text" | "tel" | "email" | "password" | "number" | "textarea" | "select" | "checkbox";
+  type?: "text" | "tel" | "email" | "password" | "number" | "textarea" | "select" | "checkbox" | "date";
   value?: string | number | boolean | null;
   options?: { value: string; label: string }[];
   autoComplete?: string;
   maxLength?: number;
+  min?: string;
+  max?: string;
 };
 
 type Request = {
@@ -71,7 +73,7 @@ export function QuickForm({ method = "POST", path, fields = [], extra, wrap, con
   return (
     <form id={submit.formId} onSubmit={run} onChange={() => setSaved(false)} noValidate className="grid gap-5">
       {alert && <FormAlert>{alert}</FormAlert>}
-      {fields.map(({ name, label, hint, type = "text", value, options, autoComplete = "off", maxLength }) => {
+      {fields.map(({ name, label, hint, type = "text", value, options, autoComplete = "off", maxLength, min, max }) => {
         const error = submit.fieldError(name);
         if (type === "checkbox") {
           return (
@@ -87,7 +89,7 @@ export function QuickForm({ method = "POST", path, fields = [], extra, wrap, con
         if (type === "textarea") return <TextArea key={name} {...common} maxLength={maxLength} />;
         return (
           <TextField
-            key={type === "password" ? `${name}${round}` : name} {...common} autoComplete={autoComplete} maxLength={maxLength}
+            key={type === "password" ? `${name}${round}` : name} {...common} autoComplete={autoComplete} maxLength={maxLength} min={min} max={max}
             {...(type === "number" ? { inputMode: "decimal" as const } : { type })}
           />
         );

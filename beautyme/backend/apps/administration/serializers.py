@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.accounts.models import User
 from apps.accounts.phone import PhoneField
+from apps.billing.models import SubscriptionPlan
 from apps.businesses.change_views import ChangeRequestSerializer
 from apps.businesses.models import Business, BusinessOwner
 from apps.businesses.text import to_latin
@@ -23,12 +24,13 @@ class BusinessRow(serializers.ModelSerializer):
     district_names = serializers.SerializerMethodField()
     owner_name = serializers.CharField(allow_null=True)
     is_withheld = serializers.BooleanField()
+    plan = serializers.CharField(source="plan_code")
 
     class Meta:
         model = Business
         fields = ["id", "name", "slug", "category_names", "district_names", "owner_name",
                   "publication_status", "is_withheld", "is_phone_verified", "is_identity_verified",
-                  "is_ownership_verified", "is_sample", "created_at"]
+                  "is_ownership_verified", "is_sample", "created_at", "plan"]
 
     def get_district_names(self, business) -> dict | None:
         return business.location.district.names if hasattr(business, "location") else None
@@ -41,6 +43,7 @@ class BusinessFilters(serializers.Serializer):
     status = serializers.ChoiceField(Business.Status.choices, required=False)
     verified = serializers.ChoiceField(["phone", "identity", "ownership", "none"], required=False)
     withheld = serializers.BooleanField(required=False)
+    plan = serializers.ChoiceField(SubscriptionPlan.Code.choices, required=False)
 
 
 class StatusAction(serializers.Serializer):
@@ -146,9 +149,11 @@ class CityAdmin(serializers.ModelSerializer):
 class AdminChangeRequest(ChangeRequestSerializer):
     requested_by_name = serializers.CharField(source="requested_by.full_name")
     requested_by_phone = serializers.CharField(source="requested_by.phone_number")
+    is_priority = serializers.BooleanField(default=False)
 
     class Meta(ChangeRequestSerializer.Meta):
-        fields = [*ChangeRequestSerializer.Meta.fields, "requested_by_name", "requested_by_phone"]
+        fields = [*ChangeRequestSerializer.Meta.fields, "requested_by_name", "requested_by_phone",
+                  "is_priority"]
 
 
 class Decision(serializers.Serializer):

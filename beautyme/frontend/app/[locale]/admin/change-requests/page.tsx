@@ -3,12 +3,13 @@ import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/dashboard/dashboard-shell";
 import { ChangeCard } from "@/components/changes/change-card";
+import { FilterLinks } from "@/components/dashboard/filter-links";
 import { PageLinks } from "@/components/dashboard/page-links";
 import { FormDialog } from "@/components/dashboard/quick-form";
+import { Badge } from "@/components/ui/badge";
 import { StateMessage } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
 import { getFilterOptions } from "@/lib/filter-options";
-import { cx } from "@/lib/cx";
 import { formatPhone } from "@/lib/format";
 import { firstValues, ownerRequest } from "@/lib/server-session";
 import type { AdminChangeRequest, Page } from "@/types/admin";
@@ -35,17 +36,12 @@ export default async function AdminChangeRequests({ params, searchParams }: Prop
   return (
     <>
       <PageTitle title={t("nav.requests")} />
-      <nav aria-label={t("businesses.status")} className="mb-6">
-        <ul className="scroll-strip relative -mx-4 flex gap-2 px-4 sm:mx-0 sm:px-0">
-          {[undefined, ...STATUSES].map((s) => (
-            <li key={s ?? "all"} className="shrink-0">
-              <Link href={s ? `${path}?status=${s}` : path} aria-current={s === status ? "page" : undefined} className={cx("inline-flex min-h-10 items-center rounded-control border px-4 text-sm font-medium", s === status ? "border-ink bg-ink text-white" : "border-control bg-canvas hover:border-ink")}>
-                {s ? changes(`status.${s}`) : t("all")}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <FilterLinks
+        label={t("businesses.status")}
+        items={[undefined, ...STATUSES].map((s) => ({
+          key: s ?? "all", label: s ? changes(`status.${s}`) : t("all"), href: s ? `${path}?status=${s}` : path, active: s === status,
+        }))}
+      />
       {requests.length === 0 && <div className="rounded-card border border-line bg-canvas"><StateMessage headingLevel="h2" kind="empty" title={changes("emptyTitle")} body={changes("emptyBody")} /></div>}
       <div className="grid gap-4">
         {requests.map((change) => {
@@ -55,6 +51,7 @@ export default async function AdminChangeRequests({ params, searchParams }: Prop
             <ChangeCard
               key={change.id} change={change} districts={districts} by={t("requests.by", { name: change.requested_by_name, phone: formatPhone(change.requested_by_phone) })}
               title={<Link href={`/admin/businesses/${change.business_id}`} className="underline underline-offset-4">{change.business_name}</Link>}
+              badge={change.is_priority && <Badge tone="accent">{t("requests.priority")}</Badge>}
             >
               {(change.status === "PENDING" || change.status === "INFO_REQUESTED") && (
                 <>

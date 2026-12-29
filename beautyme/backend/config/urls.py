@@ -8,6 +8,8 @@ urlpatterns = [
     path("api/v1/", include("apps.categories.urls")),
     path("api/v1/", include("apps.businesses.urls")),
     path("api/v1/", include("apps.administration.urls")),
+    path("api/v1/", include("apps.billing.urls")),
+    path("api/v1/", include("apps.analytics.urls")),
 ]
 
 # Development only: static() returns nothing when DEBUG is off.

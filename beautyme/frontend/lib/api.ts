@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { Site } from "@/types/admin";
+import type { Placement, Plan } from "@/types/billing";
 import type { Business, BusinessProfile, Category, DayHours, District } from "@/types/business";
 
 type Names = Record<Locale, string>;
@@ -8,13 +9,14 @@ type Names = Record<Locale, string>;
 type ApiBusiness = {
   slug: string; name: string; category: string; category_names: Names; district_names: Names;
   lat: number; lng: number; distance_km: number; rating: number | null; review_count: number;
-  cover_url: string; hours: DayHours[]; is_identity_verified: boolean; is_sponsored: boolean; is_sample: boolean;
+  cover_url: string; hours: DayHours[]; is_identity_verified: boolean; is_sponsored: boolean; promoted_in: Placement | ""; is_sample: boolean;
   services: { id: number; names: Names; description: string; price: number; duration_minutes: number }[];
 };
 
 type ApiProfile = ApiBusiness & {
   description: string; address: string; phone: string; telegram: string; instagram: string; website: string;
   logo_url: string; photos: string[]; employees: BusinessProfile["employees"];
+  offers: { id: number; title: string; text: string; valid_until: string }[];
 };
 
 export type Interpreted = {
@@ -62,6 +64,7 @@ export function toBusiness(raw: ApiBusiness, locale: Locale): Business {
     hours: raw.hours,
     isIdentityVerified: raw.is_identity_verified,
     isSponsored: raw.is_sponsored,
+    promotedIn: raw.promoted_in,
     isSample: raw.is_sample,
   };
 }
@@ -99,6 +102,7 @@ export async function getBusiness(slug: string, locale: Locale): Promise<Busines
     ...toBusiness(raw, locale),
     description: raw.description, address: raw.address, phone: raw.phone, telegram: raw.telegram,
     instagram: raw.instagram, website: raw.website, logoUrl: raw.logo_url, photos: raw.photos, employees: raw.employees,
+    offers: raw.offers.map(({ valid_until, ...offer }) => ({ ...offer, validUntil: valid_until })),
   };
 }
 
@@ -107,6 +111,9 @@ const reference: RequestInit = { cache: "no-store" };
 
 /** Null on failure: the built-in texts are a fine homepage. */
 export const getSite = cache(() => request<Site>("site", {}, reference).catch(() => null));
+
+/** Null on failure: the page then leaves the prices out rather than showing old ones. */
+export const getPlans = cache(() => request<Plan[]>("plans", {}, reference).catch(() => null));
 
 export const getCategories = cache(async (locale: Locale): Promise<Category[]> => {
   const data = await request<{ slug: string; names: Names; business_count: number; children: { slug: string; names: Names }[] }[]>("categories", {}, reference);

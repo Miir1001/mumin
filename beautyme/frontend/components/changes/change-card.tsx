@@ -10,8 +10,8 @@ const tones: Record<ChangeRequest["status"], BadgeTone> = {
 };
 
 /** One request with the public value next to the proposed one. Owners and the Super Admin see the same. */
-export function ChangeCard({ change, districts, title, by, children }: {
-  change: ChangeRequest; districts: District[]; title: ReactNode; by?: string; children?: ReactNode;
+export function ChangeCard({ change, districts, title, by, badge, children }: {
+  change: ChangeRequest; districts: District[]; title: ReactNode; by?: string; badge?: ReactNode; children?: ReactNode;
 }) {
   const t = useTranslations("changes");
   return (
@@ -21,7 +21,7 @@ export function ChangeCard({ change, districts, title, by, children }: {
           <h2 className="font-semibold break-words">{t(`field.${change.field_name}`)}: {title}</h2>
           <p className="mt-0.5 text-sm text-muted">{by && <>{by}. </>}{t("sent", { date: formatDate(change.created_at, true) })}</p>
         </div>
-        <Badge tone={tones[change.status]}>{t(`status.${change.status}`)}</Badge>
+        <span className="flex gap-1.5">{badge}<Badge tone={tones[change.status]}>{t(`status.${change.status}`)}</Badge></span>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Value label={t("current")} value={change.old_value} districts={districts} />

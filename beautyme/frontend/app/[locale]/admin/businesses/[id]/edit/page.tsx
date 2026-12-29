@@ -6,10 +6,12 @@ import { notFound } from "next/navigation";
 import { BusinessEditor } from "@/components/editor/business-editor";
 import { buttonClasses } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { getPlans } from "@/lib/api";
 import { getFilterOptions } from "@/lib/filter-options";
+import { offersIn } from "@/lib/plans";
 import { ownerRequest } from "@/lib/server-session";
 import type { AdminBusiness } from "@/types/admin";
-import type { OwnerEmployee } from "@/types/owner";
+import type { OwnerEmployee, OwnerOffer } from "@/types/owner";
 
 type Props = PageProps<"/[locale]/admin/businesses/[id]/edit">;
 
@@ -23,17 +25,18 @@ export default async function AdminEditBusiness({ params }: Props) {
   const locale = raw as Locale;
   if (!/^\d{1,9}$/.test(id)) notFound();
   const here = `/admin/businesses/${id}/edit`;
-  const [t, business, employees, options] = await Promise.all([
+  const [t, business, employees, offers, options, plans] = await Promise.all([
     getTranslations("admin.businesses"),
     ownerRequest<AdminBusiness>(`owner/businesses/${id}`, locale, here),
     ownerRequest<OwnerEmployee[]>(`owner/businesses/${id}/employees`, locale, here),
-    getFilterOptions(locale),
+    ownerRequest<OwnerOffer[]>(`owner/businesses/${id}/offers`, locale, here),
+    getFilterOptions(locale), getPlans(),
   ]);
   if (!business) notFound();
   return (
     <>
       <PageTitle title={business.name} actions={<Link href={`/admin/businesses/${id}`} className={buttonClasses("secondary")}>{t("overview")}</Link>} />
-      <BusinessEditor initial={business} employees={employees ?? []} options={options} asAdmin />
+      <BusinessEditor initial={business} employees={employees ?? []} offers={offers ?? []} offersAllowed={offersIn(plans, business.plan)} options={options} asAdmin />
     </>
   );
 }

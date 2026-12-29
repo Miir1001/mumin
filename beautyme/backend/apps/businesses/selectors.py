@@ -6,7 +6,6 @@ from django.contrib.gis.measure import D
 from django.contrib.postgres.search import TrigramWordSimilarity
 from django.db.models import (
     BooleanField,
-    Case,
     Exists,
     ExpressionWrapper,
     F,
@@ -15,11 +14,12 @@ from django.db.models import (
     OuterRef,
     Q,
     Value,
-    When,
 )
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
+from apps.billing.models import Placement
+from apps.billing.placements import with_placements
 from apps.locations.models import City, District
 from apps.services.models import BusinessService
 
@@ -79,6 +79,19 @@ def interpret(params: dict) -> ParsedQuery:
     return parsed
 
 
+def _paid_places(params: dict, parsed: ParsedQuery) -> list[str]:
+    """Which placements count in this list. Only "recommended" has paid positions."""
+    if parsed.sort not in (None, "recommended"):
+        return []
+    if params.get("placement"):
+        return [params["placement"]]
+    if params.get("bbox"):
+        return [Placement.MAP]
+    if parsed.words:
+        return [Placement.SEARCH]
+    return [Placement.CATEGORY, Placement.FEATURED] if params.get("category") else [Placement.FEATURED]
+
+
 def search_businesses(params: dict, parsed: ParsedQuery):
     if "lat" in params:
         origin = Point(params["lng"], params["lat"], srid=4326)
@@ -110,8 +123,7 @@ def search_businesses(params: dict, parsed: ParsedQuery):
         found = found.filter(rating_average__gte=params["min_rating"])
     if params.get("verified"):
         found = found.filter(is_identity_verified=True)
-    if params.get("sponsored"):
-        found = found.filter(sponsored_until__gt=timezone.now())
+    found = with_placements(found, _paid_places(params, parsed))
     if parsed.open:
         found = found.filter(_open_filter(parsed.open))
 
@@ -133,6 +145,9 @@ def search_businesses(params: dict, parsed: ParsedQuery):
             Q(search_text__contains=word) | Q(**{f"{alias}__gte": _TYPO_SIMILARITY})
         )
 
+    if params.get("placement"):
+        # Everyone paid the same, so the order changes from visit to visit.
+        return found.exclude(promoted_in="").order_by("?")
     return _ordered(found, parsed.sort or "recommended")
 
 
@@ -155,13 +170,10 @@ def _ordered(found, sort: str):
     rating = Coalesce(F("rating_average"), Value(_PRIOR_RATING), output_field=FloatField())
     reviews = ExpressionWrapper(F("review_count") * 1.0, output_field=FloatField())
     return found.annotate(
-        sponsored_now=Case(
-            When(sponsored_until__gt=timezone.now(), then=True),
-            default=False, output_field=BooleanField(),
-        ),
+        is_promoted=ExpressionWrapper(~Q(promoted_in=""), output_field=BooleanField()),
         score=ExpressionWrapper(
             (rating * reviews + _PRIOR_RATING * _PRIOR_REVIEWS) / (reviews + _PRIOR_REVIEWS)
             - ExpressionWrapper(F("distance"), output_field=FloatField()) / 1000 * 0.02,
             output_field=FloatField(),
         ),
-    ).order_by("-sponsored_now", "-score", "pk")
+    ).order_by("-is_promoted", "-score", "pk")

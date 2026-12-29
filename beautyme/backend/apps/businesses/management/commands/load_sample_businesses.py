@@ -7,6 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
+from apps.billing.models import AdCampaign, Placement
 from apps.businesses.models import Business, BusinessLocation, BusinessWorkingHour
 from apps.categories.models import BusinessCategory
 from apps.locations.models import District
@@ -93,7 +94,6 @@ class Command(BaseCommand):
                 publication_status=Business.Status.PUBLISHED,
                 published_at=timezone.make_aware(datetime.fromisoformat(published)),
                 rating_average=rating, review_count=reviews, cover_url=f"/images/{cover}.jpg",
-                sponsored_until=timezone.now() + timedelta(days=365) if sponsored else None,
             )
             BusinessLocation.objects.create(
                 business=business, district=District.objects.get(slug=district),
@@ -113,4 +113,11 @@ class Command(BaseCommand):
                     price=thousands * 1000, duration_minutes=minutes,
                 )
             business.refresh_search_text()
+            for kind in (Placement.FEATURED, Placement.MAP, Placement.HOMEPAGE) if sponsored else ():
+                # Fictional like the business itself: no payment, so no revenue.
+                AdCampaign.objects.create(
+                    business=business, name="Sample", placement=kind, days=365, price=0,
+                    requested_start=timezone.localdate(), status=AdCampaign.Status.APPROVED,
+                    starts_at=timezone.now(), ends_at=timezone.now() + timedelta(days=365),
+                )
         self.stdout.write(self.style.SUCCESS(f"Loaded {len(BUSINESSES)} sample businesses."))

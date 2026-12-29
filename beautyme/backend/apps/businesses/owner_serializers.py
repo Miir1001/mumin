@@ -1,10 +1,14 @@
 import re
+from datetime import timedelta
 
 from django.contrib.gis.geos import Point
 from django.db import transaction
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.accounts.phone import PhoneField
+from apps.billing.models import SubscriptionPlan
+from apps.billing.placements import plan_of
 from apps.categories.models import BusinessCategory
 from apps.locations.models import District
 from apps.services.models import BusinessService
@@ -14,6 +18,7 @@ from .models import (
     BusinessEmployee,
     BusinessLocation,
     BusinessMedia,
+    BusinessOffer,
     BusinessOwner,
     BusinessWorkingHour,
     ModerationFlag,
@@ -145,6 +150,24 @@ class EmployeeSerializer(serializers.ModelSerializer):
         return employee
 
 
+class OfferSerializer(serializers.ModelSerializer):
+    title = serializers.CharField(min_length=2, max_length=80)
+
+    class Meta:
+        model = BusinessOffer
+        fields = ["id", "title", "text", "valid_until"]
+
+    def validate_valid_until(self, day):
+        today = timezone.localdate()
+        if not today <= day <= today + timedelta(days=180):
+            raise serializers.ValidationError("Within 180 days.", code="date_out_of_range")
+        return day
+
+
+class ManagerInput(serializers.Serializer):
+    phone = PhoneField()
+
+
 class MediaSerializer(serializers.ModelSerializer):
     url = serializers.CharField(source="image.url")
 
@@ -175,6 +198,8 @@ class OwnerBusinessSerializer(serializers.ModelSerializer):
     media = MediaSerializer(many=True, read_only=True)
     is_withheld = serializers.SerializerMethodField()
     missing = serializers.SerializerMethodField()
+    plan = serializers.SerializerMethodField()
+    max_photos = serializers.SerializerMethodField()
 
     class Meta:
         model = Business
@@ -182,7 +207,7 @@ class OwnerBusinessSerializer(serializers.ModelSerializer):
             "id", "slug", "publication_status", "is_withheld", "is_phone_verified",
             "is_identity_verified", "name", "category", "description", "location", "phone",
             "telegram", "instagram", "website", "services", "working_hours", "media", "missing",
-            "is_ownership_verified", "status_note", "updated_at",
+            "is_ownership_verified", "status_note", "updated_at", "plan", "max_photos",
         ]
         read_only_fields = [
             "id", "slug", "publication_status", "is_phone_verified", "is_identity_verified",
@@ -191,6 +216,16 @@ class OwnerBusinessSerializer(serializers.ModelSerializer):
 
     def get_is_withheld(self, business) -> bool:
         return any(flag.resolved_at is None for flag in business.flags.all())
+
+    def get_plan(self, business) -> str:
+        return getattr(business, "plan_code", None) or plan_of(business).code
+
+    def get_max_photos(self, business) -> int:
+        limits = self.context.setdefault("photo_limits", {})
+        code = self.get_plan(business)
+        if code not in limits:
+            limits.update(SubscriptionPlan.objects.values_list("code", "max_photos"))
+        return limits[code]
 
     def get_missing(self, business) -> list[dict]:
         return missing_steps(business)

@@ -37,7 +37,7 @@ export async function HomeSections({ categories, homepage }: { categories: Categ
   const data = await Promise.all([
     list("nearby", { sort: "nearest", page_size: "8" }),
     Promise.all(picked.map((slug) => getBusiness(slug, locale))),
-    list("featured", { sponsored: "true", page_size: "3" }),
+    list("featured", { placement: "HOMEPAGE", page_size: "3" }),
     top("rankings", "hair", "reviews"),
     top("rankings", "barber", "rating"),
     top("nails", "nails", "reviews"),

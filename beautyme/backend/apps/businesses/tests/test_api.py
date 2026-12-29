@@ -7,6 +7,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from apps.billing.models import AdCampaign
 from apps.businesses.models import Business
 
 URL = "/api/v1/businesses/"
@@ -103,9 +104,12 @@ class DiscoveryApiTests(TestCase):
         self.assertEqual([b["is_sponsored"] for b in recommended[:4]], [True, True, True, False])
         ratings = [b["rating"] for b in self.get(sort="rating")["results"]]
         self.assertEqual(ratings, sorted(ratings, reverse=True))
-        Business.objects.update(sponsored_until=timezone.now() - timedelta(minutes=1))
+        self.assertEqual({b["promoted_in"] for b in self.get(sort="rating")["results"]}, {""})
+        self.assertEqual(len(self.names(placement="HOMEPAGE")), 3)
+        now = timezone.now()
+        AdCampaign.objects.update(starts_at=now - timedelta(days=9), ends_at=now - timedelta(minutes=1))
         self.assertFalse(any(b["is_sponsored"] for b in self.get()["results"]))
-        self.assertEqual(self.names(sponsored="true"), [])
+        self.assertEqual(self.names(placement="HOMEPAGE"), [])
 
     def test_pages_do_not_overlap(self):
         for sort in ("recommended", "nearest", "rating", "reviews", "price", "newest"):

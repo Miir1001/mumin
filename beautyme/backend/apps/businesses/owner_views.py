@@ -19,25 +19,29 @@ from rest_framework.views import APIView
 from apps.accounts.auth import CanManageBusinesses, IsBusinessOwner, UploadThrottle
 from apps.accounts.models import User
 from apps.administration.audit import record
+from apps.billing.placements import plan_of, with_plan
 
-from .changes import location_value, snapshot
+from .changes import assign_owner, find_owner, location_value, snapshot
 from .images import process_image
-from .models import Business, BusinessMedia, BusinessOwner
+from .models import Business, BusinessMedia, BusinessOffer, BusinessOwner
 from .owner_serializers import (
     AdminBusinessSerializer,
     EmployeeSerializer,
+    ManagerInput,
     MediaSerializer,
+    OfferSerializer,
     OwnerBusinessSerializer,
 )
 from .publishing import missing_steps, publish, recheck
 
 MAX_DRAFTS = 5
 MAX_EMPLOYEES = 50
-MAX_PHOTOS = {"INTERIOR": 10, "PORTFOLIO": 20}
+MAX_OFFERS = 3
+GALLERY = (BusinessMedia.Kind.INTERIOR, BusinessMedia.Kind.PORTFOLIO)
 
 
 class NotEditable(APIException):
-    """Codes: not_draft, suspended, being_checked."""
+    """Codes: not_draft, suspended, being_checked, primary_only, plan_required, too_many_managers."""
 
     status_code = 409
     default_code = "not_draft"
@@ -49,7 +53,7 @@ def is_admin(user) -> bool:
 
 
 def owned(user):
-    return Business.objects.managed_by(user).select_related(
+    return with_plan(Business.objects.managed_by(user)).select_related(
         "category", "location__district"
     ).prefetch_related("services", "working_hours", "media", "flags", "employees")
 
@@ -78,6 +82,14 @@ def lock_editable(user, pk: int) -> Business:
         if business.flags.filter(resolved_at=None).exists():
             raise NotEditable(code="being_checked")
     return business
+
+
+def require_primary(business: Business, user) -> None:
+    """Money and access are for the primary owner, not for managers."""
+    if not business.owners.filter(
+        user=user, is_active=True, ownership_role=BusinessOwner.Role.PRIMARY
+    ).exists():
+        raise NotEditable("Only the primary owner.", code="primary_only")
 
 
 @contextmanager
@@ -212,12 +224,14 @@ class BusinessPhotos(APIView):
         content, checksum = process_image(upload.validated_data["image"], kind)
         with transaction.atomic():
             business = lock_editable(request.user, pk)
-            existing = business.media.filter(kind=kind)
-            if kind in MAX_PHOTOS and existing.count() >= MAX_PHOTOS[kind]:
+            # A smaller plan keeps the photos it has, but cannot add more.
+            if kind in GALLERY and (
+                business.media.filter(kind__in=GALLERY).count() >= plan_of(business).max_photos
+            ):
                 raise ValidationError({"image": "Too many photos."}, code="too_many_photos")
             with checked_edit(business, request.user):
-                if kind not in MAX_PHOTOS:
-                    for old in existing:
+                if kind not in GALLERY:
+                    for old in business.media.filter(kind=kind):
                         remove_media(old)
                 media = BusinessMedia.objects.create(
                     business=business, kind=kind, image=content, checksum=checksum
@@ -292,6 +306,95 @@ def save_employee(request, business, employee, status=200) -> Response:
     if is_admin(request.user):
         record(request.user, "business.employee_saved", business, {"name": serializer.data["name"]})
     return Response(serializer.data, status=status)
+
+
+class Offers(APIView):
+    """Promotions on the profile. The plan decides whether visitors see them."""
+
+    permission_classes = [CanManageBusinesses]
+
+    def get(self, request, pk):
+        business = get_object_or_404(Business.objects.managed_by(request.user), pk=pk)
+        return Response(OfferSerializer(business.offers.all(), many=True).data)
+
+    @transaction.atomic
+    def post(self, request, pk):
+        business = lock_editable(request.user, pk)
+        if not plan_of(business).offers:
+            raise NotEditable("Not in this plan.", code="plan_required")
+        business.offers.filter(valid_until__lt=timezone.localdate()).delete()
+        if business.offers.count() >= MAX_OFFERS:
+            raise ValidationError({"title": "Remove one first."}, code="too_many_offers")
+        serializer = OfferSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with checked_edit(business, request.user):
+            serializer.save(business=business)
+        if is_admin(request.user):
+            record(request.user, "business.offer_added", business, {"title": serializer.data["title"]})
+        return Response(serializer.data, status=201)
+
+
+class Offer(APIView):
+    permission_classes = [CanManageBusinesses]
+
+    @transaction.atomic
+    def delete(self, request, pk, offer_pk):
+        business = lock_editable(request.user, pk)
+        offer = get_object_or_404(BusinessOffer, business=business, pk=offer_pk)
+        if is_admin(request.user):
+            record(request.user, "business.offer_removed", business, {"title": offer.title})
+        offer.delete()
+        return Response(status=204)
+
+
+class Managers(APIView):
+    """Other owner accounts that may edit this business. Only the primary owner adds them."""
+
+    permission_classes = [IsBusinessOwner]
+
+    @staticmethod
+    def links(business):
+        return business.owners.filter(is_active=True, ownership_role=BusinessOwner.Role.MANAGER)
+
+    def get(self, request, pk):
+        business = get_object_or_404(Business.objects.managed_by(request.user), pk=pk)
+        require_primary(business, request.user)
+        return Response({
+            "limit": plan_of(business).manager_accounts,
+            "managers": [
+                {"id": link.user_id, "full_name": link.user.full_name, "phone": link.user.phone_number}
+                for link in self.links(business).select_related("user").order_by("pk")
+            ],
+        })
+
+    @transaction.atomic
+    def post(self, request, pk):
+        business = lock_editable(request.user, pk)
+        require_primary(business, request.user)
+        if self.links(business).count() >= plan_of(business).manager_accounts:
+            raise NotEditable("The plan allows no more.", code="too_many_managers")
+        data = ManagerInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        user = find_owner(data.validated_data["phone"])
+        if business.owners.filter(user=user, is_active=True).exists():
+            raise ValidationError({"phone": "Already here."}, code="already_manager")
+        assign_owner(business, user, BusinessOwner.Role.MANAGER)
+        return self.get(request, pk)
+
+
+class Manager(APIView):
+    permission_classes = [IsBusinessOwner]
+
+    @transaction.atomic
+    def delete(self, request, pk, user_pk):
+        """Possible in every state, so access can always be taken away."""
+        business = lock(request.user, pk)
+        require_primary(business, request.user)
+        link = get_object_or_404(Managers.links(business), user=user_pk)
+        link.is_active = False
+        link.save(update_fields=["is_active"])
+        business.refresh_phone_verified()
+        return Response(status=204)
 
 
 def remove_media(media: BusinessMedia) -> None:

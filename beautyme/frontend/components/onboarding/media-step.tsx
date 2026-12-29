@@ -13,21 +13,23 @@ import { useSubmit } from "@/lib/use-submit";
 import type { MediaKind, OwnerBusiness, OwnerMedia } from "@/types/owner";
 
 const SLOTS: { kind: MediaKind; max: number }[] = [
-  { kind: "COVER", max: 1 }, { kind: "LOGO", max: 1 }, { kind: "INTERIOR", max: 10 }, { kind: "PORTFOLIO", max: 20 },
+  { kind: "COVER", max: 1 }, { kind: "LOGO", max: 1 }, { kind: "INTERIOR", max: Infinity }, { kind: "PORTFOLIO", max: Infinity },
 ];
 
 /** Photos are saved as soon as they are chosen. */
 export function MediaStep({ business, onChange, onNext }: Pick<StepProps, "business" | "onChange"> & { onNext?: () => void }) {
   const t = useTranslations("onboarding");
+  const gallery = business.media.filter((m) => m.kind === "INTERIOR" || m.kind === "PORTFOLIO").length;
   return (
     <div className="grid gap-10">
-      {SLOTS.map((slot) => <Slot key={slot.kind} {...slot} business={business} onChange={onChange} />)}
+      <p className="rounded-xl bg-surface px-4 py-3 text-sm">{t("media.used", { count: gallery, max: business.max_photos })}</p>
+      {SLOTS.map((slot) => <Slot key={slot.kind} {...slot} free={business.max_photos - gallery} business={business} onChange={onChange} />)}
       {onNext && <Button size="lg" className="sm:justify-self-start" onClick={onNext}>{t("next")}</Button>}
     </div>
   );
 }
 
-function Slot({ kind, max, business, onChange }: Pick<StepProps, "business" | "onChange"> & { kind: MediaKind; max: number }) {
+function Slot({ kind, max, free, business, onChange }: Pick<StepProps, "business" | "onChange"> & { kind: MediaKind; max: number; free: number }) {
   const t = useTranslations("onboarding.media");
   const { pending, formError, fieldError, run } = useSubmit();
   const photos = business.media.filter((m) => m.kind === kind);
@@ -43,7 +45,7 @@ function Slot({ kind, max, business, onChange }: Pick<StepProps, "business" | "o
 
   const upload = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
-    const files = [...(input.files ?? [])].slice(0, single ? 1 : max - photos.length);
+    const files = [...(input.files ?? [])].slice(0, single ? 1 : free);
     await run(async () => {
       for (const file of files) {
         const body = new FormData();
@@ -80,7 +82,7 @@ function Slot({ kind, max, business, onChange }: Pick<StepProps, "business" | "o
             </button>
           </li>
         ))}
-        {(single ? photos.length === 0 : photos.length < max) && (
+        {(single ? photos.length === 0 : free > 0) && (
           <li>
             <label className={cx("grid cursor-pointer place-content-center justify-items-center gap-2 rounded-xl border border-dashed border-control p-3 text-center text-sm font-medium hover:border-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2", kind === "COVER" ? "aspect-[21/9]" : "aspect-square", pending && "pointer-events-none opacity-60")}>
               {pending ? <LoaderCircle aria-hidden className="size-6 animate-spin" /> : <ImagePlus aria-hidden className="size-6" />}

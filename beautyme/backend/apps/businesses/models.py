@@ -4,7 +4,6 @@ from django.conf import settings
 from django.contrib.gis.db import models
 from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.db.models import F, Q
-from django.utils import timezone
 
 from .text import normalize, to_latin
 
@@ -63,9 +62,6 @@ class Business(models.Model):
     rating_average = models.DecimalField(max_digits=2, decimal_places=1, null=True, blank=True)
     review_count = models.PositiveIntegerField(default=0)
 
-    # Paid placement ends here. Milestone 5 sets it from verified payments.
-    sponsored_until = models.DateTimeField(null=True, blank=True)
-
     # Fictional record from the seed command.
     is_sample = models.BooleanField(default=False)
 
@@ -92,10 +88,6 @@ class Business(models.Model):
 
     def __str__(self) -> str:
         return self.name
-
-    @property
-    def is_sponsored(self) -> bool:
-        return self.sponsored_until is not None and self.sponsored_until > timezone.now()
 
     def refresh_phone_verified(self) -> None:
         """True only if a manager of this business proved the number by SMS."""
@@ -239,6 +231,19 @@ class BusinessEmployee(models.Model):
 
     class Meta:
         ordering = ["id"]
+
+
+class BusinessOffer(models.Model):
+    """A promotion on the profile. Shown while the plan includes offers."""
+
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="offers")
+    title = models.CharField(max_length=80)
+    text = models.CharField(max_length=300, blank=True)
+    valid_until = models.DateField(help_text="The last day")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["valid_until", "id"]
 
 
 class BusinessChangeRequest(models.Model):

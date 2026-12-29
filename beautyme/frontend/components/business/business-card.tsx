@@ -3,6 +3,7 @@ import { ListingBadges } from "@/components/business/listing-badges";
 import { OpenStatus } from "@/components/business/open-status";
 import { PreviewTrigger } from "@/components/business/preview-provider";
 import { LowestPrice } from "@/components/business/price";
+import { Seen } from "@/components/business/tracking";
 import { Photo } from "@/components/ui/photo";
 import { Rating } from "@/components/ui/rating";
 import { cx } from "@/lib/cx";
@@ -12,6 +13,7 @@ import type { Business } from "@/types/business";
 export function BusinessCard({ business, large }: { business: Business; large?: boolean }) {
   return (
     <article className={cx("group relative flex flex-col", large && "h-full")}>
+      <Seen business={business} />
       <div className={cx("relative overflow-hidden rounded-card", large ? "min-h-64 flex-1 sm:min-h-80" : "aspect-[4/3]")}>
         <Photo
           src={business.coverUrl}

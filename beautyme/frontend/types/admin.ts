@@ -1,4 +1,5 @@
 import type { ChangeRequest, OwnerBusiness } from "@/types/owner";
+import type { Income, PlanCode } from "@/types/billing";
 import type { Locale } from "@/i18n/routing";
 
 export type Names = Record<Locale, string>;
@@ -17,7 +18,7 @@ export type AdminBusiness = OwnerBusiness & {
 export type BusinessRow = {
   id: number; name: string; slug: string; category_names: Names; district_names: Names | null; owner_name: string | null;
   publication_status: Status; is_withheld: boolean; is_phone_verified: boolean; is_identity_verified: boolean;
-  is_ownership_verified: boolean; is_sample: boolean; created_at: string;
+  is_ownership_verified: boolean; is_sample: boolean; created_at: string; plan: PlanCode;
 };
 
 export type Overview = {
@@ -25,6 +26,8 @@ export type Overview = {
   users: Record<"owners" | "new_owners" | "customers", number>;
   withheld: number;
   change_requests: number;
+  campaigns: number;
+  income: Income;
 };
 
 export type OwnerAccount = {
@@ -37,7 +40,7 @@ export type AdminCategory = NamedItem & { parent: number | null; keywords: strin
 export type AdminDistrict = NamedItem & { lat: number; lng: number; business_count: number };
 export type AdminCity = NamedItem & { is_active: boolean; districts: AdminDistrict[] };
 
-export type AdminChangeRequest = ChangeRequest & { requested_by_name: string; requested_by_phone: string };
+export type AdminChangeRequest = ChangeRequest & { requested_by_name: string; requested_by_phone: string; is_priority: boolean };
 
 export type AuditEntry = {
   id: number; action: string; target_type: string; target_id: string; target_label: string; note: string; created_at: string;

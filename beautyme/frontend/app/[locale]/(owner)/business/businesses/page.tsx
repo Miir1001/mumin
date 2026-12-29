@@ -9,6 +9,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
 import { StateMessage } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
+import { getPlans } from "@/lib/api";
 import { getFilterOptions, selectableCategories } from "@/lib/filter-options";
 import { ownerRequest } from "@/lib/server-session";
 import type { OwnerBusiness } from "@/types/owner";
@@ -22,10 +23,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function OwnerBusinesses({ params }: Props) {
   const locale = (await params).locale as Locale;
-  const [t, businesses, options] = await Promise.all([
-    getTranslations("owner"),
+  const [t, stats, businesses, options, plans] = await Promise.all([
+    getTranslations("owner"), getTranslations("stats"),
     ownerRequest<OwnerBusiness[]>("owner/businesses", locale, "/business/businesses").then((list) => list ?? []),
-    getFilterOptions(locale),
+    getFilterOptions(locale), getPlans(),
   ]);
   const categories = selectableCategories(options.categories);
   const add = <Link href="/business/onboarding" className={buttonClasses("primary")}>{t("add")}</Link>;
@@ -51,6 +52,7 @@ export default async function OwnerBusinesses({ params }: Props) {
                   <StatusBadge status={b.publication_status} label={t(b.is_withheld ? "status.CHECKING" : `status.${b.publication_status}`)} />
                   {!draft && <Badge tone={b.is_phone_verified ? "success" : "neutral"}>{t(b.is_phone_verified ? "phoneVerified" : "phoneUnverified")}</Badge>}
                   {!draft && <Badge tone={b.is_identity_verified ? "success" : "neutral"}>{t(b.is_identity_verified ? "identityVerified" : "identityUnverified")}</Badge>}
+                  {!draft && b.plan !== "FREE" && <Badge tone="accent">{t("plan", { plan: plans?.find((p) => p.code === b.plan)?.names[locale] ?? b.plan })}</Badge>}
                 </p>
                 <p className="mt-2 text-sm break-words text-muted">
                   {draft ? t("stepsLeft", { count: new Set(b.missing.map((m) => m.step)).size }) : t(b.is_withheld ? "checkingBody" : b.publication_status === "PUBLISHED" ? "publishedBody" : "hiddenBody")}
@@ -60,6 +62,7 @@ export default async function OwnerBusinesses({ params }: Props) {
               <div className="flex flex-wrap gap-2">
                 {draft && <><Link href={`/business/onboarding/${b.id}`} className={buttonClasses("primary")}>{t("continue")}</Link><DeleteDraft id={b.id} name={b.name} /></>}
                 {editable && <Link href={`/business/businesses/${b.id}/edit`} aria-label={`${t("edit")}: ${b.name}`} className={buttonClasses("primary")}>{t("edit")}</Link>}
+                {!draft && <Link href={`/business/analytics?business=${b.id}`} aria-label={`${stats("title")}: ${b.name}`} className={buttonClasses("secondary")}>{stats("title")}</Link>}
                 {b.publication_status === "PUBLISHED" && <Link href={`/business/${b.slug}`} className={buttonClasses("secondary")}>{t("view")}</Link>}
               </div>
             </li>

@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { FormDialog } from "@/components/dashboard/quick-form";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
-import type { ChangeField, OwnerBusiness } from "@/types/owner";
+import { formatPhone } from "@/lib/format";
+import type { ChangeField, OwnerBusiness, OwnerManagers } from "@/types/owner";
 
 /** What has been verified, and the two requests only the primary owner may send. */
-export function AccessPanel({ business, pending }: { business: OwnerBusiness; pending: ChangeField[] }) {
+export function AccessPanel({ business, pending, managers }: { business: OwnerBusiness; pending: ChangeField[]; managers: OwnerManagers | null }) {
   const t = useTranslations("editor");
   const owner = useTranslations("owner");
   const request = { path: `owner/businesses/${business.id}/change-requests`, wrap: "value", confirm: t("sendForReview") };
@@ -30,7 +31,25 @@ export function AccessPanel({ business, pending }: { business: OwnerBusiness; pe
           <FormDialog {...request} trigger={t("transfer")} title={t("transfer")} body={t("ownershipBody")} extra={{ field: "OWNERSHIP" }} fields={[{ name: "phone", label: t("newOwnerPhone"), type: "tel" }]} />
         )}
       </Row>
+      {managers && <Managers path={`owner/businesses/${business.id}/managers`} {...managers} />}
     </div>
+  );
+}
+
+function Managers({ path, limit, managers }: OwnerManagers & { path: string }) {
+  const t = useTranslations("managers");
+  return (
+    <Row title={t("title")} body={`${t("body")} ${limit === 0 ? t("none") : t("count", { count: managers.length, limit })}`}>
+      <ul className="divide-y divide-line">
+        {managers.map((m) => (
+          <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0">
+            <div className="min-w-0"><p className="font-medium break-words">{m.full_name}</p><p className="text-sm text-muted">{formatPhone(m.phone)}</p></div>
+            <FormDialog trigger={t("remove")} triggerLabel={`${t("remove")}: ${m.full_name}`} title={t("removeTitle", { name: m.full_name })} body={t("removeBody")} method="DELETE" path={`${path}/${m.id}`} confirm={t("remove")} />
+          </li>
+        ))}
+      </ul>
+      {managers.length < limit && <FormDialog trigger={t("add")} title={t("add")} body={t("addBody")} path={path} fields={[{ name: "phone", label: t("phone"), type: "tel" }]} confirm={t("add")} />}
+    </Row>
   );
 }
 

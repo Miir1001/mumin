@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { planFeatures, yearlySaving } from "@/lib/plans";
+import { niceMax, share } from "@/lib/scale";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
 import uz from "@/messages/uz.json";
@@ -57,5 +59,31 @@ describe("owner tools", () => {
 
   it("groups phone numbers", () => {
     expect(formatPhone("+998901234567")).toBe("+998 90 123 45 67");
+  });
+});
+
+describe("plans and charts", () => {
+  const free = { placements: [], max_photos: 10, advanced_analytics: false, insights: false, offers: false, manager_accounts: 0, priority_support: false };
+  it("lists only what a plan adds to the smaller one", () => {
+    const pro = { ...free, placements: ["FEATURED" as const], max_photos: 30, offers: true };
+    expect(planFeatures(free).map((f) => f.key)).toEqual(["listing", "visibility", "services", "photos"]);
+    expect(planFeatures(pro, free).map((f) => f.key)).toEqual(["placement_FEATURED", "photos", "offers"]);
+    expect(planFeatures({ ...pro, manager_accounts: 3 }, pro)).toEqual([{ key: "managers", count: 3 }]);
+  });
+  it("never promises a saving that is not there", () => {
+    expect(yearlySaving({ monthly_price: 149_000, yearly_price: 1_490_000 })).toBe(16);
+    expect(yearlySaving({ monthly_price: 100, yearly_price: 1300 })).toBe(0);
+    expect(yearlySaving({ monthly_price: 0, yearly_price: 0 })).toBe(0);
+  });
+  it("covers every value with a round axis whose half is whole", () => {
+    for (const value of [0, 1, 3, 7, 13, 99, 101, 1_490_000]) {
+      const top = niceMax(value);
+      expect(top).toBeGreaterThanOrEqual(value);
+      expect(top % 2).toBe(0);
+    }
+  });
+  it("does not turn an unknown share into zero", () => {
+    expect(share(0, 0)).toBeNull();
+    expect(share(1, 8)).toBe(12.5);
   });
 });

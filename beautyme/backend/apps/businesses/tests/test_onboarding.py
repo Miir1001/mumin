@@ -130,14 +130,14 @@ class OnboardingTests(BusinessTestCase):
     def test_protected_fields_are_ignored(self):
         pk = self.post(OWNER, {**DRAFT, "publication_status": "PUBLISHED", "is_sample": True}, 201)["id"]
         self.patch(pk, {"publication_status": "PUBLISHED", "is_identity_verified": True, "slug": "x",
-                        "is_phone_verified": True, "sponsored_until": "2030-01-01", "rating_average": 5,
+                        "is_phone_verified": True, "plan": "PLUS", "rating_average": 5,
                         "is_ownership_verified": True, "cover_url": "http://evil"})
         business = Business.objects.get()
         self.assertEqual(
             (business.publication_status, business.is_identity_verified, business.is_ownership_verified,
-             business.is_phone_verified, business.sponsored_until, business.rating_average,
+             business.is_phone_verified, business.rating_average,
              business.is_sample, business.cover_url),
-            ("DRAFT", False, False, False, None, None, False, ""),
+            ("DRAFT", False, False, False, None, False, ""),
         )
 
     def test_other_phone_is_not_marked_verified(self):

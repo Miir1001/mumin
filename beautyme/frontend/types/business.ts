@@ -1,3 +1,5 @@
+import type { Placement } from "@/types/billing";
+
 export type Coordinates = { lat: number; lng: number };
 
 export type Category = { slug: string; name: string; businessCount: number; children: { slug: string; name: string }[] };
@@ -38,6 +40,8 @@ export type Business = {
   isIdentityVerified: boolean;
   /** Paid placement. Must always be rendered with a visible label. */
   isSponsored: boolean;
+  /** The paid position it holds in this very list, or empty. */
+  promotedIn: Placement | "";
   /** Fictional record from the development seed. */
   isSample: boolean;
 };
@@ -55,4 +59,5 @@ export type BusinessProfile = Business & {
   logoUrl: string;
   photos: string[];
   employees: { id: number; name: string; specialty: string }[];
+  offers: { id: number; title: string; text: string; validUntil: string }[];
 };

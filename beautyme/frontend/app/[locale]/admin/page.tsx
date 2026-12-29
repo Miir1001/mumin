@@ -20,7 +20,7 @@ const PEOPLE = ["owners", "new_owners", "customers"] as const;
 
 export default async function AdminOverview({ params }: Props) {
   const locale = (await params).locale as Locale;
-  const [t, data] = await Promise.all([getTranslations("admin"), ownerRequest<Overview>("admin/overview", locale, "/admin")]);
+  const [t, common, data] = await Promise.all([getTranslations("admin"), getTranslations("common"), ownerRequest<Overview>("admin/overview", locale, "/admin")]);
   if (!data) throw new Error("The overview endpoint is missing");
   const number = (value: number) => formatNumber(value, locale);
   const grid = "grid grid-cols-2 gap-4 xl:grid-cols-4";
@@ -29,12 +29,19 @@ export default async function AdminOverview({ params }: Props) {
     <>
       <PageTitle title={t("nav.overview")} note={t("overview.note")} />
       <h2 className="mb-4 text-xl font-semibold">{t("overview.queue")}</h2>
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Queue href="/admin/businesses?withheld=true" label={t("overview.withheld")} value={number(data.withheld)} />
         <Queue href="/admin/change-requests?status=PENDING" label={t("overview.requests")} value={number(data.change_requests)} />
+        <Queue href="/admin/advertisements?status=PENDING" label={t("overview.campaigns")} value={number(data.campaigns)} />
       </ul>
       <h2 className={heading}>{t("overview.businesses")}</h2>
       <div className={grid}>{BUSINESSES.map((key) => <StatTile key={key} label={t(`overview.${key}`)} value={number(data.businesses[key])} />)}</div>
+      <h2 className={heading}>{t("overview.money")}</h2>
+      <div className={grid}>
+        {(["subscriptions", "ads"] as const).map((key) => <StatTile key={key} label={t(`overview.${key}`)} value={common("price", { amount: number(data.income[key]) })} />)}
+        <StatTile label={t("overview.active_subscriptions")} value={number(data.income.active_subscriptions)} />
+        <StatTile label={t("overview.monthly_recurring")} value={common("price", { amount: number(data.income.monthly_recurring) })} />
+      </div>
       <h2 className={heading}>{t("overview.people")}</h2>
       <div className={grid}>{PEOPLE.map((key) => <StatTile key={key} label={t(`overview.${key}`)} value={number(data.users[key])} />)}</div>
     </>

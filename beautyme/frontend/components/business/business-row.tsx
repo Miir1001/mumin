@@ -1,14 +1,16 @@
 import { ListingBadges } from "@/components/business/listing-badges";
 import { PreviewTrigger } from "@/components/business/preview-provider";
 import { LowestPrice } from "@/components/business/price";
+import { Seen } from "@/components/business/tracking";
 import { Photo } from "@/components/ui/photo";
 import { Rating } from "@/components/ui/rating";
 import type { Business } from "@/types/business";
 
 /** Dense horizontal listing: rankings, map side panel, dashboards. */
-export function BusinessRow({ business, rank }: { business: Business; rank?: number }) {
+export function BusinessRow({ business, rank, onMap }: { business: Business; rank?: number; onMap?: boolean }) {
   return (
     <article className="relative flex items-center gap-4 py-4">
+      <Seen business={business} as={onMap ? "MAP" : "APPEARANCE"} />
       {rank !== undefined && <span aria-hidden className="w-6 text-2xl font-semibold text-accent-deep tabular-nums">{rank}</span>}
       <div className="relative size-18 shrink-0 overflow-hidden rounded-xl">
         <Photo src={business.coverUrl} category={business.category} sizes="72px" />

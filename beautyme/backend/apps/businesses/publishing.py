@@ -82,6 +82,8 @@ def _suspicions(business: Business) -> list[tuple[str, str]]:
         texts += [service.name_uz, service.name_ru, service.name_en, service.description]
     for employee in business.employees.all():
         texts += [employee.name, employee.specialty]
+    for offer in business.offers.all():
+        texts += [offer.title, offer.text]
     if match := PROHIBITED.search(normalize(" ".join(texts))):
         found.append((ModerationFlag.Reason.PROHIBITED_CONTENT, f"Contains “{match.group()}”"))
     # What the Super Admin has already looked at and allowed does not come back.
@@ -117,6 +119,7 @@ def recheck(business: Business) -> None:
 # Pages under /business/.
 RESERVED_SLUGS = (
     "register", "dashboard", "onboarding", "businesses", "change-requests", "settings",
+    "subscription", "promotions", "analytics", "payments",
 )
 
 

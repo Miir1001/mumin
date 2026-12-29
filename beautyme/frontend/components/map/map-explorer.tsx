@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BusinessPreview } from "@/components/business/business-preview";
 import { BusinessRow } from "@/components/business/business-row";
 import { PreviewContext } from "@/components/business/preview-provider";
+import { Seen } from "@/components/business/tracking";
 import { FilterButton } from "@/components/discovery/filter-button";
 import type { FilterOptions } from "@/components/discovery/filter-panel";
 import { LocateButton, LocateProblem } from "@/components/discovery/locate-button";
@@ -25,6 +26,7 @@ import { cx } from "@/lib/cx";
 import { activeFilterCount, toApiParams } from "@/lib/filters";
 import { formatNumber } from "@/lib/format";
 import { TASHKENT_BOUNDS } from "@/lib/locations";
+import { track } from "@/lib/track";
 import type { Business } from "@/types/business";
 
 const MapCanvas = dynamic(() => import("@/components/map/map-canvas").then((m) => m.MapCanvas), {
@@ -91,8 +93,8 @@ export function MapExplorer({ options }: { options: FilterOptions }) {
   const pins = useMemo(() => {
     // Keep the open preview's pin even when panning drops it from the results.
     const all = selected && !results.some((b) => b.slug === selected.slug) ? [...results, selected] : results;
-    // Paid pins lead their group. Every full pin of theirs says "Sponsored".
-    const weight = (b: Business) => (b.slug === activeSlug ? 2 : b.isSponsored ? 1 : 0);
+    // Paid map campaigns lead their group. Every pin of a paying business says "Sponsored".
+    const weight = (b: Business) => (b.slug === activeSlug ? 2 : b.promotedIn ? 1 : 0);
     return all.map((business) => {
       const lowest = business.services.length ? Math.min(...business.services.map((s) => s.price)) : null;
       const label = lowest === null ? business.name : formatNumber(lowest, locale);
@@ -136,13 +138,14 @@ export function MapExplorer({ options }: { options: FilterOptions }) {
                   const active = b.slug === activeSlug;
                   return (
                     <MapPin key={b.slug} map={instance} at={b.location} raised={active}>
+                      <Seen business={b} as="MAP" />
                       <MapMarker
-                        kind={b.isSponsored ? "sponsored" : "standard"}
+                        kind={b.promotedIn ? "sponsored" : b.isSponsored ? "premium" : "standard"}
                         name={b.name}
                         price={label}
                         sponsoredLabel={t("common.sponsored")}
                         selected={active}
-                        onClick={() => { setSelected(b); handle?.reveal(b.location); }}
+                        onClick={() => { track(b, "MARKER"); setSelected(b); handle?.reveal(b.location); }}
                       />
                       {hidden.length > 0 && (
                         <MoreMarker
@@ -200,7 +203,7 @@ export function MapExplorer({ options }: { options: FilterOptions }) {
           <div className="mt-3"><SampleNotice businesses={results} /></div>
           <ul className="divide-y divide-line">
             {results.map((b) => (
-              <li key={b.slug} onPointerEnter={() => setHovered(b.slug)} onPointerLeave={() => setHovered(null)}><BusinessRow business={b} /></li>
+              <li key={b.slug} onPointerEnter={() => setHovered(b.slug)} onPointerLeave={() => setHovered(null)}><BusinessRow business={b} onMap /></li>
             ))}
           </ul>
         </>

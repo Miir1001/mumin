@@ -1,5 +1,7 @@
+from django.utils import timezone
 from rest_framework import serializers
 
+from apps.billing.placements import plan_of
 from apps.services.models import BusinessService
 
 from .models import Business
@@ -20,7 +22,7 @@ class SearchParams(serializers.Serializer):
     max_price = serializers.IntegerField(min_value=0, max_value=2_000_000_000, required=False)
     open = serializers.ChoiceField(["now", "today"], required=False)
     verified = serializers.BooleanField(required=False, default=False)
-    sponsored = serializers.BooleanField(required=False, default=False)
+    placement = serializers.ChoiceField(["HOMEPAGE"], required=False)
     sort = serializers.ChoiceField(
         ["recommended", "nearest", "rating", "reviews", "price", "newest"], required=False
     )
@@ -60,7 +62,10 @@ class BusinessSerializer(serializers.ModelSerializer):
     rating = serializers.FloatField(source="rating_average")
     services = ServiceSerializer(many=True)
     hours = serializers.SerializerMethodField()
+    # Paid for anywhere: always shown with a label.
     is_sponsored = serializers.BooleanField()
+    # Paid for in this very list, which is why it stands at the top.
+    promoted_in = serializers.CharField()
 
     class Meta:
         model = Business
@@ -68,7 +73,7 @@ class BusinessSerializer(serializers.ModelSerializer):
             "slug", "name", "description", "category", "category_names", "district",
             "district_names", "address", "lat", "lng", "distance_km", "rating",
             "review_count", "cover_url", "services", "hours", "is_identity_verified",
-            "is_sponsored", "is_sample",
+            "is_sponsored", "promoted_in", "is_sample",
         ]
 
     def get_distance_km(self, business) -> float:
@@ -90,10 +95,11 @@ class BusinessDetailSerializer(BusinessSerializer):
     logo_url = serializers.SerializerMethodField()
     photos = serializers.SerializerMethodField()
     employees = serializers.SerializerMethodField()
+    offers = serializers.SerializerMethodField()
 
     class Meta(BusinessSerializer.Meta):
         fields = [*BusinessSerializer.Meta.fields, "phone", "telegram", "instagram", "website",
-                  "logo_url", "photos", "employees"]
+                  "logo_url", "photos", "employees", "offers"]
 
     def get_logo_url(self, business) -> str:
         return next((m.image.url for m in business.media.all() if m.kind == "LOGO"), "")
@@ -106,3 +112,10 @@ class BusinessDetailSerializer(BusinessSerializer):
 
     def get_employees(self, business) -> list[dict]:
         return [{"id": e.pk, "name": e.name, "specialty": e.specialty} for e in business.employees.all()]
+
+    def get_offers(self, business) -> list[dict]:
+        today = timezone.localdate()
+        valid = [offer for offer in business.offers.all() if offer.valid_until >= today]
+        if not valid or not plan_of(business).offers:
+            return []
+        return [{"id": o.pk, "title": o.title, "text": o.text, "valid_until": o.valid_until} for o in valid]

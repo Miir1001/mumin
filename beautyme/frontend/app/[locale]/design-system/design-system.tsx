@@ -138,7 +138,7 @@ export function DesignSystem() {
                       kind={(["sponsored", "premium", "standard"] as const)[i]}
                       name={b.name}
                       price={formatNumber(b.services[0].price, locale)}
-                      sponsoredLabel={i === 0 ? "Sponsored" : undefined}
+                      sponsoredLabel={"Sponsored"}
                       selected={selected.slug === b.slug}
                       onClick={() => setSelected(b)}
                       className={["absolute top-16 left-[12%]", "absolute top-32 left-[48%]", "absolute top-52 left-[28%]"][i]}

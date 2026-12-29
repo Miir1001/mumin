@@ -26,10 +26,10 @@ export function draftToProfile(draft: OwnerBusiness, options: FilterOptions, loc
     services: draft.services.map((s) => ({
       id: s.id, name: s[`name_${locale}`] || s.name_uz, description: s.description, price: s.price, minutes: s.duration_minutes,
     })),
-    isIdentityVerified: draft.is_identity_verified, isSponsored: false, isSample: false,
+    isIdentityVerified: draft.is_identity_verified, isSponsored: false, promotedIn: "", isSample: false,
     description: draft.description, address: draft.location?.address ?? "", phone: draft.phone,
     telegram: draft.telegram, instagram: draft.instagram, website: draft.website,
     coverUrl: photo("COVER")[0] ?? "", logoUrl: photo("LOGO")[0] ?? "",
-    photos: [...photo("INTERIOR"), ...photo("PORTFOLIO")], employees: [],
+    photos: [...photo("INTERIOR"), ...photo("PORTFOLIO")], employees: [], offers: [],
   };
 }

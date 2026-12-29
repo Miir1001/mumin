@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Building2, ClipboardList, Images, LayoutDashboard, MapPin, Plus, ScrollText, Settings, Tags, Users,
+  Building2, ChartColumn, ClipboardList, CreditCard, Images, LayoutDashboard, MapPin, Megaphone, Plus, ReceiptText, ScrollText, Settings, Tags, Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -33,6 +33,9 @@ export function OwnerFrame({ children }: { children: ReactNode }) {
       items={[
         { href: "/business/dashboard", label: t("owner.overview"), icon: LayoutDashboard },
         { href: "/business/businesses", label: t("owner.title"), icon: Building2 },
+        { href: "/business/analytics", label: t("stats.title"), icon: ChartColumn },
+        { href: "/business/promotions", label: t("ads.title"), icon: Megaphone },
+        { href: "/business/subscription", label: t("billing.title"), icon: CreditCard },
         { href: "/business/onboarding", label: t("owner.add"), icon: Plus },
         { href: "/business/change-requests", label: t("owner.requests"), icon: ClipboardList },
         { href: "/business/settings", label: t("account.settings"), icon: Settings },
@@ -55,6 +58,10 @@ export function AdminFrame({ children }: { children: ReactNode }) {
         { href: "/admin/businesses", label: t("nav.businesses"), icon: Building2 },
         { href: "/admin/change-requests", label: t("nav.requests"), icon: ClipboardList },
         { href: "/admin/owners", label: t("nav.owners"), icon: Users },
+        { href: "/admin/subscriptions", label: t("nav.subscriptions"), icon: CreditCard },
+        { href: "/admin/payments", label: t("nav.payments"), icon: ReceiptText },
+        { href: "/admin/advertisements", label: t("nav.ads"), icon: Megaphone },
+        { href: "/admin/analytics", label: t("nav.analytics"), icon: ChartColumn },
         { href: "/admin/categories", label: t("nav.categories"), icon: Tags },
         { href: "/admin/locations", label: t("nav.locations"), icon: MapPin },
         { href: "/admin/content", label: t("nav.content"), icon: Images },

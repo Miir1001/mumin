@@ -3,12 +3,13 @@ import { useTranslations } from "next-intl";
 import { ListingBadges } from "@/components/business/listing-badges";
 import { OpenStatus } from "@/components/business/open-status";
 import { OpeningHours } from "@/components/business/opening-hours";
+import { ContactLink } from "@/components/business/tracking";
 import { ServiceList } from "@/components/business/service-list";
 import { LocationMap } from "@/components/map/location-map";
 import { buttonClasses } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
 import { Rating } from "@/components/ui/rating";
-import { formatPhone } from "@/lib/format";
+import { formatDate, formatPhone } from "@/lib/format";
 import type { BusinessProfile as Profile } from "@/types/business";
 
 /** The public page of a business. Also the preview owners see before publishing. */
@@ -19,9 +20,9 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1" }: { bu
   const Sub = Heading === "h1" ? "h2" : "h3";
   const title = "mb-3 text-xl font-semibold tracking-[-0.01em]";
   const links = [
-    business.telegram && { icon: Send, label: "Telegram", href: `https://t.me/${business.telegram}` },
-    business.instagram && { icon: AtSign, label: "Instagram", href: `https://www.instagram.com/${business.instagram}/` },
-    business.website && { icon: Globe, label: t("website"), href: business.website },
+    business.telegram && { kind: "TELEGRAM" as const, icon: Send, label: "Telegram", href: `https://t.me/${business.telegram}` },
+    business.instagram && { kind: "INSTAGRAM" as const, icon: AtSign, label: "Instagram", href: `https://www.instagram.com/${business.instagram}/` },
+    business.website && { kind: "WEBSITE" as const, icon: Globe, label: t("website"), href: business.website },
   ].filter((link) => link !== "");
 
   return (
@@ -49,19 +50,19 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1" }: { bu
         <div className="lg:row-span-2">
           <section aria-label={t("contact")} className="grid gap-3 lg:sticky lg:top-24">
             {business.phone && (
-              <a href={`tel:${business.phone}`} className={buttonClasses("primary", "lg")}><Phone aria-hidden className="size-4.5" />{formatPhone(business.phone)}</a>
+              <ContactLink slug={business.slug} kind="PHONE" href={`tel:${business.phone}`} className={buttonClasses("primary", "lg")}><Phone aria-hidden className="size-4.5" />{formatPhone(business.phone)}</ContactLink>
             )}
-            <a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "lg")}>
+            <ContactLink slug={business.slug} kind="DIRECTIONS" href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "lg")}>
               <Navigation aria-hidden className="size-4.5" />{preview("directions")}
-            </a>
+            </ContactLink>
             {links.length > 0 && (
               <ul className="flex flex-wrap gap-x-5">
-                {links.map(({ icon: Icon, label, href }) => (
+                {links.map(({ kind, icon: Icon, label, href }) => (
                   <li key={label}>
                     {/* Owner-supplied links: no ranking credit and no access to this tab. */}
-                    <a href={href} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex min-h-11 items-center gap-2 font-medium underline-offset-4 hover:underline">
+                    <ContactLink slug={business.slug} kind={kind} href={href} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex min-h-11 items-center gap-2 font-medium underline-offset-4 hover:underline">
                       <Icon aria-hidden className="size-4" />{label}
-                    </a>
+                    </ContactLink>
                   </li>
                 ))}
               </ul>
@@ -75,6 +76,20 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1" }: { bu
         </div>
         <div className="grid min-w-0 gap-12">
           {business.description && <p className="max-w-[65ch] text-lg leading-relaxed break-words whitespace-pre-line">{business.description}</p>}
+          {business.offers.length > 0 && (
+            <section>
+              <Sub className={title}>{t("offers")}</Sub>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {business.offers.map((offer) => (
+                  <li key={offer.id} className="rounded-card bg-accent-soft p-5">
+                    <p className="font-semibold break-words">{offer.title}</p>
+                    {offer.text && <p className="mt-1 break-words whitespace-pre-line">{offer.text}</p>}
+                    <p className="mt-2 text-sm text-accent-deep">{t("offerUntil", { date: formatDate(offer.validUntil) })}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section>
             <Sub className={title}>{preview("services")}</Sub>
             <ServiceList services={business.services} />

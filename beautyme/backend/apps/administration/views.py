@@ -15,6 +15,9 @@ from rest_framework.views import APIView
 from apps.accounts.auth import IsSuperAdmin
 from apps.accounts.models import User
 from apps.accounts.phone import normalize_phone
+from apps.analytics.reports import income
+from apps.billing.models import AdCampaign, BusinessSubscription
+from apps.billing.placements import with_plan
 from apps.businesses.changes import apply_change, assign_owner, find_owner
 from apps.businesses.models import (
     Business,
@@ -92,6 +95,8 @@ class Overview(AdminView, APIView):
             "businesses": businesses, "users": users,
             "withheld": real.filter(Exists(open_flags())).count(),
             "change_requests": Change.objects.filter(status=Change.Status.PENDING).count(),
+            "campaigns": AdCampaign.objects.filter(status=AdCampaign.Status.PENDING).count(),
+            "income": income(month),
         })
 
 
@@ -103,7 +108,7 @@ class Businesses(AdminView, ListAPIView):
         primary = BusinessOwner.objects.filter(
             business=OuterRef("pk"), is_active=True, ownership_role=BusinessOwner.Role.PRIMARY
         )
-        found = Business.objects.select_related("category", "location__district").annotate(
+        found = with_plan(Business.objects.select_related("category", "location__district")).annotate(
             owner_name=Subquery(primary.values("user__full_name")[:1]),
             is_withheld=Exists(open_flags()),
         ).order_by("-created_at", "-pk")
@@ -121,6 +126,8 @@ class Businesses(AdminView, ListAPIView):
             found = found.filter(
                 is_phone_verified=False, is_identity_verified=False, is_ownership_verified=False
             ) if verified == "none" else found.filter(**{f"is_{verified}_verified": True})
+        if params.get("plan"):
+            found = found.filter(plan_code=params["plan"])
         if params.get("withheld"):
             found = found.filter(is_withheld=True)
         if q := params.get("q", "").strip():
@@ -399,9 +406,17 @@ class ChangeRequests(AdminView, ListAPIView):
     serializer_class = AdminChangeRequest
 
     def get_queryset(self):
-        found = Change.objects.select_related("business", "requested_by")
+        # Plans with priority support are answered first.
+        found = Change.objects.select_related("business", "requested_by").annotate(is_priority=Exists(
+            BusinessSubscription.objects.running().filter(
+                business=OuterRef("business"), plan__priority_support=True
+            )
+        ))
         status = self.request.query_params.get("status")
-        return found.filter(status=status) if status in Change.Status.values else found
+        if status not in Change.Status.values:
+            return found
+        found = found.filter(status=status)
+        return found.order_by("-is_priority", "created_at") if status in Change.OPEN else found
 
 
 class ChangeDecision(AdminView, APIView):

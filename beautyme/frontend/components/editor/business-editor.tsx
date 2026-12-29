@@ -7,6 +7,7 @@ import { FormDialog } from "@/components/dashboard/quick-form";
 import type { FilterOptions } from "@/components/discovery/filter-panel";
 import { AccessPanel } from "@/components/editor/access-panel";
 import { EmployeesPanel } from "@/components/editor/employees-panel";
+import { OffersPanel } from "@/components/editor/offers-panel";
 import { ContactStep } from "@/components/onboarding/contact-step";
 import { HoursStep } from "@/components/onboarding/hours-step";
 import { IdentityStep } from "@/components/onboarding/identity-step";
@@ -21,9 +22,9 @@ import { RequestError, send } from "@/lib/browser-api";
 import { cx } from "@/lib/cx";
 import { formatPhone } from "@/lib/format";
 import { useSubmit } from "@/lib/use-submit";
-import type { ChangeField, OwnerBusiness, OwnerEmployee } from "@/types/owner";
+import type { ChangeField, OwnerBusiness, OwnerEmployee, OwnerManagers, OwnerOffer } from "@/types/owner";
 
-const TABS = ["identity", "location", "contact", "services", "media", "hours", "employees", "access"] as const;
+const TABS = ["identity", "location", "contact", "services", "media", "hours", "employees", "offers", "access"] as const;
 type Tab = (typeof TABS)[number];
 
 /**
@@ -31,10 +32,12 @@ type Tab = (typeof TABS)[number];
  * at once; an owner's sensitive changes become requests. The API enforces both.
  */
 /** Tabs without a Save button of their own. */
-const SELF_SAVING: string[] = ["media", "employees", "access"];
+const SELF_SAVING: string[] = ["media", "employees", "offers", "access"];
 
-export function BusinessEditor({ initial, employees, options, pending = [], asAdmin = false }: {
-  initial: OwnerBusiness; employees: OwnerEmployee[]; options: FilterOptions; pending?: ChangeField[]; asAdmin?: boolean;
+export function BusinessEditor({ initial, employees, offers, offersAllowed, managers = null, options, pending = [], asAdmin = false }: {
+  initial: OwnerBusiness; employees: OwnerEmployee[]; offers: OwnerOffer[]; offersAllowed: boolean;
+  /** Null unless the visitor is the primary owner. */
+  managers?: OwnerManagers | null; options: FilterOptions; pending?: ChangeField[]; asAdmin?: boolean;
 }) {
   const t = useTranslations("editor");
   const panel = useTranslations("panel");
@@ -171,7 +174,8 @@ export function BusinessEditor({ initial, employees, options, pending = [], asAd
         </StepAction>}
         {tab === "media" && <MediaStep business={business} onChange={props.onChange} />}
         {tab === "employees" && <EmployeesPanel business={business} initial={employees} />}
-        {tab === "access" && <AccessPanel business={business} pending={pending} />}
+        {tab === "offers" && <OffersPanel business={business} offers={offers} allowed={offersAllowed} />}
+        {tab === "access" && <AccessPanel business={business} pending={pending} managers={managers} />}
       </section>
       {leavingTo && (
         <Dialog title={panel("discardTitle")} onClose={() => setLeavingTo(null)}>

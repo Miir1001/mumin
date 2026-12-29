@@ -2,6 +2,7 @@ import { Navigation } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Distance } from "@/components/business/distance";
 import { ListingBadges } from "@/components/business/listing-badges";
+import { ContactLink } from "@/components/business/tracking";
 import { OpenStatus } from "@/components/business/open-status";
 import { OpeningHours } from "@/components/business/opening-hours";
 import { ServiceList } from "@/components/business/service-list";
@@ -27,14 +28,16 @@ export function BusinessPreview({ business }: { business: Business }) {
       <p className="mt-2 text-muted">
         {business.categoryName}, {business.districtName}, <Distance km={business.distanceKm} />
       </p>
-      <a
+      <ContactLink
+        slug={business.slug}
+        kind="DIRECTIONS"
         href={`https://www.google.com/maps/dir/?api=1&destination=${business.location.lat},${business.location.lng}`}
         target="_blank"
         rel="noopener noreferrer"
         className={buttonClasses("secondary", "md", "mt-4 w-full")}
       >
         <Navigation aria-hidden className="size-4" />{t("directions")}
-      </a>
+      </ContactLink>
       <Link href={`/business/${business.slug}`} className={buttonClasses("primary", "md", "mt-3 w-full")}>{t("profile")}</Link>
       <h3 className="mt-6 mb-1 font-semibold">{t("services")}</h3>
       <ServiceList services={business.services} />
