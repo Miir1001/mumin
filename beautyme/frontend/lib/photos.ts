@@ -1,0 +1,23 @@
+/** Photos stored in /public/images. Anything not listed renders a fallback tile. */
+export const PHOTOS: ReadonlySet<string> = new Set([
+  "nails-1",
+  "nails-2",
+  "nails-3",
+  "nails-4",
+  "makeup-1",
+  "brows-1",
+  "barber-1",
+  "barber-2",
+  "barber-3",
+  "barber-4",
+  "hair-1",
+  "hair-2",
+  "hair-3",
+  "salon-1",
+  "salon-2",
+  "salon-3",
+  "skincare-1",
+  "massage-1",
+  "spa-1",
+  "clinic-1",
+]);

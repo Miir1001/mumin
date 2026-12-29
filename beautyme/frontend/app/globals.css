@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand palette (product spec 4.2) */
+  --color-canvas: #ffffff;
+  --color-surface: #f8f7f5;
+  --color-ink: #191919;
+  --color-line: #eae7e3;
+  --color-accent: #c28a72;
+  --color-premium: #b58a54;
+  --color-success: #27865a;
+  --color-warning: #d59a42;
+  --color-error: #c95050;
+
+  /* Spec secondary text #777777 is 4.2:1 on the surface color. This shade
+     passes WCAG AA at body sizes; use it for all secondary text. */
+  --color-muted: #6b6864;
+  /* Text-safe and tinted companions to the brand palette. */
+  --color-accent-deep: #8a523c;
+  --color-accent-soft: #f6ece7;
+  --color-premium-deep: #7a5828;
+  --color-premium-soft: #f6efe4;
+  --color-success-deep: #1d6e49;
+  --color-success-soft: #e7f3ec;
+  --color-warning-deep: #80530f;
+  --color-warning-soft: #fbf2e3;
+  --color-error-deep: #a83838;
+  --color-error-soft: #faeaea;
+  /* Borders that identify a control need 3:1 contrast. */
+  --color-control: #908b85;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(25 25 25 / 0.04), 0 8px 24px -12px rgb(25 25 25 / 0.14);
+  --shadow-float: 0 2px 6px rgb(25 25 25 / 0.05), 0 24px 48px -20px rgb(25 25 25 / 0.22);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  dialog::backdrop {
+    background: rgb(25 25 25 / 0.45);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+/* The four-centred arch of Tashkent's madrasas: BeautyMe's signature shape. */
+@utility arch {
+  clip-path: url(#arch);
+}
+
+@utility scroll-strip {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: clamp(1rem, 4vw, 2.5rem);
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
