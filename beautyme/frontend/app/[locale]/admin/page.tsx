@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const BUSINESSES = ["total", "published", "draft", "unpublished", "suspended", "phone_verified", "identity_verified", "new"] as const;
-const PEOPLE = ["owners", "new_owners", "customers"] as const;
+const PEOPLE = ["owners", "new_owners", "customers", "new_customers"] as const;
 
 export default async function AdminOverview({ params }: Props) {
   const locale = (await params).locale as Locale;
@@ -33,6 +33,8 @@ export default async function AdminOverview({ params }: Props) {
         <Queue href="/admin/businesses?withheld=true" label={t("overview.withheld")} value={number(data.withheld)} />
         <Queue href="/admin/change-requests?status=PENDING" label={t("overview.requests")} value={number(data.change_requests)} />
         <Queue href="/admin/advertisements?status=PENDING" label={t("overview.campaigns")} value={number(data.campaigns)} />
+        <Queue href="/admin/reviews?status=PENDING" label={t("overview.reviews")} value={number(data.reviews)} />
+        <Queue href="/admin/reports?status=OPEN" label={t("overview.reports")} value={number(data.reports)} />
       </ul>
       <h2 className={heading}>{t("overview.businesses")}</h2>
       <div className={grid}>{BUSINESSES.map((key) => <StatTile key={key} label={t(`overview.${key}`)} value={number(data.businesses[key])} />)}</div>
@@ -43,7 +45,10 @@ export default async function AdminOverview({ params }: Props) {
         <StatTile label={t("overview.monthly_recurring")} value={common("price", { amount: number(data.income.monthly_recurring) })} />
       </div>
       <h2 className={heading}>{t("overview.people")}</h2>
-      <div className={grid}>{PEOPLE.map((key) => <StatTile key={key} label={t(`overview.${key}`)} value={number(data.users[key])} />)}</div>
+      <div className={grid}>{PEOPLE.map((key) => <StatTile key={key} label={t(`overview.${key}`)} value={number(data.users[key])} />)}
+        <StatTile label={t("overview.bookings")} value={number(data.bookings.total)} />
+        <StatTile label={t("overview.newBookings")} value={number(data.bookings.new)} />
+      </div>
     </>
   );
 }

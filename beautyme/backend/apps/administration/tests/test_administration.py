@@ -283,7 +283,9 @@ class OwnerEditTests(AdminTestCase):
         self.assertEqual(self.call("get", path, client=self.client)[0]["services"], [service.pk])
         self.assertEqual(business.services.get().price, 170000)
         public = self.call("get", "businesses/gulnoza-beauty/", client=Client())
-        self.assertEqual(public["employees"], [{"id": employee["id"], "name": "Malika", "specialty": "Kolorist"}])
+        self.assertEqual(public["employees"], [
+            {"id": employee["id"], "name": "Malika", "specialty": "Kolorist", "services": [service.pk]}
+        ])
         # Another business's services and employees are out of reach.
         other = self.publish(self.rival, color="red", name="Barber One", phone="907654321",
                              location={**STEPS["location"], "lat": 41.34})

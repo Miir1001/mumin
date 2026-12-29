@@ -30,6 +30,10 @@ INSTALLED_APPS = [
     "apps.services",
     "apps.billing",
     "apps.analytics",
+    "apps.notifications",
+    "apps.appointments",
+    "apps.reviews",
+    "apps.customers",
 ]
 
 MIDDLEWARE = [
@@ -84,6 +88,20 @@ CACHES = {
 # Dotted path of a function (phone, text). Without one, no code can be sent.
 SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "apps.notifications.sms.console" if DEBUG else "")
 
+# Messages other than codes go out from `manage.py worker`. Without a host no email is sent.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_PASSWORD", "")
+EMAIL_USE_TLS = EMAIL_PORT == 587
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM", "BeautyMe <noreply@localhost>")
+if DEBUG and not EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# The bot's name without @, its token, and a secret Telegram repeats in every webhook call.
+TELEGRAM = {name: os.environ.get(f"TELEGRAM_{name}", "") for name in ("BOT", "TOKEN", "WEBHOOK_SECRET")}
+
 # Payment providers. One without all its keys is not offered, and its webhook refuses every call.
 SITE_URL = os.environ.get("SITE_URL", CSRF_TRUSTED_ORIGINS[0] if CSRF_TRUSTED_ORIGINS else "")
 PAYME = {name: os.environ.get(f"PAYME_{name}", "") for name in ("MERCHANT_ID", "KEY")}
@@ -106,7 +124,7 @@ REST_FRAMEWORK = {
     # The strict limits are per phone number.
     "DEFAULT_THROTTLE_RATES": {
         "code_ip": "30/hour", "login_ip": "100/hour", "login_phone": "15/hour", "upload": "200/hour",
-        "events": "300/min",
+        "events": "300/min", "write": "60/hour", "email": "5/hour",
     },
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PAGINATION_CLASS": "apps.businesses.pagination.PagePagination",

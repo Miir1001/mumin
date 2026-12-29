@@ -62,4 +62,4 @@ class BusinessDetail(PublicView, RetrieveAPIView):
     lookup_field = "slug"
 
     def get_queryset(self):
-        return search_businesses({}, interpret({})).prefetch_related("media", "employees", "offers")
+        return search_businesses({}, interpret({})).prefetch_related("media", "employees__services", "offers")

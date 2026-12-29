@@ -20,6 +20,7 @@ from apps.accounts.auth import CanManageBusinesses, IsBusinessOwner, UploadThrot
 from apps.accounts.models import User
 from apps.administration.audit import record
 from apps.billing.placements import plan_of, with_plan
+from apps.notifications.service import notify_managers
 
 from .changes import assign_owner, find_owner, location_value, snapshot
 from .images import process_image
@@ -41,7 +42,8 @@ GALLERY = (BusinessMedia.Kind.INTERIOR, BusinessMedia.Kind.PORTFOLIO)
 
 
 class NotEditable(APIException):
-    """Codes: not_draft, suspended, being_checked, primary_only, plan_required, too_many_managers."""
+    """Codes: not_draft, suspended, being_checked, primary_only, plan_required, too_many_managers,
+    employee_booked."""
 
     status_code = 409
     default_code = "not_draft"
@@ -201,7 +203,8 @@ class PublishBusiness(APIView):
                 "code": "incomplete",
                 "errors": [{"field": item["step"], "code": item["code"]} for item in missing],
             }, status=400)
-        publish(business)
+        if publish(business):
+            notify_managers(business, "BUSINESS_PUBLISHED")
         return Response(OwnerBusinessSerializer(owned(request.user).get(pk=pk)).data)
 
 
@@ -290,6 +293,9 @@ class Employee(APIView):
     def delete(self, request, pk, employee_pk):
         business = lock_editable(request.user, pk)
         employee = get_object_or_404(business.employees, pk=employee_pk)
+        ahead = employee.appointments.filter(status__in=["PENDING", "CONFIRMED"], ends_at__gt=timezone.now())
+        if ahead.exists():
+            raise NotEditable("Has visits ahead.", code="employee_booked")
         if is_admin(request.user):
             record(request.user, "business.employee_removed", business, {"name": employee.name})
         employee.delete()

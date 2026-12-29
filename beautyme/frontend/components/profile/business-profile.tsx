@@ -1,5 +1,8 @@
-import { AtSign, Globe, Navigation, Phone, Send } from "lucide-react";
+import { AtSign, CalendarPlus, Globe, Navigation, Phone, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
+import { Link } from "@/i18n/navigation";
 import { ListingBadges } from "@/components/business/listing-badges";
 import { OpenStatus } from "@/components/business/open-status";
 import { OpeningHours } from "@/components/business/opening-hours";
@@ -13,7 +16,11 @@ import { formatDate, formatPhone } from "@/lib/format";
 import type { BusinessProfile as Profile } from "@/types/business";
 
 /** The public page of a business. Also the preview owners see before publishing. */
-export function BusinessProfile({ business, headingLevel: Heading = "h1" }: { business: Profile; headingLevel?: "h1" | "h2" }) {
+export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTimes, reviews, report }: {
+  business: Profile; headingLevel?: "h1" | "h2"; nextTimes?: ReactNode; reviews?: ReactNode; report?: ReactNode;
+}) {
+  const booking = useTranslations("booking");
+  const canBook = business.acceptsBookings && business.services.length > 0;
   const t = useTranslations("profile");
   const preview = useTranslations("preview");
   const { lat, lng } = business.location;
@@ -49,12 +56,15 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1" }: { bu
         </header>
         <div className="lg:row-span-2">
           <section aria-label={t("contact")} className="grid gap-3 lg:sticky lg:top-24">
+            {canBook && <Link href={`/booking?business=${business.slug}`} className={buttonClasses("primary", "lg")}><CalendarPlus aria-hidden className="size-4.5" />{booking("action")}</Link>}
+            {nextTimes}
             {business.phone && (
-              <ContactLink slug={business.slug} kind="PHONE" href={`tel:${business.phone}`} className={buttonClasses("primary", "lg")}><Phone aria-hidden className="size-4.5" />{formatPhone(business.phone)}</ContactLink>
+              <ContactLink slug={business.slug} kind="PHONE" href={`tel:${business.phone}`} className={buttonClasses(canBook ? "secondary" : "primary", "lg")}><Phone aria-hidden className="size-4.5" />{formatPhone(business.phone)}</ContactLink>
             )}
             <ContactLink slug={business.slug} kind="DIRECTIONS" href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "lg")}>
               <Navigation aria-hidden className="size-4.5" />{preview("directions")}
             </ContactLink>
+            {Heading === "h1" && <FavoriteButton withText target={{ business: business.slug }} name={business.name} />}
             {links.length > 0 && (
               <ul className="flex flex-wrap gap-x-5">
                 {links.map(({ kind, icon: Icon, label, href }) => (
@@ -92,16 +102,19 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1" }: { bu
           )}
           <section>
             <Sub className={title}>{preview("services")}</Sub>
-            <ServiceList services={business.services} />
+            <ServiceList services={business.services} bookAt={canBook ? business.slug : undefined} />
           </section>
           {business.employees.length > 0 && (
             <section>
               <Sub className={title}>{t("team")}</Sub>
               <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
                 {business.employees.map((e) => (
-                  <li key={e.id} className="border-t border-line pt-3">
-                    <p className="font-medium break-words">{e.name}</p>
-                    {e.specialty && <p className="text-sm text-muted">{e.specialty}</p>}
+                  <li key={e.id} className="relative flex items-start justify-between gap-2 border-t border-line pt-3">
+                    <div className="min-w-0">
+                      <p className="font-medium break-words">{e.name}</p>
+                      {e.specialty && <p className="text-sm break-words text-muted">{e.specialty}</p>}
+                    </div>
+                    <FavoriteButton target={{ employee: e.id }} name={e.name} className="-mt-2" />
                   </li>
                 ))}
               </ul>
@@ -126,6 +139,8 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1" }: { bu
             {business.address && <p className="mb-4 text-muted">{business.address}, {business.districtName}</p>}
             <LocationMap label={t("mapLabel", { name: business.name })} at={business.location} />
           </section>
+          {reviews}
+          {report && <div>{report}</div>}
         </div>
       </div>
     </article>

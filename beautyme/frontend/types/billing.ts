@@ -50,7 +50,9 @@ export type SubscriptionRow = {
 };
 
 export type StatKind =
-  | "view" | "preview" | "marker" | "appearance" | "map" | "phone" | "website" | "instagram" | "telegram" | "directions";
+  | "view" | "preview" | "marker" | "appearance" | "map" | "phone" | "website" | "instagram" | "telegram" | "directions"
+  /** Counted by the API itself. */
+  | "booking" | "favorite";
 export type Totals = Record<StatKind | "opens" | "contacts", number>;
 export type BusinessReport = {
   days: number; start: string; end: string; plan: PlanCode; advanced: boolean; insights: boolean; unit: "day" | "week" | "month";
@@ -62,7 +64,7 @@ export type Income = { subscriptions: number; ads: number; active_subscriptions:
 type PlaceRow = { names: Names; businesses: number; opens: number; contacts: number };
 export type PlatformReport = {
   days: number; businesses: Record<"total" | "active" | "new" | "paid" | "free", number>; income: Income;
-  users: Record<"customers" | "owners", number>;
-  months: { month: string; subscriptions: number; ads: number; new_businesses: number }[];
+  users: Record<"customers" | "owners", number>; bookings: number;
+  months: { month: string; subscriptions: number; ads: number; new_businesses: number; bookings: number }[];
   categories: PlaceRow[]; districts: PlaceRow[];
 };

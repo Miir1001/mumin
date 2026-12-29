@@ -45,6 +45,7 @@ class Business(models.Model):
     is_phone_verified = models.BooleanField(default=False)
     is_identity_verified = models.BooleanField(default=False)
     is_ownership_verified = models.BooleanField(default=False)
+    accepts_bookings = models.BooleanField(default=True)
 
     # Why the Super Admin hid the listing. The owner sees it.
     status_note = models.CharField(max_length=300, blank=True)
@@ -58,7 +59,7 @@ class Business(models.Model):
     # Copied from the COVER photo so lists need no extra query.
     cover_url = models.CharField(max_length=300, blank=True)
 
-    # Written only by the reviews app once it exists.
+    # Written only by apps.reviews.rules.refresh_rating().
     rating_average = models.DecimalField(max_digits=2, decimal_places=1, null=True, blank=True)
     review_count = models.PositiveIntegerField(default=0)
 

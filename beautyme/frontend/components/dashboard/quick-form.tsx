@@ -14,7 +14,7 @@ export type QuickField = {
   label: string;
   hint?: string;
   /** Empty means null for "number" and for a select with an empty option. */
-  type?: "text" | "tel" | "email" | "password" | "number" | "textarea" | "select" | "checkbox" | "date";
+  type?: "text" | "tel" | "email" | "password" | "number" | "textarea" | "select" | "checkbox" | "date" | "datetime-local";
   value?: string | number | boolean | null;
   options?: { value: string; label: string }[];
   autoComplete?: string;
@@ -104,18 +104,25 @@ export function QuickForm({ method = "POST", path, fields = [], extra, wrap, con
 }
 
 /** A button that opens a QuickForm. Without fields it is a confirmation. */
-export function FormDialog({ trigger, triggerLabel, variant = "secondary", size = "sm", title, body, ...form }: Request & {
+export function FormDialog({ trigger, triggerLabel, variant = "secondary", size = "sm", className, title, body, doneText, ...form }: Request & {
   trigger: ReactNode; triggerLabel?: string; title: string; body?: string;
-} & Pick<ComponentProps<typeof Button>, "variant" | "size">) {
+  /** Shown in the dialog afterwards, when nothing on the page tells that it worked. */
+  doneText?: string;
+} & Pick<ComponentProps<typeof Button>, "variant" | "size" | "className">) {
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const [isDone, setIsDone] = useState(false);
+  const close = () => { setOpen(false); setIsDone(false); };
   return (
     <>
-      <Button variant={variant} size={size} aria-label={triggerLabel} aria-haspopup="dialog" onClick={() => setOpen(true)}>{trigger}</Button>
+      <Button variant={variant} size={size} className={className} aria-label={triggerLabel} aria-haspopup="dialog" onClick={() => setOpen(true)}>{trigger}</Button>
       {open && (
         <Dialog title={title} onClose={close}>
-          {body && <p className="mb-5 text-muted">{body}</p>}
-          <QuickForm {...form} onDone={close} onCancel={close} />
+          {isDone ? <p role="status">{doneText}</p> : (
+            <>
+              {body && <p className="mb-5 text-muted">{body}</p>}
+              <QuickForm {...form} onDone={doneText ? () => setIsDone(true) : close} onCancel={close} />
+            </>
+          )}
         </Dialog>
       )}
     </>

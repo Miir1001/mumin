@@ -1,0 +1,87 @@
+# One server for everything. Settings come from .env, see .env.example. Only the proxy is reachable from outside.
+name: beautyme
+x-api: &api
+  build: ./backend
+  image: beautyme-api
+  restart: unless-stopped
+  environment: &api-environment
+    DJANGO_DEBUG: "0"
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+    # Only the website and the health check talk to Django directly.
+    DJANGO_ALLOWED_HOSTS: api,localhost
+    DATABASE_URL: postgis://beautyme:${POSTGRES_PASSWORD:?}@db:5432/beautyme
+    SITE_ORIGINS: https://${DOMAIN:?}
+    # The proxy below.
+    NUM_PROXIES: "1"
+    SMS_PROVIDER:
+    EMAIL_HOST:
+    EMAIL_PORT: ${EMAIL_PORT:-587}
+    EMAIL_USER:
+    EMAIL_PASSWORD:
+    EMAIL_FROM: ${EMAIL_FROM:-BeautyMe <noreply@${DOMAIN}>}
+    TELEGRAM_BOT:
+    TELEGRAM_TOKEN:
+    TELEGRAM_WEBHOOK_SECRET:
+    PAYME_MERCHANT_ID:
+    PAYME_KEY:
+    CLICK_SERVICE_ID:
+    CLICK_MERCHANT_ID:
+    CLICK_SECRET_KEY:
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: beautyme
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: beautyme
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "beautyme"]
+      interval: 5s
+      retries: 40
+  api:
+    <<: *api
+    command: >
+      sh -c "python manage.py migrate --noinput
+      && python manage.py load_reference_data
+      && exec gunicorn config.wsgi --bind 0.0.0.0:8000 --workers ${API_WORKERS:-3} --threads 4 --no-control-socket"
+    volumes: ["media:/media"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health/', timeout=4)"]
+      interval: 10s
+      retries: 12
+      start_period: 60s
+  # Messages, reminders and ending plans.
+  worker:
+    <<: *api
+    command: python manage.py worker
+    depends_on:
+      api: { condition: service_healthy }
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${DOMAIN:?}
+        NEXT_PUBLIC_MAP_STYLE_URL: ${MAP_STYLE_URL:-https://tiles.openfreemap.org/styles/positron}
+    image: beautyme-web
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./infrastructure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - certificates:/data
+    depends_on: [web]
+volumes:
+  db:
+  media:
+  certificates:

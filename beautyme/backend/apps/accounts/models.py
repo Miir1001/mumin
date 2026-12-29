@@ -2,14 +2,19 @@ from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.db.models import Q
 
+from apps.translation import LANGUAGES
+
 
 class UserManager(BaseUserManager):
-    def create_owner(self, *, phone_number, full_name, password, phone_verified_at):
-        """The only public way in. The role is fixed here, never read from a request."""
-        user = self.model(
-            phone_number=phone_number, full_name=full_name,
-            role=User.Role.BUSINESS_OWNER, phone_verified_at=phone_verified_at,
-        )
+    # The only public ways in. The role is fixed here, never read from a request.
+    def create_owner(self, **details):
+        return self._create(role=User.Role.BUSINESS_OWNER, **details)
+
+    def create_customer(self, **details):
+        return self._create(role=User.Role.CUSTOMER, **details)
+
+    def _create(self, *, password, **details):
+        user = self.model(**details)
         user.set_password(password)
         user.save(using=self._db)
         return user
@@ -26,6 +31,12 @@ class User(AbstractBaseUser):
     email = models.EmailField(blank=True)
     role = models.CharField(max_length=14, choices=Role, default=Role.CUSTOMER)
     phone_verified_at = models.DateTimeField(null=True, blank=True)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
+    # For messages. The site itself takes its language from the address.
+    language = models.CharField(max_length=2, choices=[(code, code) for code in LANGUAGES], default="uz")
+    notify_sms = models.BooleanField(default=True)
+    notify_email = models.BooleanField(default=True)
+    telegram_chat_id = models.BigIntegerField(null=True, blank=True, unique=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

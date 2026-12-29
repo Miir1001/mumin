@@ -99,7 +99,7 @@ class BusinessDetailSerializer(BusinessSerializer):
 
     class Meta(BusinessSerializer.Meta):
         fields = [*BusinessSerializer.Meta.fields, "phone", "telegram", "instagram", "website",
-                  "logo_url", "photos", "employees", "offers"]
+                  "logo_url", "photos", "employees", "offers", "accepts_bookings"]
 
     def get_logo_url(self, business) -> str:
         return next((m.image.url for m in business.media.all() if m.kind == "LOGO"), "")
@@ -111,7 +111,11 @@ class BusinessDetailSerializer(BusinessSerializer):
         return [m.image.url for m in sorted(found, key=lambda m: kinds.index(m.kind))]
 
     def get_employees(self, business) -> list[dict]:
-        return [{"id": e.pk, "name": e.name, "specialty": e.specialty} for e in business.employees.all()]
+        return [
+            {"id": e.pk, "name": e.name, "specialty": e.specialty,
+             "services": [service.pk for service in e.services.all()]}
+            for e in business.employees.all()
+        ]
 
     def get_offers(self, business) -> list[dict]:
         today = timezone.localdate()

@@ -16,6 +16,7 @@ from apps.accounts.auth import IsSuperAdmin
 from apps.accounts.models import User
 from apps.accounts.phone import normalize_phone
 from apps.analytics.reports import income
+from apps.appointments.models import Appointment
 from apps.billing.models import AdCampaign, BusinessSubscription
 from apps.billing.placements import with_plan
 from apps.businesses.changes import apply_change, assign_owner, find_owner
@@ -30,7 +31,9 @@ from apps.businesses.publishing import make_public, missing_steps
 from apps.businesses.text import normalize
 from apps.categories.models import BusinessCategory
 from apps.locations.models import City, District
+from apps.notifications.service import notify, notify_managers
 from apps.public import PublicView
+from apps.reviews.models import BusinessReview, Report
 
 from .audit import record
 from .models import AdminAuditLog, PlatformSetting, setting
@@ -89,14 +92,20 @@ class Overview(AdminView, APIView):
         users = User.objects.aggregate(
             customers=Count("pk", filter=Q(role=User.Role.CUSTOMER)),
             owners=Count("pk", filter=Q(role=User.Role.BUSINESS_OWNER)),
+            new_customers=Count("pk", filter=Q(role=User.Role.CUSTOMER, created_at__gte=month)),
             new_owners=Count("pk", filter=Q(role=User.Role.BUSINESS_OWNER, created_at__gte=month)),
+        )
+        bookings = Appointment.objects.filter(business__is_sample=False).aggregate(
+            total=Count("pk"), new=Count("pk", filter=Q(created_at__gte=month)),
         )
         return Response({
             "businesses": businesses, "users": users,
             "withheld": real.filter(Exists(open_flags())).count(),
             "change_requests": Change.objects.filter(status=Change.Status.PENDING).count(),
             "campaigns": AdCampaign.objects.filter(status=AdCampaign.Status.PENDING).count(),
-            "income": income(month),
+            "reviews": BusinessReview.objects.filter(status="PENDING").count(),
+            "reports": Report.objects.filter(status="OPEN").count(),
+            "bookings": bookings, "income": income(month),
         })
 
 
@@ -193,6 +202,9 @@ class BusinessStatus(AdminView, APIView):
             }[action]
             business.deleted_at = timezone.now() if action == "delete" else None
             business.save()
+        if message := {"publish": "BUSINESS_PUBLISHED", "unpublish": "BUSINESS_HIDDEN",
+                       "suspend": "BUSINESS_SUSPENDED"}.get(action):
+            notify_managers(business, message, note=note)
         record(request.user, f"business.{action}", business, {
             "publication_status": {"old": old, "new": business.publication_status}
         }, note)
@@ -230,10 +242,14 @@ class BusinessOwnerLink(AdminView, APIView):
 
 
 class Owners(AdminView, ListAPIView):
+    """Owner accounts, or with `role=customer` the customers."""
+
     serializer_class = OwnerSerializer
 
     def get_queryset(self):
-        found = User.objects.filter(role=User.Role.BUSINESS_OWNER).prefetch_related(
+        customers = self.request.query_params.get("role") == "customer"
+        role = User.Role.CUSTOMER if customers else User.Role.BUSINESS_OWNER
+        found = User.objects.filter(role=role).prefetch_related(
             Prefetch("businesses", BusinessOwner.objects.select_related("business"))
         ).order_by("-created_at", "-pk")
         params = self.request.query_params
@@ -246,11 +262,11 @@ class Owners(AdminView, ListAPIView):
 
 
 class OwnerStatus(AdminView, APIView):
-    """A suspended owner is signed out everywhere. Their listings stay as they are."""
+    """A suspended person is signed out everywhere. An owner's listings stay as they are."""
 
     @transaction.atomic
     def post(self, request, pk):
-        user = get_object_or_404(User, pk=pk, role=User.Role.BUSINESS_OWNER)
+        user = get_object_or_404(User.objects.exclude(role=User.Role.SUPER_ADMIN), pk=pk)
         data = valid(StatusAction, request.data).validated_data
         if data["action"] not in ("suspend", "restore"):
             raise ValidationError({"action": "Suspend or restore."}, code="invalid")
@@ -258,7 +274,8 @@ class OwnerStatus(AdminView, APIView):
             raise ValidationError({"note": "Write a reason."}, code="required")
         user.is_active = data["action"] == "restore"
         user.save(update_fields=["is_active", "updated_at"])
-        record(request.user, f"owner.{data['action']}", user, note=data["note"])
+        kind = "owner" if user.role == User.Role.BUSINESS_OWNER else "customer"
+        record(request.user, f"{kind}.{data['action']}", user, note=data["note"])
         return Response(status=204)
 
 
@@ -441,6 +458,9 @@ class ChangeDecision(AdminView, APIView):
         change.reviewed_by = request.user
         change.reviewed_at = timezone.now()
         change.save()
+        notify([change.requested_by], {
+            "approve": "CHANGE_APPROVED", "reject": "CHANGE_REJECTED", "ask": "CHANGE_QUESTION",
+        }[decision], business=change.business.name, note=data["note"])
         record(request.user, f"change_request.{decision}", change.business, {
             change.field_name: {"old": change.old_value, "new": change.new_value}
         }, data["note"])

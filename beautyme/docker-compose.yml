@@ -28,6 +28,17 @@ services:
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       db: { condition: service_healthy }
+  # Reminders and messages. They are printed here instead of being sent.
+  worker:
+    build: ./backend
+    environment:
+      DJANGO_DEBUG: "1"
+      DATABASE_URL: postgis://beautyme:beautyme@db:5432/beautyme
+    command: python manage.py worker
+    volumes: ["./backend:/app"]
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
 volumes:
   db:
   media:

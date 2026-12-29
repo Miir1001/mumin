@@ -28,6 +28,17 @@ class IsBusinessOwner(BasePermission):
         )
 
 
+class IsCustomer(BasePermission):
+    """Books, reviews and saves. Owners may too, elsewhere: one phone has one account."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(
+            user and user.is_authenticated and user.phone_verified_at
+            and user.role in (User.Role.CUSTOMER, User.Role.BUSINESS_OWNER)
+        )
+
+
 class IsSuperAdmin(BasePermission):
     def has_permission(self, request, view):
         user = request.user
@@ -62,8 +73,23 @@ class LoginPhoneThrottle(SimpleRateThrottle):
         return phone and self.cache_format % {"scope": self.scope, "ident": phone}
 
 
-class UploadThrottle(SimpleRateThrottle):
-    scope = "upload"
-
+class UserThrottle(SimpleRateThrottle):
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": request.user.pk}
+
+
+class UploadThrottle(UserThrottle):
+    scope = "upload"
+
+
+class WriteThrottle(UserThrottle):
+    """Bookings, reviews and reports of one account."""
+
+    scope = "write"
+
+    def allow_request(self, request, view):
+        return request.method == "GET" or super().allow_request(request, view)
+
+
+class EmailThrottle(UserThrottle):
+    scope = "email"

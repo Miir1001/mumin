@@ -1,6 +1,6 @@
 import type { Placement, StatKind } from "@/types/billing";
 
-type Event = { business: string; kind: Uppercase<StatKind>; placement: Placement | "" };
+type Event = { business: string; kind: Uppercase<Exclude<StatKind, "booking" | "favorite">>; placement: Placement | "" };
 type Tracked = { slug: string; promotedIn?: Placement | "" };
 
 const LIMIT = 100;

@@ -16,6 +16,7 @@ from apps.accounts.auth import IsBusinessOwner
 from apps.administration.views import valid
 from apps.businesses.models import Business, BusinessOwner
 from apps.businesses.owner_views import lock, require_primary
+from apps.notifications.service import notify_admin
 from apps.public import PublicView
 
 from .checkout import checkout_url, providers
@@ -143,6 +144,7 @@ class BusinessCampaigns(OwnerView, APIView):
             business=business, name=data["name"], placement=product.placement, days=product.days,
             price=product.price, requested_start=data["start"], created_by=request.user,
         )
+        notify_admin("ADMIN_CAMPAIGN", business=business.name, campaign=campaign.name)
         return Response(CampaignSerializer(campaign).data, status=201)
 
     @staticmethod

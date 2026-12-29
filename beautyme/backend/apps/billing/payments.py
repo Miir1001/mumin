@@ -15,6 +15,7 @@ from django.utils import timezone
 from rest_framework.exceptions import APIException
 
 from apps.businesses.models import Business
+from apps.notifications.service import notify_managers
 
 from .models import AdCampaign, BusinessSubscription, Payment, SubscriptionPlan
 
@@ -124,6 +125,7 @@ def confirm(payment_pk: int, provider: str, note: str = "", received: bool = Fal
         _start_campaign(payment.campaign)
     else:
         _start_subscription(payment)
+    notify_managers(payment.business, "PAYMENT_CONFIRMED", primary_only=True, amount=payment.amount)
     return payment
 
 

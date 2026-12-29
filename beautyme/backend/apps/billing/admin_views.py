@@ -16,6 +16,7 @@ from apps.accounts.phone import normalize_phone
 from apps.administration.audit import record
 from apps.administration.views import AdminView, valid
 from apps.businesses.models import Business, BusinessOwner
+from apps.notifications.service import notify_managers
 
 from .models import AdCampaign, AdProduct, BusinessSubscription, Payment, SubscriptionPlan
 from .payments import RENEW_WITHIN, BillingConflict, confirm, lock_payment, refund
@@ -215,5 +216,8 @@ class CampaignAction(AdminView, APIView):
         campaign.save()
         if new == self.S.TERMINATED:
             campaign.payments.filter(status=Payment.Status.PENDING).update(status=Payment.Status.CANCELLED)
+        if message := {"approve": "CAMPAIGN_APPROVED", "reject": "CAMPAIGN_REJECTED",
+                       "suspend": "CAMPAIGN_STOPPED", "terminate": "CAMPAIGN_STOPPED"}.get(action):
+            notify_managers(campaign.business, message, primary_only=True, campaign=campaign.name, note=note)
         record(request.user, f"campaign.{action}", campaign, {"status": {"old": old, "new": new}}, note)
         return Response(CampaignSerializer(campaign).data)

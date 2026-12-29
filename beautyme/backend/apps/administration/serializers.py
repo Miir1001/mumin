@@ -232,3 +232,8 @@ class PlatformSerializer(serializers.Serializer):
     support_phone = PhoneField(allow_blank=True, required=False)
     min_description = serializers.IntegerField(min_value=0, max_value=500, required=False)
     min_photos = serializers.IntegerField(min_value=0, max_value=10, required=False)
+    booking_notice = serializers.IntegerField(min_value=0, max_value=72, required=False)
+    booking_window = serializers.IntegerField(min_value=7, max_value=60, required=False)
+    booking_cancel = serializers.IntegerField(min_value=0, max_value=72, required=False)
+    review_window = serializers.IntegerField(min_value=7, max_value=365, required=False)
+    reviews_checked_first = serializers.BooleanField(required=False)

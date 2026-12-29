@@ -4,7 +4,7 @@ import { niceMax, share } from "@/lib/scale";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
 import uz from "@/messages/uz.json";
-import { formatDate, formatPhone } from "@/lib/format";
+import { addDays, dayOf, formatDate, formatPhone, weekdayOf } from "@/lib/format";
 import { isOpenAt } from "@/lib/hours";
 import { homeFor, safeNext } from "@/lib/safe-next";
 import { fromWeek, toOwnerDay, toWeek } from "@/lib/week-form";
@@ -18,20 +18,31 @@ describe("owner tools", () => {
     expect(keys(uz).sort()).toEqual(keys(en).sort());
   });
 
-  it("only returns to owner pages after login", () => {
-    expect(safeNext("/business/onboarding/12")).toBe("/business/onboarding/12");
-    for (const bad of [undefined, "https://evil.uz", "//evil.uz", "/business/../\\evil.uz", "/map", ["/business/a"]]) {
-      expect(safeNext(bad)).toBe("/business/dashboard");
+  it("only returns to pages of this site after login", () => {
+    for (const good of ["/business/onboarding/12", "/admin/owners", "/booking?business=lola&time=2026-12-30T10%3A00%3A00%2B05%3A00"]) {
+      expect(safeNext(good)).toBe(good);
+    }
+    for (const bad of [undefined, "https://evil.uz", "//evil.uz", "/business/../\\evil.uz", "/\\evil.uz", "/a//evil.uz", ["/business/a"]]) {
+      expect(safeNext(bad)).toBe("");
     }
   });
 
-  it("sends each role to its own dashboard", () => {
-    expect(safeNext("/admin/owners")).toBe("/admin/owners");
-    expect(safeNext("/administrator.evil")).toBe("/business/dashboard");
+  it("sends each role to a page it may use", () => {
     expect(homeFor("SUPER_ADMIN", "/business/dashboard")).toBe("/admin");
     expect(homeFor("SUPER_ADMIN", "/admin/owners")).toBe("/admin/owners");
     expect(homeFor("BUSINESS_OWNER", "/admin")).toBe("/business/dashboard");
     expect(homeFor("BUSINESS_OWNER", "/business/settings")).toBe("/business/settings");
+    expect(homeFor("BUSINESS_OWNER", "/favorites")).toBe("/favorites");
+    expect(homeFor("CUSTOMER", "")).toBe("/account");
+    expect(homeFor("CUSTOMER", "/business/appointments?status=PENDING")).toBe("/account");
+    expect(homeFor("CUSTOMER", "/business/lola-beauty")).toBe("/business/lola-beauty");
+    expect(homeFor("CUSTOMER", "/admin")).toBe("/account");
+  });
+
+  it("counts calendar days in Tashkent", () => {
+    expect(dayOf("2026-12-28T20:30:00Z")).toBe("2026-12-29");
+    expect(weekdayOf("2026-12-28")).toBe(0);
+    expect(addDays("2026-12-28", 6)).toBe("2027-01-03");
   });
 
   it("keeps a week unchanged through the form", () => {

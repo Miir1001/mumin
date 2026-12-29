@@ -15,8 +15,12 @@ class DailyStat(models.Model):
         INSTAGRAM = "INSTAGRAM"
         TELEGRAM = "TELEGRAM"
         DIRECTIONS = "DIRECTIONS"
+        # Counted by the server when they are stored, never on a visitor's word.
+        BOOKING = "BOOKING"
+        FAVORITE = "FAVORITE"
 
     OPENS = (Kind.VIEW, Kind.PREVIEW, Kind.MARKER)
+    FROM_SERVER = (Kind.BOOKING, Kind.FAVORITE)
     CONTACTS = (Kind.PHONE, Kind.WEBSITE, Kind.INSTAGRAM, Kind.TELEGRAM, Kind.DIRECTIONS)
 
     business = models.ForeignKey(

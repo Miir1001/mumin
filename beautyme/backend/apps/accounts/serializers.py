@@ -73,7 +73,12 @@ class AccountDetails(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["full_name", "email"]
+        fields = ["full_name", "email", "language", "notify_sms", "notify_email"]
+
+    def update(self, user, data):
+        if data.get("email", user.email) != user.email:
+            user.email_verified_at = None
+        return super().update(user, data)
 
 
 class PasswordChange(serializers.Serializer):
@@ -82,6 +87,20 @@ class PasswordChange(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    email_verified = serializers.SerializerMethodField()
+    telegram_connected = serializers.SerializerMethodField()
+    unread = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ["full_name", "phone_number", "email", "role"]
+        fields = ["full_name", "phone_number", "email", "role", "language", "notify_sms",
+                  "notify_email", "email_verified", "telegram_connected", "unread"]
+
+    def get_email_verified(self, user) -> bool:
+        return user.email_verified_at is not None
+
+    def get_telegram_connected(self, user) -> bool:
+        return user.telegram_chat_id is not None
+
+    def get_unread(self, user) -> int:
+        return user.notifications.filter(read_at=None).count()

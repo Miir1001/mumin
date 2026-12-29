@@ -34,7 +34,7 @@ export default async function PlatformAnalytics({ params, searchParams }: Props)
   const money = (value: number) => common("price", { amount: number(value) });
   const heading = "mt-10 mb-4 text-xl font-semibold";
   const grid = "grid grid-cols-2 gap-4 xl:grid-cols-4";
-  const chart = (title: string, key: "subscriptions" | "ads" | "new_businesses") => (
+  const chart = (title: string, key: "subscriptions" | "ads" | "new_businesses" | "bookings") => (
     <BarChart title={title} keyHeader={t("stats.month")} bars={toBars(data.months, (m) => m.month, (m) => m[key], "month", (date) => date)} />
   );
   const places = (title: string, rows: PlatformReport["categories"]) => (
@@ -57,8 +57,8 @@ export default async function PlatformAnalytics({ params, searchParams }: Props)
       <h2 className="mb-4 text-xl font-semibold">{t("stats.now")}</h2>
       <div className={grid}>{(["total", "active", "paid", "free"] as const).map((key) => <StatTile key={key} label={t(`stats.${key}`)} value={number(data.businesses[key])} />)}</div>
       <h2 className={heading}>{t("stats.byMonth")}</h2>
-      <div className="grid gap-4 xl:grid-cols-2 xl:first:*:col-span-2">
-        {chart(t("stats.subscriptions"), "subscriptions")}{chart(t("stats.ads"), "ads")}{chart(t("stats.new"), "new_businesses")}
+      <div className="grid gap-4 xl:grid-cols-2">
+        {chart(t("stats.subscriptions"), "subscriptions")}{chart(t("stats.ads"), "ads")}{chart(t("stats.new"), "new_businesses")}{chart(t("stats.bookings"), "bookings")}
       </div>
       <h2 className={heading}>{t("stats.inPeriod")}</h2>
       <FilterLinks label={stats("range")} items={RANGES.map((d) => ({ key: String(d), label: d === 365 ? stats("year") : stats("last", { days: d }), href: `${path}?days=${d}`, active: d === data.days }))} />
@@ -68,6 +68,7 @@ export default async function PlatformAnalytics({ params, searchParams }: Props)
         <StatTile label={t("stats.new")} value={number(data.businesses.new)} />
         <StatTile label={t("stats.owners")} value={number(data.users.owners)} />
         <StatTile label={t("stats.customers")} value={number(data.users.customers)} />
+        <StatTile label={t("stats.bookings")} value={number(data.bookings)} />
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 xl:grid-cols-[repeat(2,minmax(0,1fr))]">{places(t("stats.categories"), data.categories)}{places(t("stats.districts"), data.districts)}</div>
     </>

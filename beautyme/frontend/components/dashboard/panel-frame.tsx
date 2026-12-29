@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Building2, ChartColumn, ClipboardList, CreditCard, Images, LayoutDashboard, MapPin, Megaphone, Plus, ReceiptText, ScrollText, Settings, Tags, Users,
+  Bell, Building2, CalendarDays, ChartColumn, ClipboardList, CreditCard, Flag, Images, LayoutDashboard, MapPin, Megaphone, Plus, ReceiptText, ScrollText, Settings, Star, Tags, Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -23,7 +23,7 @@ function Brand({ children }: { children?: ReactNode }) {
 
 const Tools = () => <div className="flex items-center lg:grid lg:justify-items-start"><LanguageSwitcher /><LogoutButton /></div>;
 
-export function OwnerFrame({ children }: { children: ReactNode }) {
+export function OwnerFrame({ unread, children }: { unread: number; children: ReactNode }) {
   const t = useTranslations();
   return (
     <DashboardShell
@@ -33,6 +33,9 @@ export function OwnerFrame({ children }: { children: ReactNode }) {
       items={[
         { href: "/business/dashboard", label: t("owner.overview"), icon: LayoutDashboard },
         { href: "/business/businesses", label: t("owner.title"), icon: Building2 },
+        { href: "/business/appointments", label: t("visits.title"), icon: CalendarDays },
+        { href: "/business/reviews", label: t("reviews.title"), icon: Star },
+        { href: "/business/notifications", label: t("notices.title"), icon: Bell, count: unread },
         { href: "/business/analytics", label: t("stats.title"), icon: ChartColumn },
         { href: "/business/promotions", label: t("ads.title"), icon: Megaphone },
         { href: "/business/subscription", label: t("billing.title"), icon: CreditCard },
@@ -46,7 +49,7 @@ export function OwnerFrame({ children }: { children: ReactNode }) {
   );
 }
 
-export function AdminFrame({ children }: { children: ReactNode }) {
+export function AdminFrame({ unread, children }: { unread: number; children: ReactNode }) {
   const t = useTranslations("admin");
   return (
     <DashboardShell
@@ -57,6 +60,10 @@ export function AdminFrame({ children }: { children: ReactNode }) {
         { href: "/admin", label: t("nav.overview"), icon: LayoutDashboard },
         { href: "/admin/businesses", label: t("nav.businesses"), icon: Building2 },
         { href: "/admin/change-requests", label: t("nav.requests"), icon: ClipboardList },
+        { href: "/admin/bookings", label: t("nav.bookings"), icon: CalendarDays },
+        { href: "/admin/reviews", label: t("nav.reviews"), icon: Star },
+        { href: "/admin/reports", label: t("nav.reports"), icon: Flag },
+        { href: "/admin/notifications", label: t("nav.notifications"), icon: Bell, count: unread },
         { href: "/admin/owners", label: t("nav.owners"), icon: Users },
         { href: "/admin/subscriptions", label: t("nav.subscriptions"), icon: CreditCard },
         { href: "/admin/payments", label: t("nav.payments"), icon: ReceiptText },

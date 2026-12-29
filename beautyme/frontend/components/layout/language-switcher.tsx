@@ -4,8 +4,7 @@ import { ChevronDown, Globe } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-
-export const LANGUAGES: Record<Locale, string> = { uz: "Oʻzbekcha", ru: "Русский", en: "English" };
+import { LANGUAGES } from "@/lib/languages";
 
 export function LanguageSwitcher() {
   const t = useTranslations("nav");

@@ -4,6 +4,7 @@ import { OpenStatus } from "@/components/business/open-status";
 import { PreviewTrigger } from "@/components/business/preview-provider";
 import { LowestPrice } from "@/components/business/price";
 import { Seen } from "@/components/business/tracking";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { Photo } from "@/components/ui/photo";
 import { Rating } from "@/components/ui/rating";
 import { cx } from "@/lib/cx";
@@ -23,6 +24,7 @@ export function BusinessCard({ business, large }: { business: Business; large?: 
         />
         <div className="absolute top-3 left-3 flex gap-1.5"><ListingBadges business={business} /></div>
       </div>
+      <FavoriteButton target={{ business: business.slug }} name={business.name} className="absolute top-2 right-2 z-10" />
       <div className="pt-3.5">
         <div className="flex items-start justify-between gap-3">
           <h3 className={cx("leading-snug font-semibold", large ? "text-xl" : "text-[1.0625rem]")}><PreviewTrigger business={business} /></h3>

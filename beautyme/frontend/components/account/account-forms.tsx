@@ -63,7 +63,7 @@ export function LoginForm({ next }: { next: string }) {
 }
 
 /** Details, then the SMS code. No account exists until the code is right. */
-export function RegisterForm() {
+export function RegisterForm({ customer, next = "/business/onboarding" }: { customer?: boolean; next?: string }) {
   const t = useTranslations("account");
   const enter = useEnter();
   const submit = useSubmit();
@@ -82,14 +82,14 @@ export function RegisterForm() {
   const finish = async (code: string) => {
     const result = await submit.run(async () => {
       try {
-        return await send<object>("POST", "auth/register", { ...details, code });
+        return await send<{ user: { role: string } }>("POST", customer ? "auth/register/customer" : "auth/register", { ...details, language, code });
       } catch (error) {
         // Problems with the details can only be fixed on the first screen.
         if (error instanceof RequestError && error.errors.some((e) => e.field !== "code")) setSent(null);
         throw error;
       }
     });
-    if (result) enter("/business/onboarding");
+    if (result) enter(homeFor(result.user.role, next));
   };
 
   if (sent) {
@@ -138,7 +138,8 @@ export function PasswordResetForm() {
     <CodeForm
       phone={phone} sent={sent} submit={submit} action={t("savePassword")}
       onCode={async (code) => {
-        if (await submit.run(() => send<object>("POST", "auth/password", { phone, password, code }))) enter("/business/dashboard");
+        const result = await submit.run(() => send<{ user: { role: string } }>("POST", "auth/password", { phone, password, code }));
+        if (result) enter(homeFor(result.user.role));
       }}
       onResend={request}
       onBack={() => { submit.setError(null); setSent(null); }}

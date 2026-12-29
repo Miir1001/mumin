@@ -2,11 +2,12 @@ import { cache } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { Site } from "@/types/admin";
 import type { Placement, Plan } from "@/types/billing";
+import type { Availability, ReviewPage } from "@/types/customer";
 import type { Business, BusinessProfile, Category, DayHours, District } from "@/types/business";
 
 type Names = Record<Locale, string>;
 
-type ApiBusiness = {
+export type ApiBusiness = {
   slug: string; name: string; category: string; category_names: Names; district_names: Names;
   lat: number; lng: number; distance_km: number; rating: number | null; review_count: number;
   cover_url: string; hours: DayHours[]; is_identity_verified: boolean; is_sponsored: boolean; promoted_in: Placement | ""; is_sample: boolean;
@@ -16,7 +17,7 @@ type ApiBusiness = {
 type ApiProfile = ApiBusiness & {
   description: string; address: string; phone: string; telegram: string; instagram: string; website: string;
   logo_url: string; photos: string[]; employees: BusinessProfile["employees"];
-  offers: { id: number; title: string; text: string; valid_until: string }[];
+  offers: { id: number; title: string; text: string; valid_until: string }[]; accepts_bookings: boolean;
 };
 
 export type Interpreted = {
@@ -102,8 +103,23 @@ export async function getBusiness(slug: string, locale: Locale): Promise<Busines
     ...toBusiness(raw, locale),
     description: raw.description, address: raw.address, phone: raw.phone, telegram: raw.telegram,
     instagram: raw.instagram, website: raw.website, logoUrl: raw.logo_url, photos: raw.photos, employees: raw.employees,
+    // Nobody would answer a request to a fictional listing.
+    acceptsBookings: raw.accepts_bookings && !raw.is_sample,
     offers: raw.offers.map(({ valid_until, ...offer }) => ({ ...offer, validUntil: valid_until })),
   };
+}
+
+/** Free times for the coming weeks. */
+export const getAvailability = (slug: string, service: number, employee?: number | null) => request<Availability>(
+  `businesses/${encodeURIComponent(slug)}/availability`, { service: String(service), ...(employee && { employee: String(employee) }) }, { cache: "no-store" },
+);
+
+export async function getReviews(slug: string, page = "1"): Promise<ReviewPage | null> {
+  return request<ReviewPage>(`businesses/${encodeURIComponent(slug)}/reviews`, { page }, { cache: "no-store" }).catch((error: unknown) => {
+    // An old link to a page that is gone. Anything else leaves the section out.
+    if (error instanceof ApiError && error.status === 404 && page !== "1") return getReviews(slug);
+    return null;
+  });
 }
 
 /** Never cached between visits, so an edit by the Super Admin shows at once; `cache` shares one answer within a page. */

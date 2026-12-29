@@ -58,6 +58,8 @@ export type BusinessProfile = Business & {
   website: string;
   logoUrl: string;
   photos: string[];
-  employees: { id: number; name: string; specialty: string }[];
+  /** Without services listed, a person does all of them. */
+  employees: { id: number; name: string; specialty: string; services: number[] }[];
+  acceptsBookings: boolean;
   offers: { id: number; title: string; text: string; validUntil: string }[];
 };

@@ -4,12 +4,12 @@ import { buttonClasses } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 
 /** Previous and next as links, so a page of a list can be shared. */
-export function PageLinks({ page, pageCount, path, query = {} }: {
-  page: number; pageCount: number; path: string; query?: Record<string, string | undefined>;
+export function PageLinks({ page, pageCount, path, query = {}, param = "page" }: {
+  page: number; pageCount: number; path: string; query?: Record<string, string | undefined>; param?: string;
 }) {
   const t = useTranslations();
   if (pageCount <= 1) return null;
-  const to = (number: number) => ({ pathname: path, query: { ...query, page: number } });
+  const to = (number: number) => ({ pathname: path, query: { ...query, [param]: number }, ...(param !== "page" && { hash: param }) });
   const style = buttonClasses("secondary", "sm");
   return (
     <nav aria-label={t("results.pages")} className="flex items-center justify-between gap-4 pt-4">

@@ -2,7 +2,7 @@
 
 Discover beauty around you: a location-based beauty marketplace launching in Tashkent.
 
-**Status: Milestone 5 (subscriptions, advertising, payments, analytics).** Owners publish and edit listings, buy a plan or a campaign and see how many people looked and got in touch. One Super Admin moderates everything and sets the prices. Payme and Click are written but not connected: they need your merchant accounts. Booking, reviews, notifications and customer accounts do not exist yet. Development also loads 18 fictional businesses labelled "Sample".
+**Status: all six milestones are built; not launched.** Customers find a place, request a visit, save favorites and review visits that took place. Owners publish listings, answer requests, keep a calendar, buy a plan or a campaign. One Super Admin moderates everything and sets the prices and rules. Before launch it needs your SMS provider, payment accounts and a server: see [Before production](#before-production). Development also loads 18 fictional businesses labelled "Sample", which cannot be booked.
 
 ## Run it
 
@@ -18,7 +18,7 @@ cd beautyme/frontend && npm install && npm run dev
 
 Open http://localhost:3000. Uzbek is served at `/`, Russian at `/ru`, English at `/en`.
 
-In development no SMS is sent: the code is printed in the API log (`docker compose logs api`).
+In development no SMS or email is sent: codes are printed in the API log and other messages in the worker log (`docker compose logs api worker`).
 
 Create the Super Admin (it asks for a password and prints a key for an authenticator app), then sign in at `/login`:
 
@@ -40,9 +40,13 @@ python manage.py load_sample_businesses
 python manage.py runserver
 ```
 
+`python manage.py worker` in a second terminal sends messages and reminders.
+
 `load_reference_data` (districts and categories) is needed in production too. `load_sample_businesses` refuses to run there.
 
-Checks: `python manage.py test` and `ruff check .` in `backend/`; `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` in `frontend/`.
+Checks: `python manage.py test` and `ruff check .` in `backend/`; `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. GitHub runs them on every push that touches `beautyme/`, then starts the production setup and opens it.
+
+To put it on a server, see [infrastructure/README.md](infrastructure/README.md).
 
 ## Pages
 
@@ -54,9 +58,14 @@ Checks: `python manage.py test` and `ruff check .` in `backend/`; `npm run lint`
 | `/categories` | Categories with counts |
 | `/map` | Interactive map and list of the visible area |
 | `/business/<slug>` | Public profile |
-| `/business/register`, `/login`, `/password-reset` | Owner accounts |
+| `/booking?business=` | Service, specialist, day, time, details. Can be filled in before signing in |
+| `/favorites` | Saved places and specialists |
+| `/account`, `/account/{bookings,reviews,notifications,profile}` | The customer's own pages |
+| `/register`, `/business/register`, `/login`, `/password-reset`, `/confirm-email` | Accounts. A customer can add a business to the same account |
 | `/business/dashboard` | What needs the owner's attention |
 | `/business/businesses`, `/business/businesses/<id>/edit` | Listings and their editor: details, photos, hours, employees, verification |
+| `/business/appointments` | Requests to answer; week calendar, blocked time, online booking on or off |
+| `/business/reviews`, `/business/notifications` | Reply to or report reviews; messages |
 | `/business/subscription`, `/business/payments/<id>` | Plans, invoices and payment |
 | `/business/promotions` | Order and follow campaigns |
 | `/business/analytics` | Views and contacts; the plan decides how much detail |
@@ -64,11 +73,12 @@ Checks: `python manage.py test` and `ruff check .` in `backend/`; `npm run lint`
 | `/business/onboarding`, `/business/onboarding/<id>` | Seven-step listing form |
 | `/admin` | Super Admin overview |
 | `/admin/businesses`, `/create`, `/<id>`, `/<id>/edit` | Search, create, publish, hide, suspend, restore, delete, badges, owners |
-| `/admin/{change-requests,owners,categories,locations}` | Decisions and reference data |
+| `/admin/{change-requests,owners,categories,locations}` | Decisions, owner and customer accounts, reference data |
+| `/admin/{reviews,reports,bookings,notifications}` | Moderation, complaints, all bookings (read only) |
 | `/admin/{subscriptions,payments}` | Plan prices and texts; confirm a bank transfer, record a refund |
 | `/admin/advertisements` | Campaign review, suspend, stop; advertising prices |
 | `/admin/analytics` | Revenue, new businesses, popular categories and districts |
-| `/admin/{content,settings,audit-logs}` | Homepage, contacts and listing rules, history |
+| `/admin/{content,settings,audit-logs}` | Homepage; contacts, listing, booking and review rules; history |
 | `/design-system` | Internal component reference, not indexed |
 
 ## API
@@ -81,6 +91,8 @@ Under `/api/v1/`. Public and read-only:
 | `businesses/nearby/` | Requires `lat` and `lng`; `radius` defaults to 5 km |
 | `businesses/map/` | Requires `bbox`; returns at most 200 and the full count |
 | `businesses/<slug>/` | One business |
+| `businesses/<slug>/availability/` | Free times; `service`, optional `employee` |
+| `businesses/<slug>/reviews/` | Public reviews and how the ratings are spread |
 | `categories/`, `locations/` | Reference data |
 | `plans/` | Plans, prices and limits |
 | `events/` | POST only: counts views and clicks. Needs no CSRF token |
@@ -93,7 +105,14 @@ Accounts use a session cookie. Every change needs the `csrftoken` cookie sent ba
 | `auth/session/` | Who is signed in |
 | `auth/register/code/`, `auth/register/` | SMS code, then the account |
 | `auth/login/`, `auth/logout/` | The Super Admin also sends `otp` |
-| `auth/account/`, `auth/account/password/` | Own name, email and password |
+| `auth/register/customer/`, `auth/become-owner/` | Customer account; the same person as an owner |
+| `auth/account/`, `auth/account/password/` | Own name, email, language, message settings and password |
+| `auth/email/`, `auth/email/confirm/` | Confirm the email address |
+| `customer/appointments/`, `…/<id>/` | Request, list and cancel visits |
+| `customer/reviews/`, `…/<id>/` | One review per business, only after a completed visit |
+| `customer/favorites/` | Saved places and specialists |
+| `notifications/`, `notifications/telegram/` | Messages; connect Telegram |
+| `reports/` | Report a business or a review |
 | `auth/password/code/`, `auth/password/` | Reset; signs out other sessions |
 | `owner/businesses/`, `owner/businesses/<id>/` | The owner's listings. On a published one, sensitive fields answer `needs_review` |
 | `owner/businesses/<id>/photos/`, `…/photos/<id>/` | Upload and delete |
@@ -104,13 +123,17 @@ Accounts use a session cookie. Every change needs the `csrftoken` cookie sent ba
 | `owner/ad-products/`, `owner/businesses/<id>/campaigns/`, `owner/campaigns/<id>/` | Order a campaign, then invoice it after approval |
 | `owner/payments/`, `…/<id>/`, `…/<id>/checkout/` | Invoices and the link to the provider |
 | `owner/analytics/`, `owner/businesses/<id>/analytics/` | Counts |
+| `owner/appointments/`, `…/counts/`, `…/<id>/` | `confirm`, `decline`, `cancel`, `complete`, `no_show` |
+| `owner/businesses/<id>/calendar/`, `…/blocks/`, `…/bookings/` | Visits between two dates, blocked time, booking on or off |
+| `owner/reviews/`, `…/<id>/` | Read and reply |
 
-Payment providers call these. A call with a wrong signature, amount or invoice changes nothing:
+Payment providers and Telegram call these. A call with a wrong signature, amount or invoice changes nothing:
 
 | Endpoint | Notes |
 | --- | --- |
 | `payments/payme` | Payme Merchant API (JSON-RPC, Basic authorization) |
 | `payments/click` | Click prepare and complete (signed form) |
+| `telegram/webhook` | Connects an account. Refused without the shared secret |
 
 Only for the Super Admin, checked by the API on every request:
 
@@ -128,6 +151,9 @@ Only for the Super Admin, checked by the API on every request:
 | `admin/subscriptions/`, `admin/analytics/` | Read only |
 | `admin/payments/`, `…/<id>/confirm/`, `…/<id>/refund/` | Bank transfers and refunds |
 | `admin/campaigns/`, `…/<id>/` | `approve`, `reject`, `suspend`, `resume`, `terminate` |
+| `admin/reviews/`, `…/<id>/` | `publish`, `hide` |
+| `admin/reports/`, `…/<id>/` | `resolve`, `dismiss` |
+| `admin/appointments/` | Read only |
 | `admin/audit-logs/` | `target_type`, `target_id`, `q` |
 
 ## Layout
@@ -143,7 +169,11 @@ Only for the Super Admin, checked by the API on every request:
 | `backend/apps/billing/placements.py` | Who may appear in which paid place |
 | `backend/apps/analytics` | Event counting (`tracking.py`) and reports |
 | `backend/apps/accounts` | Users, second factor, SMS codes, sessions, rate limits |
-| `backend/apps/notifications/sms.py` | SMS provider interface |
+| `backend/apps/appointments` | Free times (`availability.py`), booking and answers (`service.py`) |
+| `backend/apps/reviews/rules.py` | Who may review, and the only code that changes a rating |
+| `backend/apps/notifications` | Texts, delivery by SMS, email and Telegram; `sms.py` is the provider interface |
+| `backend/apps/tasks.py` | Regular work of `manage.py worker` |
+| `infrastructure` | Production proxy, backup and instructions |
 | `backend/apps/{locations,categories,services}` | Districts, categories, services and prices |
 | `frontend/lib/api.ts` | Public data, read on the server and by the map |
 | `frontend/lib/{browser-api,server-session}.ts` | Requests as the signed-in owner |
@@ -160,7 +190,12 @@ Only for the Super Admin, checked by the API on every request:
 - **`#6B6864` for secondary text** instead of `#777777`, which misses the WCAG AA contrast minimum on light backgrounds. White on the accent `#C28A72` also fails, so accent buttons use dark text.
 - **Search filters live in the URL**, so results can be shared and Back works.
 - **Location is requested only when the visitor asks.** It is rounded to about 100 m and kept in a session cookie so the server can sort by distance. It is not stored in the database, and pressing the button again deletes it.
-- **"Open today" instead of "Available today".** Free appointment times will only be known once booking exists.
+- **"Open today" instead of "Available today"** in search. Free times are shown on the profile and when booking; checking them for every search result would be slow.
+- **A booking is a request** until the business confirms it, and it holds the time meanwhile. The database itself refuses two visits of one specialist at the same time. An unanswered request ends when the visit would start.
+- **A specialist without services listed** does all of them. A business without specialists takes one visit at a time.
+- **Only a completed visit booked here can be reviewed**, once per business. Owners reply and report but cannot remove. The Super Admin can hide a review, not edit it.
+- **A confirmed visit counts as completed** a day later unless the owner says otherwise, so an owner cannot block a review by staying silent.
+- **Every message is stored on the site first.** SMS costs money, so it is only used for bookings, and Telegram replaces it when connected.
 - **"Most reviewed" instead of "Trending".** A trend needs weeks of real visits first.
 - **Sponsored businesses** rank first only under "Recommended" and are always labelled. Payment never changes ratings or the other sort orders.
 - **Plans are prepaid** for 30 or 365 days and never renew by themselves, so no card is stored. An upgrade starts at once and turns the unused value into extra days. The same or a lower plan starts when the current one ends.
@@ -180,9 +215,15 @@ Only for the Super Admin, checked by the API on every request:
 
 ## Before production
 
-- Set the Payme or Click variables from `backend/.env.example`, give the provider `https://<site>/api/v1/payments/payme` or `/click`, and run its sandbox tests. So far the webhooks were only tested with simulated calls. Until then owners pay by bank transfer and the Super Admin confirms it.
-- Set your own prices in the admin panel. The advertising and yearly prices are placeholders.
-- Connect an SMS provider through `SMS_PROVIDER`. Without one, registration answers 503.
-- Run `create_super_admin` on the server and keep the authenticator key safe.
-- Serve `/media/` from object storage or a web server. Django only serves it in development.
-- Run the website behind a proxy that appends the visitor's address to `X-Forwarded-For`, and set `NUM_PROXIES` to match. Next.js passes the header on unchanged, so without one a visitor can forge it and evade the per-address limits. Per-phone limits hold either way.
+Accounts and decisions only you can provide:
+
+- **SMS.** Sign up with a provider, write one function that takes `(phone, text)` and name it in `SMS_PROVIDER`. Without it nobody can register.
+- **Payments.** Get Payme and Click merchant accounts, fill in their variables, give them `https://<site>/api/v1/payments/payme` and `/click`, and run their sandbox tests. So far the webhooks were only tested with simulated calls. Until then owners pay by bank transfer and the Super Admin confirms it.
+- **Prices.** The advertising and yearly prices are placeholders. Set yours in the admin panel.
+- **A server and a domain.** [infrastructure/README.md](infrastructure/README.md) has the steps.
+- **Texts.** Have native speakers read the Uzbek and Russian.
+- **Legal.** Privacy policy, terms and the rules for storing personal data in Uzbekistan are not part of this project yet.
+
+Optional: a mail server and a Telegram bot for messages.
+
+If you change the hosting, keep a proxy in front that appends the visitor's address to `X-Forwarded-For`, and set `NUM_PROXIES` to match. Next.js passes the header on unchanged, so without one a visitor can forge it and evade the per-address limits. Per-phone limits hold either way.

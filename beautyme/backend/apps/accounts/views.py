@@ -11,8 +11,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .auth import CodeIpThrottle, LoginIpThrottle, LoginPhoneThrottle
+from .auth import CodeIpThrottle, EmailThrottle, LoginIpThrottle, LoginPhoneThrottle
 from .codes import RESEND_AFTER, issue_code, use_code
+from .email import confirm_email, send_confirmation
 from .models import PhoneVerification, User
 from .second_factor import check_second_factor
 from .serializers import (
@@ -75,7 +76,10 @@ class RegistrationCode(AccountView):
 
 
 class Register(AccountView):
+    """`create` decides the role, and only urls.py sets it."""
+
     throttle_classes = [LoginIpThrottle]
+    create = None
 
     @sensitive_variables()
     def post(self, request):
@@ -83,9 +87,10 @@ class Register(AccountView):
         use_code(details["phone"], Purpose.REGISTER, details["code"])
         try:
             with transaction.atomic():
-                user = User.objects.create_owner(
+                user = getattr(User.objects, self.create)(
                     phone_number=details["phone"], full_name=details["full_name"],
                     password=details["password"], phone_verified_at=timezone.now(),
+                    language=details["language"],
                 )
         except IntegrityError as error:
             # Safe to say now: the code proved the number is theirs.
@@ -145,6 +150,42 @@ class ResetPassword(AccountView):
         user.set_password(details["password"])
         user.save(update_fields=["password", "updated_at"])
         return self.signed_in(user)
+
+
+class BecomeOwner(AccountView):
+    """A customer who also has a business. Works in this direction only."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        User.objects.filter(pk=request.user.pk, role=User.Role.CUSTOMER).update(
+            role=User.Role.BUSINESS_OWNER
+        )
+        return Response({"user": UserSerializer(User.objects.get(pk=request.user.pk)).data})
+
+
+class EmailLink(AccountView):
+    """Sends a link that proves the address belongs to this person."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [EmailThrottle]
+
+    def post(self, request):
+        if not request.user.email:
+            raise ValidationError({"email": "Add an address first."}, code="required")
+        send_confirmation(request.user)
+        return Response(status=204)
+
+
+class ConfirmEmail(AccountView):
+    """Opened from the email, perhaps on another device, so the link alone is enough."""
+
+    throttle_classes = [LoginIpThrottle]
+
+    def post(self, request):
+        if not confirm_email(str(request.data.get("token", ""))):
+            raise ValidationError({"token": "Old or wrong link."}, code="link_expired")
+        return Response(status=204)
 
 
 class Account(AccountView):

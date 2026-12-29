@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { AccountCard } from "@/components/account/account-card";
 import { LoginForm } from "@/components/account/account-forms";
 import { Link } from "@/i18n/navigation";
-import { safeNext } from "@/lib/safe-next";
+import { safeNext, withNext } from "@/lib/safe-next";
 
 type Props = PageProps<"/[locale]/login">;
 
@@ -16,13 +16,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ searchParams }: Props) {
   const t = await getTranslations("account");
+  const next = safeNext((await searchParams).next);
   return (
     <AccountCard
       title={t("loginTitle")}
       body={t("loginBody")}
-      footer={<>{t("noAccount")} <Link href="/business/register">{t("createAccount")}</Link></>}
+      footer={<>{t("noAccount")} <Link href={next ? withNext("/register", next) : "/register"}>{t("createAccount")}</Link><br /><Link href="/business/register">{t("ownerLink")}</Link></>}
     >
-      <LoginForm next={safeNext((await searchParams).next)} />
+      <LoginForm next={next} />
     </AccountCard>
   );
 }

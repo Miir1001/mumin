@@ -7,6 +7,7 @@ from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.appointments.models import Appointment
 from apps.billing.models import BusinessSubscription, Payment
 from apps.billing.placements import plan_of
 from apps.businesses.models import Business
@@ -44,6 +45,8 @@ def _series(rows, start: date, end: date, unit: str) -> list[dict]:
         buckets.setdefault(_bucket(day, unit), dict.fromkeys(names, 0))
         day += timedelta(days=1)
     for day, kind, number in rows.values_list("date", "kind", "count"):
+        if kind in DailyStat.FROM_SERVER:
+            continue
         name = "views" if kind in DailyStat.OPENS else "contacts" if kind in DailyStat.CONTACTS else "seen"
         buckets[_bucket(day, unit)][name] += number
     return [{"date": day, **numbers} for day, numbers in buckets.items()]
@@ -152,6 +155,9 @@ def platform_report(days: int) -> dict:
     starts = [date(index // 12, index % 12 + 1, 1) for index in range(this_month - 11, this_month + 1)]
     subscriptions = _by_month(_paid().filter(campaign=None), "paid_at", Sum("amount"))
     ads = _by_month(_paid().filter(plan=None), "paid_at", Sum("amount"))
+    # Requests for real businesses, whatever became of them.
+    visits = Appointment.objects.filter(business__is_sample=False)
+    booked = _by_month(visits, "created_at", Count("pk"))
     new = _by_month(real, "created_at", Count("pk"))
 
     def at(values: dict, month: date) -> int:
@@ -163,9 +169,10 @@ def platform_report(days: int) -> dict:
             "customers": users.filter(role=User.Role.CUSTOMER).count(),
             "owners": users.filter(role=User.Role.BUSINESS_OWNER).count(),
         },
+        "bookings": visits.filter(created_at__gte=since).count(),
         "months": [
             {"month": month, "subscriptions": at(subscriptions, month), "ads": at(ads, month),
-             "new_businesses": at(new, month)}
+             "new_businesses": at(new, month), "bookings": at(booked, month)}
             for month in starts
         ],
         "categories": table("category", "category"),

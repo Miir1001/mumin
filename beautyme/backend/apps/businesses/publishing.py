@@ -12,6 +12,7 @@ from django.utils.text import slugify
 
 from apps.administration.models import platform_settings
 from apps.locations.models import City
+from apps.notifications.service import notify_admin
 
 from .models import Business, BusinessMedia, ModerationFlag
 from .text import normalize, to_latin
@@ -97,6 +98,7 @@ def _withhold(business: Business, suspicions: list[tuple[str, str]]) -> None:
         ModerationFlag(business=business, reason=reason, details=details[:300])
         for reason, details in suspicions
     )
+    notify_admin("ADMIN_WITHHELD", business=business.name)
 
 
 def _one_at_a_time() -> None:
@@ -120,6 +122,7 @@ def recheck(business: Business) -> None:
 RESERVED_SLUGS = (
     "register", "dashboard", "onboarding", "businesses", "change-requests", "settings",
     "subscription", "promotions", "analytics", "payments",
+    "appointments", "reviews", "notifications",
 )
 
 

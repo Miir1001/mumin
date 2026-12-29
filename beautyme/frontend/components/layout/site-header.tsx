@@ -8,6 +8,8 @@ import { Logo } from "@/components/layout/logo";
 import { buttonClasses } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Link, usePathname } from "@/i18n/navigation";
+import { cx } from "@/lib/cx";
+import type { User } from "@/types/customer";
 
 const LINKS = [
   { id: "explore", href: "/explore" },
@@ -26,7 +28,43 @@ function NavLinks({ className, onNavigate }: { className: string; onNavigate?: (
   ));
 }
 
-export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+type Visitor = Pick<User, "role" | "unread"> | null;
+
+/** What the person can go to: customers their account, owners both, the Super Admin the panel. */
+function VisitorLinks({ user, onNavigate, wide }: { user: Visitor; onNavigate?: () => void; wide?: boolean }) {
+  const t = useTranslations("nav");
+  const size = wide ? "w-full" : "";
+  if (!user) {
+    return (
+      <>
+        <Link href="/login" onClick={onNavigate} className={buttonClasses(wide ? "secondary" : "ghost", "md", size)}>{t("signIn")}</Link>
+        <Link href="/business/register" onClick={onNavigate} className={buttonClasses("primary", "md", cx(size, wide && "!whitespace-normal"))}>{t("register")}</Link>
+      </>
+    );
+  }
+  if (user.role === "SUPER_ADMIN") return <Link href="/admin" onClick={onNavigate} className={buttonClasses("primary", "md", size)}>{t("dashboard")}</Link>;
+  const isOwner = user.role === "BUSINESS_OWNER";
+  return (
+    <>
+      <Link href="/favorites" onClick={onNavigate} className={buttonClasses(wide ? "secondary" : "ghost", "md", size)}>{t("favorites")}</Link>
+      <Link href="/account" onClick={onNavigate} className={buttonClasses(wide ? "secondary" : isOwner ? "ghost" : "primary", "md", size)}>
+        {t("account")}{user.unread > 0 && !isOwner && <Unread count={user.unread} />}
+      </Link>
+      {isOwner && <Link href="/business/dashboard" onClick={onNavigate} className={buttonClasses("primary", "md", cx(size, wide && "col-span-2"))}>{t("dashboard")}{user.unread > 0 && <Unread count={user.unread} />}</Link>}
+    </>
+  );
+}
+
+function Unread({ count }: { count: number }) {
+  const t = useTranslations("nav");
+  return (
+    <span className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-semibold text-ink tabular-nums">
+      <span aria-hidden>{count > 99 ? "99+" : count}</span><span className="sr-only">{t("newMessages", { count })}</span>
+    </span>
+  );
+}
+
+export function SiteHeader({ user }: { user: Visitor }) {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -42,12 +80,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         <div className="ml-auto flex items-center gap-1">
           <LanguageSwitcher />
           <div className="hidden items-center gap-2 lg:flex">
-            {signedIn ? <Link href="/business/dashboard" className={buttonClasses("primary")}>{t("dashboard")}</Link> : (
-              <>
-                <Link href="/login" className={buttonClasses("ghost")}>{t("signIn")}</Link>
-                <Link href="/business/register" className={buttonClasses("primary")}>{t("register")}</Link>
-              </>
-            )}
+            <VisitorLinks user={user} />
           </div>
           <button type="button" onClick={() => setOpen(true)} aria-label={t("menu")} aria-haspopup="dialog" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-control hover:bg-surface lg:hidden">
             <Menu aria-hidden className="size-6" />
@@ -62,12 +95,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             </ul>
           </nav>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            {signedIn ? <Link href="/business/dashboard" onClick={close} className={buttonClasses("primary", "md", "col-span-2")}>{t("dashboard")}</Link> : (
-              <>
-                <Link href="/login" onClick={close} className={buttonClasses("secondary")}>{t("signIn")}</Link>
-                <Link href="/business/register" onClick={close} className={buttonClasses("primary", "md", "!whitespace-normal")}>{t("register")}</Link>
-              </>
-            )}
+            <VisitorLinks user={user} onNavigate={close} wide />
           </div>
         </Dialog>
       )}

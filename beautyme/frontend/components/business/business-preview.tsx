@@ -7,6 +7,7 @@ import { OpenStatus } from "@/components/business/open-status";
 import { OpeningHours } from "@/components/business/opening-hours";
 import { ServiceList } from "@/components/business/service-list";
 import { buttonClasses } from "@/components/ui/button";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { Photo } from "@/components/ui/photo";
 import { Link } from "@/i18n/navigation";
 import { Rating } from "@/components/ui/rating";
@@ -38,7 +39,10 @@ export function BusinessPreview({ business }: { business: Business }) {
       >
         <Navigation aria-hidden className="size-4" />{t("directions")}
       </ContactLink>
-      <Link href={`/business/${business.slug}`} className={buttonClasses("primary", "md", "mt-3 w-full")}>{t("profile")}</Link>
+      <div className="mt-3 flex gap-3">
+        <Link href={`/business/${business.slug}`} className={buttonClasses("primary", "md", "flex-1")}>{t("profile")}</Link>
+        <FavoriteButton target={{ business: business.slug }} name={business.name} className="border border-control" />
+      </div>
       <h3 className="mt-6 mb-1 font-semibold">{t("services")}</h3>
       <ServiceList services={business.services} />
       <h3 className="mt-6 mb-1 font-semibold">{t("hours")}</h3>

@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.auth import IsBusinessOwner
+from apps.notifications.service import notify_admin
 
 from .changes import clean_value, snapshot
 from .models import Business, BusinessChangeRequest, BusinessOwner
@@ -61,6 +62,7 @@ class RequestChange(APIView):
             business=business, requested_by=request.user, field_name=field,
             old_value=old, new_value=value,
         )
+        notify_admin("ADMIN_CHANGE", business=business.name)
         return Response(ChangeRequestSerializer(change).data, status=201)
 
 

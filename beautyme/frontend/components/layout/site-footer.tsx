@@ -44,7 +44,8 @@ export async function SiteFooter() {
           <h2 id="footer-account" className="mb-2 font-semibold">{t("footer.account")}</h2>
           <ul>
             <li><Link href="/login" className={link}>{t("nav.signIn")}</Link></li>
-            <li><Link href="/business/register" className={link}>{t("nav.register")}</Link></li>
+            <li><Link href="/register" className={link}>{t("footer.createAccount")}</Link></li>
+            <li><Link href="/favorites" className={link}>{t("nav.favorites")}</Link></li>
           </ul>
         </nav>
       </div>

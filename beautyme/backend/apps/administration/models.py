@@ -32,7 +32,11 @@ class PlatformSetting(models.Model):
 
 
 DEFAULTS = {
-    "platform": {"contact_email": "", "support_phone": "", "min_description": 20, "min_photos": 0},
+    "platform": {"contact_email": "", "support_phone": "", "min_description": 20, "min_photos": 0,
+                 # Hours before a visit, days ahead, hours before a confirmed visit.
+                 "booking_notice": 2, "booking_window": 30, "booking_cancel": 3,
+                 # Days after a visit.
+                 "review_window": 60, "reviews_checked_first": False},
     "homepage": {
         "hero_title": {}, "hero_subtitle": {}, "banners": [], "featured": [],
         "sections": [

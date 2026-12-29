@@ -23,10 +23,13 @@ export type BusinessRow = {
 
 export type Overview = {
   businesses: Record<"total" | "published" | "draft" | "unpublished" | "suspended" | "phone_verified" | "identity_verified" | "new", number>;
-  users: Record<"owners" | "new_owners" | "customers", number>;
+  users: Record<"owners" | "new_owners" | "customers" | "new_customers", number>;
   withheld: number;
   change_requests: number;
   campaigns: number;
+  reviews: number;
+  reports: number;
+  bookings: { total: number; new: number };
   income: Income;
 };
 
@@ -55,5 +58,8 @@ export type Homepage<Pick = string> = {
   sections: { key: SectionKey; is_visible: boolean }[];
 };
 export type AdminHomepage = Homepage<number> & { featured_names: Record<string, string> };
-export type Platform = { contact_email: string; support_phone: string; min_description: number; min_photos: number };
+export type Platform = { contact_email: string; support_phone: string; min_description: number; min_photos: number } & BookingRules;
+export type BookingRules = {
+  booking_notice: number; booking_window: number; booking_cancel: number; review_window: number; reviews_checked_first: boolean;
+};
 export type Site = { platform: Platform; homepage: Homepage };

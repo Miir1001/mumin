@@ -33,7 +33,9 @@ class EventsThrottle(IpThrottle):
 
 class Event(serializers.Serializer):
     business = serializers.SlugField(max_length=140)
-    kind = serializers.ChoiceField(DailyStat.Kind.choices)
+    kind = serializers.ChoiceField(
+        [kind for kind in DailyStat.Kind.values if kind not in DailyStat.FROM_SERVER]
+    )
     # The paid position it was seen or opened in, if any.
     placement = serializers.ChoiceField(Placement.choices, required=False, allow_blank=True, default="")
 

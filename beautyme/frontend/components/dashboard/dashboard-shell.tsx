@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cx } from "@/lib/cx";
 
-export type DashboardNavItem = { href: string; label: string; icon: LucideIcon };
+export type DashboardNavItem = { href: string; label: string; icon: LucideIcon; count?: number };
 
 /** Frame for the owner dashboard and the Super Admin panel. The first item is their home. */
 export function DashboardShell({ brand, navLabel, items, tools, children }: {
@@ -24,7 +24,7 @@ export function DashboardShell({ brand, navLabel, items, tools, children }: {
         <div className="flex items-center justify-between gap-1 px-4 pt-3 lg:px-5 lg:py-6">{brand}<div className="lg:hidden">{tools}</div></div>
         <nav aria-label={navLabel}>
           <ul ref={strip} className="scroll-strip relative flex gap-1 px-3 py-2 lg:grid">
-            {items.map(({ href, label, icon: Icon }) => (
+            {items.map(({ href, label, icon: Icon, count }) => (
               <li key={href} className="shrink-0">
                 <Link
                   href={href}
@@ -35,6 +35,7 @@ export function DashboardShell({ brand, navLabel, items, tools, children }: {
                   )}
                 >
                   <Icon aria-hidden className="size-4.5" />{label}
+                  {count ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-semibold text-ink tabular-nums lg:ml-auto">{count}</span> : null}
                 </Link>
               </li>
             ))}

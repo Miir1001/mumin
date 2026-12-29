@@ -4,19 +4,20 @@ import { PreviewProvider } from "@/components/business/preview-provider";
 import { OriginProvider } from "@/components/discovery/origin-provider";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getOrigin } from "@/lib/server-origin";
-import { looksSignedIn } from "@/lib/server-session";
+import { FavoritesProvider } from "@/components/favorites/favorites-provider";
+import { getUser } from "@/lib/server-session";
 
 export default async function PublicLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const [t, origin, signedIn] = await Promise.all([getTranslations("common"), getOrigin(), looksSignedIn()]);
+  const [t, origin, user] = await Promise.all([getTranslations("common"), getOrigin(), getUser()]);
   return (
     <OriginProvider initial={origin}>
-      <PreviewProvider>
+      <FavoritesProvider access={user === null ? "guest" : user.role === "SUPER_ADMIN" ? "none" : "member"}><PreviewProvider>
         <a href="#main" className="sr-only z-50 rounded-control bg-ink px-4 py-3 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{t("skip")}</a>
-        <SiteHeader signedIn={signedIn} />
+        <SiteHeader user={user && { role: user.role, unread: user.unread }} />
         {children}
-      </PreviewProvider>
+      </PreviewProvider></FavoritesProvider>
     </OriginProvider>
   );
 }

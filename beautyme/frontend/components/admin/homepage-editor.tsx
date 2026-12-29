@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
-import { LANGUAGES } from "@/components/layout/language-switcher";
+import { LANGUAGES } from "@/lib/languages";
 import { Button } from "@/components/ui/button";
 import { FormAlert, TextField } from "@/components/ui/field";
 import { routing } from "@/i18n/routing";

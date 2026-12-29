@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const RANGES = [7, 30, 90, 365];
-const TILES = ["appearance", "map", "opens", "contacts"] as const;
+const TILES = ["appearance", "map", "opens", "contacts", "booking", "favorite"] as const;
 const CONTACTS = ["phone", "instagram", "telegram", "website", "directions"] as const;
 
 export default async function Analytics({ params, searchParams }: Props) {
@@ -46,7 +46,10 @@ export default async function Analytics({ params, searchParams }: Props) {
   if (!report) throw new Error("The analytics endpoint is missing");
   const { totals, previous, series, peers } = report;
   const number = (value: number) => formatNumber(value, locale);
-  const rate = share(totals.contacts, totals.opens);
+  const percent = (part: number) => {
+    const rate = share(part, totals.opens);
+    return rate === null ? "–" : `${formatDecimal(Math.min(rate, 100), locale)}%`;
+  };
   const heading = "mt-10 mb-4 text-xl font-semibold";
   const chart = (title: string, key: "views" | "seen" | "contacts") => series && (
     <BarChart title={title} keyHeader={t("date")} bars={toBars(series, (s) => s.date, (s) => s[key], report.unit, (date) => t("weekOf", { date }))} />
@@ -57,9 +60,10 @@ export default async function Analytics({ params, searchParams }: Props) {
       {report.advanced
         ? <FilterLinks label={t("range")} items={RANGES.map((d) => ({ key: String(d), label: d === 365 ? t("year") : t("last", { days: d }), href: `${path}?business=${id}&days=${d}`, active: d === report.days }))} />
         : <h2 className="mb-4 text-xl font-semibold">{t("last", { days: report.days })}</h2>}
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {TILES.map((key) => <StatTile key={key} label={t(key)} value={number(totals[key])} note={previous ? t("before", { number: number(previous[key]) }) : undefined} />)}
-        <StatTile label={t("conversion")} value={rate === null ? "–" : `${formatDecimal(Math.min(rate, 100), locale)}%`} />
+        <StatTile label={t("conversion")} value={percent(totals.contacts)} />
+        <StatTile label={t("bookingRate")} value={percent(totals.booking)} />
       </div>
       {series ? (
         <>
