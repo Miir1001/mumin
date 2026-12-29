@@ -87,6 +87,19 @@ export function MapCanvas({ label, embedded = false, onReady, onBounds, onBackgr
       const b = instance.getBounds();
       callbacks.current.onBounds?.([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
     };
+    // The page can settle after the map has measured itself: keep the city in view until something moves the map.
+    let moved = false;
+    const showCity = () => instance.fitBounds(TASHKENT_BOUNDS, { padding: 24 });
+    instance.on("movestart", (e) => {
+      if (e.originalEvent) moved = true;
+    });
+    instance.on("resize", () => {
+      if (!moved) instance.fitBounds(TASHKENT_BOUNDS, { padding: 24, animate: false });
+    });
+    const move = <A extends unknown[]>(run: (...args: A) => void) => (...args: A) => {
+      moved = true;
+      run(...args);
+    };
     let styled = false;
     instance.on("style.load", () => {
       styled = true;
@@ -101,21 +114,21 @@ export function MapCanvas({ label, embedded = false, onReady, onBounds, onBackgr
       if (!(e.originalEvent.target as Element).closest("button")) callbacks.current.onBackgroundClick({ lat: e.lngLat.lat, lng: e.lngLat.lng });
     });
     callbacks.current.onReady({
-      zoomBy: (steps) => instance.zoomTo(instance.getZoom() + steps),
-      goTo: (place, zoom) => instance.easeTo({ center: place, zoom: zoom ?? Math.max(instance.getZoom(), 14), offset: previewOffset() }),
-      focus: (place) => instance.jumpTo({ center: place, zoom: Math.max(instance.getZoom(), 15) }),
-      reveal: (place) => {
+      zoomBy: move((steps) => instance.zoomTo(instance.getZoom() + steps)),
+      goTo: move((place, zoom) => instance.easeTo({ center: place, zoom: zoom ?? Math.max(instance.getZoom(), 14), offset: previewOffset() })),
+      focus: move((place) => instance.jumpTo({ center: place, zoom: Math.max(instance.getZoom(), 15) })),
+      reveal: move((place) => {
         const { x, y } = instance.project(place);
         const covered = isDesktop() ? x < CARD_WIDTH + 60 : y > instance.getContainer().clientHeight * 0.55;
         if (covered) instance.easeTo({ center: place, offset: previewOffset() });
-      },
-      spread: (places) => {
+      }),
+      spread: move((places) => {
         const box = new maplibregl.LngLatBounds();
         places.forEach((place) => box.extend(place));
         const fit = instance.cameraForBounds(box, { padding: 80, maxZoom: 17 });
         instance.easeTo({ center: box.getCenter(), zoom: Math.max(fit?.zoom ?? 0, instance.getZoom() + 1) });
-      },
-      showCity: () => instance.fitBounds(TASHKENT_BOUNDS, { padding: 24 }),
+      }),
+      showCity,
     });
     setMap(instance);
     report();

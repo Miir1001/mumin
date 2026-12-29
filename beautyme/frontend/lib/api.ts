@@ -1,4 +1,6 @@
+import { cache } from "react";
 import type { Locale } from "@/i18n/routing";
+import type { Site } from "@/types/admin";
 import type { Business, BusinessProfile, Category, DayHours, District } from "@/types/business";
 
 type Names = Record<Locale, string>;
@@ -12,7 +14,7 @@ type ApiBusiness = {
 
 type ApiProfile = ApiBusiness & {
   description: string; address: string; phone: string; telegram: string; instagram: string; website: string;
-  logo_url: string; photos: string[];
+  logo_url: string; photos: string[]; employees: BusinessProfile["employees"];
 };
 
 export type Interpreted = {
@@ -96,21 +98,28 @@ export async function getBusiness(slug: string, locale: Locale): Promise<Busines
   return raw && {
     ...toBusiness(raw, locale),
     description: raw.description, address: raw.address, phone: raw.phone, telegram: raw.telegram,
-    instagram: raw.instagram, website: raw.website, logoUrl: raw.logo_url, photos: raw.photos,
+    instagram: raw.instagram, website: raw.website, logoUrl: raw.logo_url, photos: raw.photos, employees: raw.employees,
   };
 }
 
-const reference = { next: { revalidate: 300 } };
+/** Never cached between visits, so an edit by the Super Admin shows at once; `cache` shares one answer within a page. */
+const reference: RequestInit = { cache: "no-store" };
 
-export async function getCategories(locale: Locale): Promise<Category[]> {
-  const data = await request<{ slug: string; names: Names; business_count: number }[]>("categories", {}, reference);
-  return data.map((c) => ({ slug: c.slug, name: c.names[locale], businessCount: c.business_count }));
-}
+/** Null on failure: the built-in texts are a fine homepage. */
+export const getSite = cache(() => request<Site>("site", {}, reference).catch(() => null));
 
-export async function getDistricts(locale: Locale): Promise<District[]> {
+export const getCategories = cache(async (locale: Locale): Promise<Category[]> => {
+  const data = await request<{ slug: string; names: Names; business_count: number; children: { slug: string; names: Names }[] }[]>("categories", {}, reference);
+  return data.map((c) => ({
+    slug: c.slug, name: c.names[locale], businessCount: c.business_count,
+    children: c.children.map((child) => ({ slug: child.slug, name: child.names[locale] })),
+  }));
+});
+
+export const getDistricts = cache(async (locale: Locale): Promise<District[]> => {
   const cities = await request<{ districts: { slug: string; names: Names; lat: number; lng: number }[] }[]>("locations", {}, reference);
   return cities
     .flatMap((city) => city.districts)
     .map((d) => ({ slug: d.slug, name: d.names[locale], lat: d.lat, lng: d.lng }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));
-}
+});

@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "apps.locations",
     "apps.categories",
     "apps.businesses",
+    "apps.administration",
     "apps.services",
 ]
 

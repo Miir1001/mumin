@@ -47,6 +47,15 @@ class User(AbstractBaseUser):
         return self.full_name
 
 
+class SecondFactor(models.Model):
+    """The authenticator app of the Super Admin."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="second_factor")
+    secret = models.CharField(max_length=64)
+    # The 30-second step of the newest accepted code, so a code works only once.
+    last_step = models.PositiveBigIntegerField(default=0)
+
+
 class PhoneVerification(models.Model):
     """One SMS code. Only a keyed hash is stored."""
 

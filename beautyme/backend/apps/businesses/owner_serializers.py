@@ -9,7 +9,15 @@ from apps.categories.models import BusinessCategory
 from apps.locations.models import District
 from apps.services.models import BusinessService
 
-from .models import Business, BusinessLocation, BusinessMedia, BusinessWorkingHour
+from .models import (
+    Business,
+    BusinessEmployee,
+    BusinessLocation,
+    BusinessMedia,
+    BusinessOwner,
+    BusinessWorkingHour,
+    ModerationFlag,
+)
 from .publishing import missing_steps, outside_city
 
 DAY = 1440
@@ -66,12 +74,14 @@ class LocationSerializer(serializers.ModelSerializer):
 
 
 class ServiceInput(serializers.ModelSerializer):
+    # Keeps a service, and the employees assigned to it, when it is only edited.
+    id = serializers.IntegerField(required=False)
     price = serializers.IntegerField(min_value=1000, max_value=100_000_000)
     duration_minutes = serializers.IntegerField(min_value=5, max_value=720)
 
     class Meta:
         model = BusinessService
-        fields = ["name_uz", "name_ru", "name_en", "description", "price", "duration_minutes"]
+        fields = ["id", "name_uz", "name_ru", "name_en", "description", "price", "duration_minutes"]
 
 
 class HoursInput(serializers.ModelSerializer):
@@ -93,6 +103,46 @@ class HoursInput(serializers.ModelSerializer):
         ):
             raise serializers.ValidationError({"break_start": "Outside hours."}, code="break_order")
         return day
+
+
+def reject_repeated_days(days):
+    if days and len({day["weekday"] for day in days}) != len(days):
+        raise serializers.ValidationError("Each day once.", code="duplicate_day")
+    return days
+
+
+class EmployeeSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(min_length=2, max_length=120)
+    services = serializers.PrimaryKeyRelatedField(
+        many=True, required=False, queryset=BusinessService.objects.none()
+    )
+    working_hours = HoursInput(many=True, required=False, allow_null=True, max_length=7)
+
+    class Meta:
+        model = BusinessEmployee
+        fields = ["id", "name", "specialty", "services", "working_hours"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if business := self.context.get("business"):
+            self.fields["services"].child_relation.queryset = business.services.all()
+
+    def validate_working_hours(self, days):
+        return reject_repeated_days(days)
+
+    def create(self, data):
+        services = data.pop("services", [])
+        employee = BusinessEmployee.objects.create(business=self.context["business"], **data)
+        employee.services.set(services)
+        return employee
+
+    def update(self, employee, data):
+        if "services" in data:
+            employee.services.set(data.pop("services"))
+        for name, value in data.items():
+            setattr(employee, name, value)
+        employee.save()
+        return employee
 
 
 class MediaSerializer(serializers.ModelSerializer):
@@ -132,10 +182,11 @@ class OwnerBusinessSerializer(serializers.ModelSerializer):
             "id", "slug", "publication_status", "is_withheld", "is_phone_verified",
             "is_identity_verified", "name", "category", "description", "location", "phone",
             "telegram", "instagram", "website", "services", "working_hours", "media", "missing",
-            "updated_at",
+            "is_ownership_verified", "status_note", "updated_at",
         ]
         read_only_fields = [
             "id", "slug", "publication_status", "is_phone_verified", "is_identity_verified",
+            "is_ownership_verified", "status_note",
         ]
 
     def get_is_withheld(self, business) -> bool:
@@ -145,30 +196,66 @@ class OwnerBusinessSerializer(serializers.ModelSerializer):
         return missing_steps(business)
 
     def validate_working_hours(self, days):
-        if len({day["weekday"] for day in days}) != len(days):
-            raise serializers.ValidationError("Each day once.", code="duplicate_day")
-        return days
+        return reject_repeated_days(days)
 
     @transaction.atomic
     def update(self, business, data):
         location = data.pop("location", None)
         services = data.pop("services", None)
         hours = data.pop("working_hours", None)
-        if "phone" in data:
-            # Only the number the owner proved by SMS counts as verified.
-            data["is_phone_verified"] = data["phone"] == self.context["request"].user.phone_number
         for name, value in data.items():
             setattr(business, name, value)
         business.save()
+        if "phone" in data:
+            business.refresh_phone_verified()
         if location is not None:
             BusinessLocation.objects.update_or_create(business=business, defaults=location)
         if services is not None:
-            business.services.all().delete()
-            for service in services:
-                BusinessService.objects.create(business=business, **service)
+            existing = {service.pk: service for service in business.services.all()}
+            for item in services:
+                service = existing.pop(item.pop("id", None), None) or BusinessService(business=business)
+                for name, value in item.items():
+                    setattr(service, name, value)
+                service.save()
+            business.services.filter(pk__in=existing).delete()
         if hours is not None:
             business.working_hours.all().delete()
             BusinessWorkingHour.objects.bulk_create(
                 BusinessWorkingHour(business=business, **day) for day in hours
             )
         return business
+
+
+class OwnerLinkSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(source="user.pk")
+    full_name = serializers.CharField(source="user.full_name")
+    phone_number = serializers.CharField(source="user.phone_number")
+
+    class Meta:
+        model = BusinessOwner
+        fields = ["id", "full_name", "phone_number", "ownership_role"]
+
+
+class FlagSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ModerationFlag
+        fields = ["reason", "details", "created_at", "resolved_at"]
+
+
+class AdminBusinessSerializer(OwnerBusinessSerializer):
+    """Everything about a listing, including what its owner must not see or set."""
+
+    owners = serializers.SerializerMethodField()
+    flags = FlagSerializer(many=True, read_only=True)
+
+    class Meta(OwnerBusinessSerializer.Meta):
+        fields = [*OwnerBusinessSerializer.Meta.fields, "owners", "flags", "is_sample",
+                  "created_at", "published_at"]
+        read_only_fields = [
+            "id", "slug", "publication_status", "is_phone_verified", "status_note", "is_sample",
+            "created_at", "published_at",
+        ]
+
+    def get_owners(self, business) -> list[dict]:
+        links = business.owners.filter(is_active=True).select_related("user")
+        return OwnerLinkSerializer(links.order_by("-ownership_role"), many=True).data

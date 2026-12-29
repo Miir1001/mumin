@@ -8,7 +8,7 @@ import type { StepProps } from "@/components/onboarding/wizard";
 import { Button } from "@/components/ui/button";
 import { FormAlert, TextField } from "@/components/ui/field";
 
-type Row = { key: number; name_uz: string; name_ru: string; name_en: string; description: string; price: string; duration_minutes: string };
+type Row = { key: number; id?: number; name_uz: string; name_ru: string; name_en: string; description: string; price: string; duration_minutes: string };
 const MAX_SERVICES = 60;
 const emptyRow = (key: number): Row => ({ key, name_uz: "", name_ru: "", name_en: "", description: "", price: "", duration_minutes: "60" });
 
@@ -18,7 +18,7 @@ export function ServicesStep({ business, submit, save, touch }: StepProps) {
     ? business.services.map((s, key) => ({ ...s, key, price: String(s.price), duration_minutes: String(s.duration_minutes) }))
     : [emptyRow(0)]));
 
-  const field = (row: Row, index: number, name: Exclude<keyof Row, "key">, digits = false) => ({
+  const field = (row: Row, index: number, name: Exclude<keyof Row, "key" | "id">, digits = false) => ({
     label: t(name),
     value: row[name],
     error: submit.fieldError(`services.${index}.${name}`),
@@ -31,8 +31,8 @@ export function ServicesStep({ business, submit, save, touch }: StepProps) {
   return (
     <StepForm
       submit={submit}
-      onSubmit={() => save({ services: rows.map(({ price, duration_minutes, name_uz, name_ru, name_en, description }) => (
-        { name_uz, name_ru, name_en, description, price: price || null, duration_minutes: duration_minutes || null })) })}
+      onSubmit={() => save({ services: rows.map(({ id, price, duration_minutes, name_uz, name_ru, name_en, description }) => (
+        { id, name_uz, name_ru, name_en, description, price: price || null, duration_minutes: duration_minutes || null })) })}
     >
       {submit.fieldError("services") && <FormAlert>{submit.fieldError("services")}</FormAlert>}
       <ul className="grid gap-4">

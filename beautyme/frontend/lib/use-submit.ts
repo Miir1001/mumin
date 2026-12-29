@@ -13,6 +13,7 @@ const SAME_AS: Record<string, string> = {
 /** Runs a request and turns its errors into translated text per field. */
 export function useSubmit() {
   const t = useTranslations("formErrors");
+  const missing = useTranslations("onboarding.missing");
   const [error, setError] = useState<RequestError | null>(null);
   const [pending, setPending] = useState(false);
   const formId = useId();
@@ -27,6 +28,8 @@ export function useSubmit() {
     if (code === "throttled" || code === "code_too_soon" || code === "code_limit") {
       return t("wait", { minutes: Math.max(1, Math.ceil((error?.retryAfter ?? 60) / 60)) });
     }
+    // A public listing must stay complete, so an edit can be refused for a gap too.
+    if (missing.has(code as never)) return missing(code as "phone_missing");
     return t(t.has(code as never) ? (code as "invalid") : "invalid");
   };
 

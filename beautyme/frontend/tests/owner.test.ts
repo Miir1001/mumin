@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
 import uz from "@/messages/uz.json";
-import { formatPhone } from "@/lib/format";
+import { formatDate, formatPhone } from "@/lib/format";
 import { isOpenAt } from "@/lib/hours";
-import { safeNext } from "@/lib/safe-next";
-import { toOwnerDay } from "@/lib/week-form";
+import { homeFor, safeNext } from "@/lib/safe-next";
+import { fromWeek, toOwnerDay, toWeek } from "@/lib/week-form";
 
 const keys = (value: object, path = ""): string[] => Object.entries(value).flatMap(([key, item]) => (
   typeof item === "object" ? keys(item, `${path}${key}.`) : [`${path}${key}`]));
@@ -21,6 +21,26 @@ describe("owner tools", () => {
     for (const bad of [undefined, "https://evil.uz", "//evil.uz", "/business/../\\evil.uz", "/map", ["/business/a"]]) {
       expect(safeNext(bad)).toBe("/business/dashboard");
     }
+  });
+
+  it("sends each role to its own dashboard", () => {
+    expect(safeNext("/admin/owners")).toBe("/admin/owners");
+    expect(safeNext("/administrator.evil")).toBe("/business/dashboard");
+    expect(homeFor("SUPER_ADMIN", "/business/dashboard")).toBe("/admin");
+    expect(homeFor("SUPER_ADMIN", "/admin/owners")).toBe("/admin/owners");
+    expect(homeFor("BUSINESS_OWNER", "/admin")).toBe("/business/dashboard");
+    expect(homeFor("BUSINESS_OWNER", "/business/settings")).toBe("/business/settings");
+  });
+
+  it("keeps a week unchanged through the form", () => {
+    const week = [{ weekday: 2, opens_at: 600, closes_at: 1500, break_start: null, break_end: null }];
+    expect(fromWeek(toWeek(week))).toEqual(week);
+    expect(fromWeek(toWeek([]))).toHaveLength(6);
+  });
+
+  it("shows dates in Tashkent time", () => {
+    expect(formatDate("2026-12-28T20:30:00Z")).toBe("29.12.2026");
+    expect(formatDate("2026-12-28T20:30:00.123456Z", true)).toBe("29.12.2026 01:30");
   });
 
   it("reads times after midnight as the next day", () => {

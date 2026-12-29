@@ -1,6 +1,6 @@
 export type Coordinates = { lat: number; lng: number };
 
-export type Category = { slug: string; name: string; businessCount: number };
+export type Category = { slug: string; name: string; businessCount: number; children: { slug: string; name: string }[] };
 
 export type District = Coordinates & { slug: string; name: string };
 
@@ -54,4 +54,5 @@ export type BusinessProfile = Business & {
   website: string;
   logoUrl: string;
   photos: string[];
+  employees: { id: number; name: string; specialty: string }[];
 };

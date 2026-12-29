@@ -27,6 +27,6 @@ export default async function EditDraft({ params }: Props) {
     getFilterOptions(locale),
   ]);
   if (!business) notFound();
-  if (business.publication_status !== "DRAFT") return redirect({ href: "/business/dashboard", locale });
+  if (business.publication_status !== "DRAFT") return redirect({ href: `/business/businesses/${id}/edit`, locale });
   return <Wizard initial={business} ownerPhone={session?.user?.phone_number ?? ""} options={options} />;
 }

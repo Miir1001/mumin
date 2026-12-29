@@ -7,6 +7,7 @@ urlpatterns = [
     path("api/v1/", include("apps.locations.urls")),
     path("api/v1/", include("apps.categories.urls")),
     path("api/v1/", include("apps.businesses.urls")),
+    path("api/v1/", include("apps.administration.urls")),
 ]
 
 # Development only: static() returns nothing when DEBUG is off.

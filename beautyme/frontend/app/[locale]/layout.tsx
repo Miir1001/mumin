@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { hasLocale, NextIntlClientProvider, type Messages } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { Onest } from "next/font/google";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -32,6 +32,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // The panel adds its own texts, so visitors do not download them.
+  const messages: Partial<Messages> = { ...await getMessages() };
+  delete messages.admin;
   return (
     <html lang={locale} className={onest.variable} data-scroll-behavior="smooth">
       <body className="font-sans antialiased">
@@ -40,7 +43,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             <path d="M0 1V.3C0 .15.3.1.5 0 .7.1 1 .15 1 .3V1Z" />
           </clipPath>
         </svg>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

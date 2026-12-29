@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import change_views as changes
 from . import owner_views as owner
 from .views import BusinessDetail, BusinessSearch, MapBusinesses, NearbyBusinesses
 
@@ -13,4 +14,9 @@ urlpatterns = [
     path("owner/businesses/<int:pk>/publish/", owner.PublishBusiness.as_view()),
     path("owner/businesses/<int:pk>/photos/", owner.BusinessPhotos.as_view()),
     path("owner/businesses/<int:pk>/photos/<int:media_pk>/", owner.BusinessPhoto.as_view()),
+    path("owner/businesses/<int:pk>/employees/", owner.Employees.as_view()),
+    path("owner/businesses/<int:pk>/employees/<int:employee_pk>/", owner.Employee.as_view()),
+    path("owner/businesses/<int:pk>/change-requests/", changes.RequestChange.as_view()),
+    path("owner/change-requests/", changes.OwnChangeRequests.as_view()),
+    path("owner/change-requests/<int:pk>/", changes.OwnChangeRequest.as_view()),
 ]

@@ -3,7 +3,7 @@ import type { Locale } from "next-intl";
 import { Suspense } from "react";
 import { Hero } from "@/components/home/hero";
 import { HomeSections, HomeSectionsSkeleton } from "@/components/home/sections";
-import { Partner } from "@/components/home/partner";
+import { getSite } from "@/lib/api";
 import { getFilterOptions } from "@/lib/filter-options";
 import { pageLinks } from "@/lib/page-metadata";
 
@@ -15,12 +15,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function HomePage({ params }: Props) {
   const locale = (await params).locale as Locale;
-  const options = await getFilterOptions(locale);
+  const [options, site] = await Promise.all([getFilterOptions(locale), getSite()]);
   return (
     <>
-      <Hero {...options} />
-      <Suspense fallback={<HomeSectionsSkeleton />}><HomeSections categories={options.categories} /></Suspense>
-      <Partner />
+      <Hero {...options} homepage={site?.homepage} />
+      <Suspense fallback={<HomeSectionsSkeleton />}><HomeSections categories={options.categories} homepage={site?.homepage} /></Suspense>
     </>
   );
 }

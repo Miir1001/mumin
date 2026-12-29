@@ -132,7 +132,7 @@ export function Wizard({ initial, ownerPhone, options }: { initial: OwnerBusines
           {props && step === "hours" && <HoursStep {...props} />}
           {props && step === "review" && <ReviewStep {...props} options={options} onOpen={open} />}
         </div>
-        <p className="mt-10 text-sm text-muted">{t("saved")} <Link href="/business/dashboard" className="font-medium text-ink underline underline-offset-4">{t("leave")}</Link></p>
+        <p className="mt-10 text-sm text-muted">{t("saved")} <Link href="/business/businesses" className="font-medium text-ink underline underline-offset-4">{t("leave")}</Link></p>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/format";
 import type { OwnerDay } from "@/types/owner";
 
 export type DayForm = { open: boolean; from: string; to: string; hasBreak: boolean; breakFrom: string; breakTo: string };
@@ -17,3 +18,18 @@ export function toOwnerDay(weekday: number, day: DayForm): OwnerDay {
     break_end: day.hasBreak ? after(day.breakTo) : null,
   };
 }
+
+/** Seven rows for the form. An empty week starts with common hours to adjust. */
+export function toWeek(days: OwnerDay[]): DayForm[] {
+  return Array.from({ length: 7 }, (_, weekday) => {
+    const row = days.find((d) => d.weekday === weekday);
+    return {
+      open: days.length ? Boolean(row) : weekday < 6,
+      from: formatTime(row?.opens_at ?? 540), to: formatTime(row?.closes_at ?? 1200),
+      hasBreak: row?.break_start != null,
+      breakFrom: formatTime(row?.break_start ?? 780), breakTo: formatTime(row?.break_end ?? 840),
+    };
+  });
+}
+
+export const fromWeek = (week: DayForm[]): OwnerDay[] => week.flatMap((day, weekday) => (day.open ? [toOwnerDay(weekday, day)] : []));

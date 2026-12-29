@@ -40,7 +40,7 @@ def photo(color="teal", size=(1200, 800), fmt="JPEG", **options):
 @override_settings(
     MEDIA_ROOT=MEDIA, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"]
 )
-class OnboardingTests(SmsTestCase):
+class BusinessTestCase(SmsTestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("load_reference_data", verbosity=0, stdout=open("/dev/null", "w"))
@@ -79,6 +79,13 @@ class OnboardingTests(SmsTestCase):
     def codes(self, response):
         return [(e["field"], e["code"]) for e in response["errors"]]
 
+    def publish(self, client=None, color="teal", **changes):
+        pk = self.complete(client, color, **changes)
+        self.post(f"{OWNER}/{pk}/publish", client=client)
+        return pk
+
+
+class OnboardingTests(BusinessTestCase):
     def test_draft_to_public_listing(self):
         pk = self.complete()
         self.assertEqual(self.client.get("/api/v1/businesses/").json()["count"], 0)
@@ -136,14 +143,6 @@ class OnboardingTests(SmsTestCase):
     def test_other_phone_is_not_marked_verified(self):
         pk = self.complete(phone="71 200 00 00")
         self.assertFalse(self.post(f"{OWNER}/{pk}/publish")["is_phone_verified"])
-
-    def test_published_listing_is_locked(self):
-        pk = self.complete()
-        self.post(f"{OWNER}/{pk}/publish")
-        self.assertEqual(self.patch(pk, {"name": "New"}, 409)["code"], "not_draft")
-        self.upload(pk, status=409)
-        self.post(f"{OWNER}/{pk}/publish", status=409)
-        self.assertEqual(self.client.delete(f"/api/v1/{OWNER}/{pk}/").status_code, 409)
 
     def withheld(self, pk, reason, client=None):
         result = self.post(f"{OWNER}/{pk}/publish", client=client)

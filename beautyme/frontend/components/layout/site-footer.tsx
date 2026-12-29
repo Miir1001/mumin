@@ -2,12 +2,15 @@ import { MapPin } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Logo } from "@/components/layout/logo";
 import { Link } from "@/i18n/navigation";
+import { getSite } from "@/lib/api";
 import { getFilterOptions } from "@/lib/filter-options";
+import { formatPhone } from "@/lib/format";
 
 const link = "inline-flex min-h-9 items-center text-left text-muted underline-offset-4 hover:text-ink hover:underline";
 
 export async function SiteFooter() {
-  const [t, { categories }] = await Promise.all([getTranslations(), getLocale().then(getFilterOptions)]);
+  const [t, { categories }, site] = await Promise.all([getTranslations(), getLocale().then(getFilterOptions), getSite()]);
+  const { contact_email: email, support_phone: phone } = site?.platform ?? {};
   return (
     <footer className="bg-surface">
       <div className="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.6fr_1fr_1fr]">
@@ -15,6 +18,13 @@ export async function SiteFooter() {
           <Logo />
           <p className="mt-3 text-lg">{t("footer.tagline")}</p>
           <p className="mt-6 flex items-center gap-2 text-sm text-muted"><MapPin aria-hidden className="size-4 shrink-0" />{t("footer.launch")}</p>
+          {(email || phone) && (
+            <address className="mt-4 grid justify-items-start not-italic">
+              <span className="font-semibold">{t("footer.contact")}</span>
+              {email && <a href={`mailto:${email}`} className={link}>{email}</a>}
+              {phone && <a href={`tel:${phone}`} className={link}>{formatPhone(phone)}</a>}
+            </address>
+          )}
         </div>
         <nav aria-labelledby="footer-discover">
           <h2 id="footer-discover" className="mb-2 font-semibold">{t("footer.discover")}</h2>

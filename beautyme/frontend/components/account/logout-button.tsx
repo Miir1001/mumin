@@ -19,7 +19,7 @@ export function LogoutButton() {
   return (
     <>
       {formError && <p role="alert" className="self-center text-sm text-error-deep">{formError}</p>}
-      <Button variant="ghost" disabled={pending} onClick={logout}>{t("signOut")}</Button>
+      <Button variant="ghost" className="px-2.5 lg:px-3" disabled={pending} onClick={logout}>{t("signOut")}</Button>
     </>
   );
 }

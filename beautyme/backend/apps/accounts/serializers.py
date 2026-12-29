@@ -64,9 +64,24 @@ class PasswordReset(serializers.Serializer):
 class Credentials(serializers.Serializer):
     phone = PhoneField()
     password = PasswordField()
+    # Only the Super Admin needs this.
+    otp = serializers.CharField(max_length=6, required=False, allow_blank=True, default="")
+
+
+class AccountDetails(serializers.ModelSerializer):
+    full_name = serializers.CharField(min_length=2, max_length=120)
+
+    class Meta:
+        model = User
+        fields = ["full_name", "email"]
+
+
+class PasswordChange(serializers.Serializer):
+    current = PasswordField()
+    password = PasswordField()
 
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["full_name", "phone_number", "role"]
+        fields = ["full_name", "phone_number", "email", "role"]

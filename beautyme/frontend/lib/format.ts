@@ -22,3 +22,9 @@ export function formatTime(minutes: number): string {
 export function formatPhone(phone: string): string {
   return phone.replace(/^(\+998)(\d{2})(\d{3})(\d{2})(\d{2})$/, "$1 $2 $3 $4 $5");
 }
+
+/** 28.12.2026, or with the time. Tashkent is UTC+5 all year. */
+export function formatDate(iso: string, withTime = false): string {
+  const [date, time] = new Date(Date.parse(iso) + 5 * 3_600_000).toISOString().split("T");
+  return `${date.split("-").reverse().join(".")}${withTime ? ` ${time.slice(0, 5)}` : ""}`;
+}

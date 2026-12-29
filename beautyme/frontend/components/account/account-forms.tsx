@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FormAlert, TextField } from "@/components/ui/field";
 import { Link, useRouter } from "@/i18n/navigation";
 import { RequestError, send } from "@/lib/browser-api";
+import { homeFor } from "@/lib/safe-next";
 import { useSubmit } from "@/lib/use-submit";
 
 type Submit = ReturnType<typeof useSubmit>;
@@ -34,16 +35,27 @@ export function LoginForm({ next }: { next: string }) {
   const submit = useSubmit();
   const enter = useEnter();
   const [phone, setPhone] = useState("");
+  // Only the Super Admin is ever asked for this.
+  const [needsCode, setNeedsCode] = useState(false);
   const login = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
-    if (await submit.run(() => send<object>("POST", "auth/login", data))) enter(next);
+    const result = await submit.run(async () => {
+      try {
+        return await send<{ user: { role: string } }>("POST", "auth/login", data);
+      } catch (error) {
+        if (error instanceof RequestError && error.errors.some((e) => e.field === "otp")) setNeedsCode(true);
+        throw error;
+      }
+    });
+    if (result) enter(homeFor(result.user.role, next));
   };
   return (
     <form id={submit.formId} onSubmit={login} noValidate className="grid gap-5">
       {submit.formError && <FormAlert>{submit.formError}</FormAlert>}
       <PhoneInput submit={submit} value={phone} onChange={setPhone} />
       <TextField name="password" type="password" autoComplete="current-password" required label={t("password")} error={submit.fieldError("password")} />
+      {needsCode && <TextField name="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required label={t("otp")} error={submit.fieldError("otp")} />}
       <Button type="submit" size="lg" disabled={submit.pending}>{t("signIn")}</Button>
       <Link href="/password-reset" className="justify-self-center text-sm font-medium underline underline-offset-4">{t("forgot")}</Link>
     </form>

@@ -1,48 +1,56 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
+import { Fragment, type ReactNode } from "react";
 import { BusinessCard, BusinessCardSkeleton } from "@/components/business/business-card";
 import { LocateButton } from "@/components/discovery/locate-button";
 import { RetryButton } from "@/components/discovery/retry-button";
 import { SampleNotice } from "@/components/discovery/sample-notice";
+import { Banners } from "@/components/home/banners";
 import { Featured, NailStudios, Rankings, RecentlyAdded } from "@/components/home/collections";
+import { Partner } from "@/components/home/partner";
 import { buttonClasses } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/section-header";
 import { StateMessage } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
-import { searchBusinesses } from "@/lib/api";
+import { getBusiness, searchBusinesses } from "@/lib/api";
 import { toApiParams } from "@/lib/filters";
 import { getOrigin } from "@/lib/server-origin";
-import type { Category } from "@/types/business";
+import type { Homepage, SectionKey } from "@/types/admin";
+import type { Business, Category } from "@/types/business";
 
 const grid = "grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4";
 
-export async function HomeSections({ categories }: { categories: Category[] }) {
+/** Used until the Super Admin saves another order. */
+const ORDER: SectionKey[] = ["banners", "nearby", "picks", "featured", "rankings", "nails", "recent", "partner"];
+const NEEDS_LISTINGS: SectionKey[] = ["nearby", "picks", "featured", "rankings", "nails", "recent"];
+
+export async function HomeSections({ categories, homepage }: { categories: Category[]; homepage?: Homepage }) {
   const [t, locale, origin] = await Promise.all([getTranslations(), getLocale(), getOrigin()]);
-  const list = async (params: Record<string, string>) =>
-    (await searchBusinesses({ ...toApiParams({}, origin), ...params }, locale)).results;
+  const order = homepage ? homepage.sections.filter((s) => s.is_visible).map((s) => s.key) : ORDER;
+  const list = async (section: SectionKey, params: Record<string, string>) => (order.includes(section)
+    ? (await searchBusinesses({ ...toApiParams({}, origin), ...params }, locale)).results : []);
   // The rankings are tied to three launch categories; hide one if it is retired.
-  const top = (category: string, sort: string) =>
-    categories.some((c) => c.slug === category) ? list({ category, sort, page_size: "4" }) : Promise.resolve([]);
+  const top = (section: SectionKey, category: string, sort: string) =>
+    categories.some((c) => c.slug === category) ? list(section, { category, sort, page_size: "4" }) : Promise.resolve([]);
+  const picked = order.includes("picks") ? homepage?.featured ?? [] : [];
 
   const data = await Promise.all([
-    list({ sort: "nearest", page_size: "8" }),
-    list({ sponsored: "true", page_size: "3" }),
-    top("hair", "reviews"),
-    top("barber", "rating"),
-    top("nails", "reviews"),
-    list({ sort: "newest", page_size: "6" }),
+    list("nearby", { sort: "nearest", page_size: "8" }),
+    Promise.all(picked.map((slug) => getBusiness(slug, locale))),
+    list("featured", { sponsored: "true", page_size: "3" }),
+    top("rankings", "hair", "reviews"),
+    top("rankings", "barber", "rating"),
+    top("nails", "nails", "reviews"),
+    list("recent", { sort: "newest", page_size: "6" }),
   ]).catch((error: unknown) => {
     console.error("Homepage listings failed", error);
     return null;
   });
-  if (!data) {
-    return <StateMessage headingLevel="h2" kind="error" title={t("results.errorTitle")} body={t("results.errorBody")} action={<RetryButton />} />;
-  }
-  const [nearby, sponsored, salons, barbers, nails, recent] = data;
+  const [nearby, picks, sponsored, salons, barbers, nails, recent] = data ?? [[], [], [], [], [], [], []];
 
-  return (
-    <>
-      <div className="shell pt-8"><SampleNotice businesses={nearby} /></div>
+  const sections: Record<SectionKey, ReactNode> = {
+    banners: <Banners banners={homepage?.banners ?? []} />,
+    nearby: (
       <section aria-labelledby="nearby-title" className="shell pt-12 pb-16 lg:pt-16 lg:pb-24">
         <SectionHeader
           id="nearby-title"
@@ -52,15 +60,34 @@ export async function HomeSections({ categories }: { categories: Category[] }) {
         />
         {nearby.length === 0
           ? <StateMessage kind="empty" title={t("nearby.emptyTitle")} body={t("nearby.emptyBody")} />
-          : <ul className={grid}>{nearby.map((b) => <li key={b.slug}><BusinessCard business={b} /></li>)}</ul>}
+          : <Grid businesses={nearby} />}
       </section>
-      <Featured businesses={sponsored} />
-      <Rankings salons={salons} barbers={barbers} />
-      <NailStudios businesses={nails} />
-      <RecentlyAdded businesses={recent} />
+    ),
+    picks: picks.some(Boolean) && (
+      <section aria-labelledby="picks-title" className="shell pt-12 pb-16 lg:pt-16 lg:pb-24">
+        <SectionHeader id="picks-title" title={t("picks.title")} />
+        <Grid businesses={picks.filter((b) => b !== null)} />
+      </section>
+    ),
+    featured: <Featured businesses={sponsored} />,
+    rankings: <Rankings salons={salons} barbers={barbers} />,
+    nails: <NailStudios businesses={nails} />,
+    recent: <RecentlyAdded businesses={recent} />,
+    partner: <Partner />,
+  };
+  const shown = data ? order : order.filter((key) => !NEEDS_LISTINGS.includes(key));
+  return (
+    <>
+      <div className="shell pt-8"><SampleNotice businesses={nearby} /></div>
+      {!data && <StateMessage headingLevel="h2" kind="error" title={t("results.errorTitle")} body={t("results.errorBody")} action={<RetryButton />} />}
+      {shown.map((key) => <Fragment key={key}>{sections[key]}</Fragment>)}
     </>
   );
 }
+
+const Grid = ({ businesses }: { businesses: Business[] }) => (
+  <ul className={grid}>{businesses.map((b) => <li key={b.slug}><BusinessCard business={b} /></li>)}</ul>
+);
 
 export function HomeSectionsSkeleton() {
   const t = useTranslations("results");

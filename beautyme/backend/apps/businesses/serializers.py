@@ -89,10 +89,11 @@ class BusinessDetailSerializer(BusinessSerializer):
 
     logo_url = serializers.SerializerMethodField()
     photos = serializers.SerializerMethodField()
+    employees = serializers.SerializerMethodField()
 
     class Meta(BusinessSerializer.Meta):
         fields = [*BusinessSerializer.Meta.fields, "phone", "telegram", "instagram", "website",
-                  "logo_url", "photos"]
+                  "logo_url", "photos", "employees"]
 
     def get_logo_url(self, business) -> str:
         return next((m.image.url for m in business.media.all() if m.kind == "LOGO"), "")
@@ -102,3 +103,6 @@ class BusinessDetailSerializer(BusinessSerializer):
         kinds = ("INTERIOR", "PORTFOLIO")
         found = [m for m in business.media.all() if m.kind in kinds]
         return [m.image.url for m in sorted(found, key=lambda m: kinds.index(m.kind))]
+
+    def get_employees(self, business) -> list[dict]:
+        return [{"id": e.pk, "name": e.name, "specialty": e.specialty} for e in business.employees.all()]

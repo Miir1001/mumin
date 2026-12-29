@@ -30,7 +30,7 @@ export function ReviewStep({ business, submit, onChange, options, onOpen }: Step
         body={t(live ? "review.publishedBody" : "review.checkingBody")}
         action={live
           ? <Link href={`/business/${business.slug}`} className={buttonClasses("primary")}>{t("review.view")}</Link>
-          : <Link href="/business/dashboard" className={buttonClasses("primary")}>{t("review.toList")}</Link>}
+          : <Link href="/business/businesses" className={buttonClasses("primary")}>{t("review.toList")}</Link>}
       />
     );
   }

@@ -10,19 +10,19 @@ import { Photo } from "@/components/ui/photo";
 import { send } from "@/lib/browser-api";
 import { cx } from "@/lib/cx";
 import { useSubmit } from "@/lib/use-submit";
-import type { MediaKind, OwnerMedia } from "@/types/owner";
+import type { MediaKind, OwnerBusiness, OwnerMedia } from "@/types/owner";
 
 const SLOTS: { kind: MediaKind; max: number }[] = [
   { kind: "COVER", max: 1 }, { kind: "LOGO", max: 1 }, { kind: "INTERIOR", max: 10 }, { kind: "PORTFOLIO", max: 20 },
 ];
 
 /** Photos are saved as soon as they are chosen. */
-export function MediaStep({ business, onChange, onNext }: Pick<StepProps, "business" | "onChange"> & { onNext: () => void }) {
+export function MediaStep({ business, onChange, onNext }: Pick<StepProps, "business" | "onChange"> & { onNext?: () => void }) {
   const t = useTranslations("onboarding");
   return (
     <div className="grid gap-10">
       {SLOTS.map((slot) => <Slot key={slot.kind} {...slot} business={business} onChange={onChange} />)}
-      <Button size="lg" className="sm:justify-self-start" onClick={onNext}>{t("next")}</Button>
+      {onNext && <Button size="lg" className="sm:justify-self-start" onClick={onNext}>{t("next")}</Button>}
     </div>
   );
 }
@@ -35,6 +35,12 @@ function Slot({ kind, max, business, onChange }: Pick<StepProps, "business" | "o
   const path = `owner/businesses/${business.id}/photos`;
   const [announcement, setAnnouncement] = useState("");
 
+  /** What is still missing, and whether the listing is still public, the API decides. */
+  const refresh = async () => {
+    const fresh = await send<OwnerBusiness>("GET", `owner/businesses/${business.id}`);
+    onChange(() => fresh);
+  };
+
   const upload = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
     const files = [...(input.files ?? [])].slice(0, single ? 1 : max - photos.length);
@@ -44,26 +50,20 @@ function Slot({ kind, max, business, onChange }: Pick<StepProps, "business" | "o
         body.append("kind", kind);
         body.append("image", file);
         const saved = await send<OwnerMedia>("POST", path, body);
-        onChange((b) => ({
-          ...b,
-          media: [...b.media.filter((m) => !single || m.kind !== kind), saved],
-          missing: b.missing.filter((m) => kind !== "COVER" || m.code !== "cover_missing"),
-        }));
+        onChange((b) => ({ ...b, media: [...b.media.filter((m) => !single || m.kind !== kind), saved] }));
         setAnnouncement(t("uploaded"));
       }
+      await refresh();
     });
     input.value = ""; // The same file can be chosen again after an error.
   };
   const remove = (photo: OwnerMedia) => run(async () => {
     await send("DELETE", `${path}/${photo.id}`);
-    onChange((b) => ({
-      ...b,
-      media: b.media.filter((m) => m.id !== photo.id),
-      missing: kind === "COVER" ? [...b.missing, { step: "media", code: "cover_missing" }] : b.missing,
-    }));
+    onChange((b) => ({ ...b, media: b.media.filter((m) => m.id !== photo.id) }));
     setAnnouncement(t("removed"));
+    await refresh();
   });
-  const problem = fieldError("image") ?? formError;
+  const problem = fieldError("image") ?? fieldError("media") ?? formError;
 
   return (
     <section>

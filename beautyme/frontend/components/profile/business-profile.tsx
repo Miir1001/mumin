@@ -79,6 +79,19 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1" }: { bu
             <Sub className={title}>{preview("services")}</Sub>
             <ServiceList services={business.services} />
           </section>
+          {business.employees.length > 0 && (
+            <section>
+              <Sub className={title}>{t("team")}</Sub>
+              <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {business.employees.map((e) => (
+                  <li key={e.id} className="border-t border-line pt-3">
+                    <p className="font-medium break-words">{e.name}</p>
+                    {e.specialty && <p className="text-sm text-muted">{e.specialty}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {business.photos.length > 0 && (
             <section>
               <Sub className={title}>{t("photos")}</Sub>

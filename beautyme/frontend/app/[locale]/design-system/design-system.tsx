@@ -7,7 +7,7 @@ import { BusinessCard, BusinessCardSkeleton } from "@/components/business/busine
 import { BusinessPreview } from "@/components/business/business-preview";
 import { BusinessRow } from "@/components/business/business-row";
 import { PreviewProvider } from "@/components/business/preview-provider";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { DashboardShell, PageTitle } from "@/components/dashboard/dashboard-shell";
 import { DataTable } from "@/components/dashboard/data-table";
 import { Pagination } from "@/components/dashboard/pagination";
 import { StatTile } from "@/components/dashboard/stat-tile";
@@ -74,9 +74,8 @@ export function DesignSystem() {
         brand={<Logo />}
         navLabel="Design system sections"
         items={NAV}
-        title="Design system"
-        actions={<Link href="/" className={buttonClasses("secondary", "sm")}>Back to homepage</Link>}
       >
+        <PageTitle title="Design system" actions={<Link href="/" className={buttonClasses("secondary", "sm")}>Back to homepage</Link>} />
         <Block id="foundations" title="Foundations" note="Onest, the brand palette and its text-safe companions.">
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-6">
             {COLORS.map(([name, cls]) => (
