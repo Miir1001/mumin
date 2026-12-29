@@ -3,6 +3,7 @@ from rest_framework import serializers
 from rest_framework.generics import ListAPIView
 
 from apps.businesses.models import Business
+from apps.public import PublicView
 
 from .models import BusinessCategory
 
@@ -16,7 +17,7 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = ["slug", "names", "business_count"]
 
 
-class CategoryList(ListAPIView):
+class CategoryList(PublicView, ListAPIView):
     serializer_class = CategorySerializer
     pagination_class = None
 

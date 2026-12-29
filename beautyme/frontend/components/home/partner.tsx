@@ -1,9 +1,9 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Price } from "@/components/business/price";
-import { SoonButton } from "@/components/layout/soon-provider";
 import { buttonClasses } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
+import { Link } from "@/i18n/navigation";
 import { PLANS } from "@/lib/plans";
 
 export function Partner() {
@@ -16,7 +16,7 @@ export function Partner() {
         <div className="flex flex-col items-start">
           <h2 id="partner-title" className="max-w-[16ch] text-4xl leading-[1.08] font-semibold tracking-[-0.025em] sm:text-5xl">{t("title")}</h2>
           <p className="mt-5 max-w-md text-lg text-white/75">{t("body")}</p>
-          <SoonButton feature="business" className={buttonClasses("accent", "lg", "mt-8")}>{t("cta")}</SoonButton>
+          <Link href="/business/register" className={buttonClasses("accent", "lg", "mt-8")}>{t("cta")}</Link>
         </div>
         <div className="arch relative hidden h-96 w-72 justify-self-center lg:block">
           <Photo src="/images/salon-3.jpg" category="hair" sizes="34rem" />

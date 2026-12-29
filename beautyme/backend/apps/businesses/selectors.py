@@ -35,13 +35,18 @@ _PRIOR_RATING = 4.0
 _PRIOR_REVIEWS = 20
 
 
+def _open_at(weekday: int, minutes: int) -> Q:
+    on_break = Q(break_start__isnull=False, break_start__lte=minutes, break_end__gt=minutes)
+    return Q(weekday=weekday, opens_at__lte=minutes, closes_at__gt=minutes) & ~on_break
+
+
 def _open_filter(mode: str) -> Exists:
     now = timezone.localtime()
     minutes = now.hour * 60 + now.minute
     today = Q(weekday=now.weekday())
     if mode == "now":
-        today &= Q(opens_at__lte=minutes, closes_at__gt=minutes)
-        today |= Q(weekday=(now.weekday() - 1) % 7, closes_at__gt=minutes + 1440)
+        # Late closers: yesterday's hours may run past midnight.
+        today = _open_at(now.weekday(), minutes) | _open_at((now.weekday() - 1) % 7, minutes + 1440)
     return Exists(BusinessWorkingHour.objects.filter(today, business=OuterRef("pk")))
 
 

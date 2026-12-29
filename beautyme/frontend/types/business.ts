@@ -7,13 +7,17 @@ export type District = Coordinates & { slug: string; name: string };
 export type BusinessService = {
   id: number;
   name: string;
+  description: string;
   /** Price in UZS. */
   price: number;
   minutes: number;
 };
 
-/** Opening and closing time as minutes since midnight; null means closed. */
-export type DayHours = readonly [open: number, close: number] | null;
+/** Minutes since midnight: opening, closing and optionally a break. Null means closed. */
+export type DayHours =
+  | readonly [open: number, close: number]
+  | readonly [open: number, close: number, breakStart: number, breakEnd: number]
+  | null;
 
 /** A published business with its names already in the visitor's language. */
 export type Business = {
@@ -36,4 +40,18 @@ export type Business = {
   isSponsored: boolean;
   /** Fictional record from the development seed. */
   isSample: boolean;
+};
+
+/** What only the profile page shows. */
+export type BusinessProfile = Business & {
+  description: string;
+  address: string;
+  /** +998XXXXXXXXX, or empty. */
+  phone: string;
+  /** Usernames without @. */
+  telegram: string;
+  instagram: string;
+  website: string;
+  logoUrl: string;
+  photos: string[];
 };

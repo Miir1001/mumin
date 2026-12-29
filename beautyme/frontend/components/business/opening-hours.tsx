@@ -16,7 +16,10 @@ export function OpeningHours({ hours }: { hours: DayHours[] }) {
       {hours.map((day, i) => (
         <div key={i} aria-current={i === today ? "date" : undefined} className={cx("flex justify-between gap-4", i === today ? "font-semibold" : "text-muted")}>
           <dt>{t(`days.${i as 0 | 1 | 2 | 3 | 4 | 5 | 6}`)}</dt>
-          <dd className="tabular-nums">{day ? `${formatTime(day[0])}–${formatTime(day[1])}` : t("preview.closedDay")}</dd>
+          <dd className="text-right tabular-nums">
+            {day ? `${formatTime(day[0])}–${formatTime(day[1])}` : t("preview.closedDay")}
+            {day?.length === 4 && <span className="block text-sm font-normal text-muted">{t("preview.break", { time: `${formatTime(day[2])}–${formatTime(day[3])}` })}</span>}
+          </dd>
         </div>
       ))}
     </dl>

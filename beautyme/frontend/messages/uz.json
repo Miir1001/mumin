@@ -30,7 +30,8 @@
     "signIn": "Kirish",
     "register": "Roʻyxatdan oʻtish",
     "menu": "Menyuni ochish",
-    "language": "Til"
+    "language": "Til",
+    "dashboard": "Mening bizneslarim"
   },
   "hero": {
     "title": "Goʻzallik sari yoʻl shu yerdan boshlanadi.",
@@ -112,7 +113,9 @@
     "closedDay": "Dam olish kuni",
     "note": "Bu namuna, shuning uchun yozilish yoki bogʻlanish mumkin emas.",
     "openLabel": "{name} haqida batafsil",
-    "directions": "Yoʻnalishni koʻrish"
+    "directions": "Yoʻnalishni koʻrish",
+    "break": "Tanaffus {time}",
+    "profile": "Toʻliq profilni ochish"
   },
   "partner": {
     "title": "Saloningiz bormi? Toshkent qidirayotgan joyda boʻling.",
@@ -137,19 +140,6 @@
     },
     "includesFree": "Free tarifidagi hammasi va",
     "includesPro": "Pro tarifidagi hammasi va"
-  },
-  "soon": {
-    "title": {
-      "signIn": "Kirish hali ochilmagan",
-      "register": "Roʻyxatdan oʻtish hali ochilmagan",
-      "business": "Biznes roʻyxati hali ochilmagan"
-    },
-    "body": {
-      "signIn": "Hisoblar yozilish va sevimlilar bilan birga ochiladi. Katalogni hisobsiz ham koʻrish mumkin.",
-      "register": "Hisoblar yozilish va sevimlilar bilan birga ochiladi. Katalogni hisobsiz ham koʻrish mumkin.",
-      "business": "Bu yerda egalar telefonini tasdiqlab, profilini eʼlon qila oladi. Hozir maʼlumot yigʻilmaydi va toʻlov olinmaydi."
-    },
-    "browse": "Katalogni koʻrish"
   },
   "footer": {
     "tagline": "Goʻzallik yoningizda.",
@@ -234,6 +224,231 @@
     "you": "Siz shu yerdasiz",
     "zoomIn": "Yaqinlashtirish",
     "zoomOut": "Uzoqlashtirish",
-    "more": "Bu yerda yana {count} ta joyni koʻrsatish"
+    "more": "Bu yerda yana {count} ta joyni koʻrsatish",
+    "scrollHelp": "Masshtabni oʻzgartirish uchun {key} bilan aylantiring",
+    "touchHelp": "Xaritani ikki barmoq bilan suring",
+    "pickErrorBody": "Oʻrniga quyida kenglik va uzunlikni kiriting."
+  },
+  "profile": {
+    "contact": "Aloqa",
+    "website": "Veb-sayt",
+    "photos": "Suratlar",
+    "photo": "{name}, {number}-surat",
+    "location": "Joylashuv",
+    "mapLabel": "{name} xaritada",
+    "similar": "Yaqin atrofdagi oʻxshash joylar",
+    "metaDescription": "{category}: {district}, Toshkent. Xizmatlar, narxlar, ish vaqti va yoʻnalish."
+  },
+  "account": {
+    "loginTitle": "Kirish",
+    "loginBody": "Biznes egalari uchun. Roʻyxatdan oʻtgan raqamingizni kiriting.",
+    "registerTitle": "Biznesingizni qoʻshing",
+    "registerBody": "Avval egasi hisobini yarating, soʻng biznesingizni qoʻshing. Joylashtirish bepul. Mijozlarga hisob kerak emas.",
+    "resetTitle": "Parolni tiklash",
+    "resetBody": "Agar raqam roʻyxatdan oʻtgan boʻlsa, unga kod yuboramiz.",
+    "noAccount": "Hisobingiz yoʻqmi?",
+    "haveAccount": "Roʻyxatdan oʻtganmisiz?",
+    "remembered": "Parolni esladingizmi?",
+    "signIn": "Kirish",
+    "signOut": "Chiqish",
+    "createAccount": "Hisob yaratish",
+    "fullName": "Ism va familiya",
+    "phone": "Telefon raqami",
+    "phoneHint": "Oʻzbekiston raqami. Unga kod yuboramiz.",
+    "password": "Parol",
+    "newPassword": "Yangi parol",
+    "passwordHint": "Kamida 8 ta belgi.",
+    "confirmPassword": "Parolni takrorlang",
+    "forgot": "Parolni unutdingizmi?",
+    "sendCode": "Kod olish",
+    "savePassword": "Yangi parolni saqlash",
+    "code": "SMSʼdagi kod",
+    "codeSent": "{phone} raqami uchun 6 xonali kodni kiriting. U 5 daqiqa amal qiladi.",
+    "testMode": "Sinov rejimi: SMS yuborilmadi. Kod API jurnalida.",
+    "changeDetails": "Maʼlumotlarni oʻzgartirish",
+    "resend": "Yangi kod yuborish",
+    "resendIn": "Yangi kod {seconds} soniyadan keyin"
+  },
+  "owner": {
+    "title": "Mening bizneslarim",
+    "add": "Biznes qoʻshish",
+    "emptyTitle": "Hozircha bizneslar yoʻq",
+    "emptyBody": "Birinchisini qoʻshing. Istalgan bosqichda toʻxtab, keyin davom etishingiz mumkin.",
+    "stepsLeft": "{count, plural, =0 {Eʼlon qilishga tayyor} other {# bosqich qoldi}}",
+    "checkingBody": "Eʼlon qilishdan oldin tekshirmoqdamiz.",
+    "publishedBody": "Qidiruv va xaritada koʻrinadi. Tahrirlash keyingi versiyada ochiladi.",
+    "hiddenBody": "Mijozlarga koʻrinmaydi.",
+    "continue": "Davom etish",
+    "view": "Sahifani ochish",
+    "deleteLabel": "{name} qoralamasini oʻchirish",
+    "deleteTitle": "{name} oʻchirilsinmi?",
+    "deleteBody": "Bu qoralamani boshqa ochib yoki eʼlon qilib boʻlmaydi.",
+    "keep": "Qoldirish",
+    "delete": "Oʻchirish",
+    "status": {
+      "DRAFT": "Qoralama",
+      "PUBLISHED": "Eʼlon qilingan",
+      "UNPUBLISHED": "Yashirilgan",
+      "SUSPENDED": "Toʻxtatilgan",
+      "CHECKING": "Tekshirilmoqda"
+    }
+  },
+  "onboarding": {
+    "title": "Biznes qoʻshish",
+    "steps": "Bosqichlar",
+    "progress": "{total} bosqichdan {step}-bosqich",
+    "complete": "toʻldirilgan",
+    "next": "Saqlash va davom etish",
+    "saved": "Har bir tugallangan bosqich saqlanadi.",
+    "leave": "Bizneslarimga qaytish",
+    "identity": {
+      "name": "Biznes haqida",
+      "title": "Biznesingiz haqida ayting",
+      "body": "Mijozlar avvalo shuni koʻradi.",
+      "businessName": "Biznes nomi",
+      "category": "Toifa",
+      "chooseCategory": "Toifani tanlang",
+      "description": "Tavsif",
+      "descriptionHint": "Kamida 20 ta belgi. Nimani va kim uchun eng yaxshi qilasiz?"
+    },
+    "location": {
+      "name": "Manzil",
+      "title": "Qayerda joylashgansiz?",
+      "body": "Mijozlar masofa boʻyicha qidiradi, shuning uchun belgini kirish eshigiga qoʻying.",
+      "city": "Toshkent, Oʻzbekiston",
+      "district": "Tuman",
+      "chooseDistrict": "Tumanni tanlang",
+      "address": "Koʻcha va uy",
+      "addressHint": "Kirish joyini topish qiyin boʻlsa, moʻljal yoki qavatni yozing.",
+      "pin": "Belgini qoʻyish uchun xaritani bosing",
+      "lat": "Kenglik",
+      "lng": "Uzunlik"
+    },
+    "contact": {
+      "name": "Aloqa",
+      "title": "Mijozlar siz bilan qanday bogʻlanadi?",
+      "body": "Bu maʼlumotlar hammaga koʻrinadi. Faqat telefon majburiy.",
+      "phone": "Biznes telefoni",
+      "phoneHint": "Mijozlarga koʻrinadi. Kirish raqamingizdan farq qilishi mumkin.",
+      "telegram": "Telegram",
+      "instagram": "Instagram",
+      "website": "Veb-sayt"
+    },
+    "services": {
+      "name": "Xizmatlar",
+      "title": "Qanday xizmatlar koʻrsatasiz?",
+      "body": "Aniq narxlar tanlashga yordam beradi. Eng mashhur xizmatlardan boshlang.",
+      "name_uz": "Nomi oʻzbekcha",
+      "name_ru": "Nomi ruscha",
+      "name_en": "Nomi inglizcha",
+      "description": "Qisqa tavsif",
+      "price": "Narxi, soʻm",
+      "duration_minutes": "Daqiqa",
+      "more": "Boshqa tillar va tavsif",
+      "number": "{number}-xizmat",
+      "remove": "{number}-xizmatni olib tashlash",
+      "add": "Xizmat qoʻshish"
+    },
+    "media": {
+      "name": "Suratlar",
+      "title": "Ishingizni koʻrsating",
+      "body": "Oʻz suratlaringizni yuklang: JPEG, PNG yoki WebP, har biri 10 MB gacha. Ular darhol saqlanadi.",
+      "required": "majburiy",
+      "choose": "Surat tanlash",
+      "uploading": "Yuklanmoqda",
+      "uploaded": "Surat qoʻshildi",
+      "removed": "Surat olib tashlandi",
+      "photo": "{number}-surat",
+      "remove": "Olib tashlash: {name}, {number}-surat",
+      "COVER": {
+        "name": "Muqova",
+        "hint": "Sahifangiz tepasida va qidiruvda chiqadigan keng surat. Qisqa tomoni kamida 640 px."
+      },
+      "LOGO": {
+        "name": "Logotip",
+        "hint": "Kvadrat shakl eng mos."
+      },
+      "INTERIOR": {
+        "name": "Interyer",
+        "hint": "Joyning 10 tagacha surati."
+      },
+      "PORTFOLIO": {
+        "name": "Portfolio",
+        "hint": "Ishlaringizning 20 tagacha surati."
+      }
+    },
+    "hours": {
+      "name": "Ish vaqti",
+      "title": "Qachon ochiqsiz?",
+      "body": "Dam olish kunlaridan belgini oling. Yarim tundan keyin yopilsangiz, oʻsha vaqtni kiriting.",
+      "from": "ochilish",
+      "to": "yopilish",
+      "breakFrom": "tanaffus boshlanishi",
+      "breakTo": "tanaffus tugashi",
+      "break": "Tanaffus",
+      "closed": "Dam olish kuni",
+      "copy": "Dushanba vaqtini barcha ish kunlariga qoʻllash"
+    },
+    "review": {
+      "name": "Eʼlon qilish",
+      "title": "Tekshiring va eʼlon qiling",
+      "body": "Mijozlar sahifangizni shunday koʻradi.",
+      "preview": "Oldindan koʻrish",
+      "confirm": "Men bu biznes nomidan ish koʻrishim mumkin; maʼlumotlar toʻgʻri, suratlar bizniki.",
+      "publish": "Eʼlon qilish",
+      "refused": "Nimadir yetishmayapti. Belgilanmagan bosqichlarni oching.",
+      "missingTitle": "Eʼlon qilishdan oldin",
+      "publishedTitle": "Biznesingiz eʼlon qilindi",
+      "publishedBody": "Endi mijozlar uni qidiruv va xaritadan topadi.",
+      "checkingTitle": "Biznesingizni tekshirmoqdamiz",
+      "checkingBody": "Uni xodimimiz koʻrib chiqishi kerak, masalan, yaqinda oʻxshash biznes bor. U hali eʼlon qilinmagan.",
+      "view": "Sahifani ochish",
+      "toList": "Mening bizneslarim"
+    },
+    "missing": {
+      "category_inactive": "Boshqa toifani tanlang",
+      "description_short": "Kamida 20 ta belgili tavsif yozing",
+      "location_missing": "Manzilni kiriting va belgini qoʻying",
+      "address_missing": "Manzilni kiriting",
+      "phone_missing": "Biznes telefonini kiriting",
+      "service_missing": "Kamida bitta xizmat qoʻshing",
+      "cover_missing": "Muqova suratini qoʻshing",
+      "hours_missing": "Ish vaqtini kiriting"
+    }
+  },
+  "formErrors": {
+    "invalid": "Qiymatni tekshiring.",
+    "required": "Toʻldiring.",
+    "min_length": "Juda qisqa.",
+    "max_length": "Juda uzun.",
+    "min_value": "Qiymat juda kichik.",
+    "max_value": "Qiymat juda katta.",
+    "does_not_exist": "Roʻyxatdan tanlang.",
+    "invalid_phone": "Oʻzbekiston raqamini kiriting, masalan +998 90 123 45 67.",
+    "phone_taken": "Bu raqam roʻyxatdan oʻtgan. Hisobingizga kiring.",
+    "password_too_short": "Kamida 8 ta belgi kiriting.",
+    "password_too_common": "Bu parolni topish oson. Boshqasini tanlang.",
+    "password_too_similar": "Parol ismingiz yoki telefoningizga juda oʻxshash.",
+    "password_mismatch": "Parollar mos kelmadi.",
+    "wrong_credentials": "Telefon yoki parol notoʻgʻri.",
+    "code_wrong": "Kod notoʻgʻri. SMSʼni tekshirib, qayta urining.",
+    "code_expired": "Bu kod endi ishlamaydi. Yangisini soʻrang.",
+    "wait": "Urinishlar juda koʻp. {minutes} daqiqadan keyin qayta urining.",
+    "sms_unavailable": "Hozir SMS yuborib boʻlmayapti. Keyinroq urining.",
+    "not_authenticated": "Seans tugadi. Qayta kiring.",
+    "network": "Aloqa yoʻq. Hech narsa yoʻqolmadi, qayta urining.",
+    "server": "Bizda xatolik yuz berdi. Qayta urining.",
+    "not_draft": "Bu biznes yuborilgan, uni bu yerda oʻzgartirib boʻlmaydi.",
+    "not_found": "Bu biznes endi mavjud emas.",
+    "too_many_drafts": "Sizda 5 ta tugallanmagan qoralama bor. Avval birini yakunlang yoki oʻchiring.",
+    "outside_city": "Bu joy Toshkentdan tashqarida. Belgini suring.",
+    "pin_missing": "Xaritaga belgi qoʻying.",
+    "invalid_username": "Foydalanuvchi nomi yoki profil havolasini kiriting.",
+    "hours_order": "Yopilish ochilishdan keyingi 24 soat ichida boʻlishi kerak.",
+    "break_order": "Tanaffus ish vaqti ichida boʻlishi kerak.",
+    "image_too_large": "Surat juda katta. 10 MB gacha boʻlsin.",
+    "image_too_small": "Surat juda kichik. Kattarogʻini tanlang.",
+    "image_invalid": "Bu JPEG, PNG yoki WebP surat emas.",
+    "too_many_photos": "Suratlar chegarasiga yetdingiz."
   }
 }

@@ -1,13 +1,15 @@
 from rest_framework.generics import GenericAPIView, RetrieveAPIView
 from rest_framework.response import Response
 
+from apps.public import PublicView
+
 from .selectors import interpret, search_businesses
-from .serializers import BusinessSerializer, SearchParams
+from .serializers import BusinessDetailSerializer, BusinessSerializer, SearchParams
 
 MAP_LIMIT = 200
 
 
-class BusinessSearch(GenericAPIView):
+class BusinessSearch(PublicView, GenericAPIView):
     """Search, filter, sort and page through published businesses."""
 
     serializer_class = BusinessSerializer
@@ -55,9 +57,9 @@ class MapBusinesses(BusinessSearch):
         return Response({"count": total, "results": results})
 
 
-class BusinessDetail(RetrieveAPIView):
-    serializer_class = BusinessSerializer
+class BusinessDetail(PublicView, RetrieveAPIView):
+    serializer_class = BusinessDetailSerializer
     lookup_field = "slug"
 
     def get_queryset(self):
-        return search_businesses({}, interpret({}))
+        return search_businesses({}, interpret({})).prefetch_related("media")

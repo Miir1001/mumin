@@ -1,0 +1,105 @@
+import { AtSign, Globe, Navigation, Phone, Send } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { ListingBadges } from "@/components/business/listing-badges";
+import { OpenStatus } from "@/components/business/open-status";
+import { OpeningHours } from "@/components/business/opening-hours";
+import { ServiceList } from "@/components/business/service-list";
+import { LocationMap } from "@/components/map/location-map";
+import { buttonClasses } from "@/components/ui/button";
+import { Photo } from "@/components/ui/photo";
+import { Rating } from "@/components/ui/rating";
+import { formatPhone } from "@/lib/format";
+import type { BusinessProfile as Profile } from "@/types/business";
+
+/** The public page of a business. Also the preview owners see before publishing. */
+export function BusinessProfile({ business, headingLevel: Heading = "h1" }: { business: Profile; headingLevel?: "h1" | "h2" }) {
+  const t = useTranslations("profile");
+  const preview = useTranslations("preview");
+  const { lat, lng } = business.location;
+  const Sub = Heading === "h1" ? "h2" : "h3";
+  const title = "mb-3 text-xl font-semibold tracking-[-0.01em]";
+  const links = [
+    business.telegram && { icon: Send, label: "Telegram", href: `https://t.me/${business.telegram}` },
+    business.instagram && { icon: AtSign, label: "Instagram", href: `https://www.instagram.com/${business.instagram}/` },
+    business.website && { icon: Globe, label: t("website"), href: business.website },
+  ].filter((link) => link !== "");
+
+  return (
+    <article>
+      <div className="relative aspect-[16/9] overflow-hidden rounded-card sm:aspect-[21/9]">
+        <Photo src={business.coverUrl} category={business.category} sizes="(min-width: 1280px) 78rem, 95vw" eager />
+      </div>
+      <div className="mt-6 grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <header className="flex gap-4 sm:gap-5">
+          {business.logoUrl && (
+            <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl border border-line bg-canvas sm:size-20">
+              <Photo src={business.logoUrl} category={business.category} sizes="160px" eager />
+            </span>
+          )}
+          <div className="min-w-0">
+            <Heading className="text-3xl font-semibold tracking-[-0.03em] break-words sm:text-4xl">{business.name}</Heading>
+            <p className="mt-2 text-muted">{business.categoryName}, {business.districtName}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Rating value={business.rating} count={business.reviewCount} />
+              <OpenStatus hours={business.hours} />
+              <ListingBadges business={business} />
+            </div>
+          </div>
+        </header>
+        <div className="lg:row-span-2">
+          <section aria-label={t("contact")} className="grid gap-3 lg:sticky lg:top-24">
+            {business.phone && (
+              <a href={`tel:${business.phone}`} className={buttonClasses("primary", "lg")}><Phone aria-hidden className="size-4.5" />{formatPhone(business.phone)}</a>
+            )}
+            <a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "lg")}>
+              <Navigation aria-hidden className="size-4.5" />{preview("directions")}
+            </a>
+            {links.length > 0 && (
+              <ul className="flex flex-wrap gap-x-5">
+                {links.map(({ icon: Icon, label, href }) => (
+                  <li key={label}>
+                    {/* Owner-supplied links: no ranking credit and no access to this tab. */}
+                    <a href={href} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex min-h-11 items-center gap-2 font-medium underline-offset-4 hover:underline">
+                      <Icon aria-hidden className="size-4" />{label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-3 rounded-card bg-surface p-5">
+              <Sub className="font-semibold">{preview("hours")}</Sub>
+              <OpeningHours hours={business.hours} />
+            </div>
+            {business.isSample && <p className="rounded-xl bg-surface px-4 py-3 text-sm text-muted">{preview("note")}</p>}
+          </section>
+        </div>
+        <div className="grid min-w-0 gap-12">
+          {business.description && <p className="max-w-[65ch] text-lg leading-relaxed break-words whitespace-pre-line">{business.description}</p>}
+          <section>
+            <Sub className={title}>{preview("services")}</Sub>
+            <ServiceList services={business.services} />
+          </section>
+          {business.photos.length > 0 && (
+            <section>
+              <Sub className={title}>{t("photos")}</Sub>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {business.photos.map((src, i) => (
+                  <li key={src}>
+                    <a href={src} target="_blank" rel="noopener" className="relative block aspect-square overflow-hidden rounded-xl">
+                      <Photo src={src} category={business.category} alt={t("photo", { number: i + 1, name: business.name })} sizes="(min-width: 1024px) 18rem, 45vw" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <section>
+            <Sub className={title}>{t("location")}</Sub>
+            {business.address && <p className="mb-4 text-muted">{business.address}, {business.districtName}</p>}
+            <LocationMap label={t("mapLabel", { name: business.name })} at={business.location} />
+          </section>
+        </div>
+      </div>
+    </article>
+  );
+}

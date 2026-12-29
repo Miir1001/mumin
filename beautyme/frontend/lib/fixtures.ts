@@ -4,7 +4,7 @@ import type { Business } from "@/types/business";
 const make = (name: string, category: string, categoryName: string, coverUrl: string, price: number, extra: Partial<Business> = {}): Business => ({
   slug: name.toLowerCase().replaceAll(" ", "-"), name, category, categoryName, coverUrl,
   districtName: "Mirabad", location: { lat: 41.2945, lng: 69.2801 }, distanceKm: 1.8,
-  rating: 4.8, reviewCount: 187, services: [{ id: price, name: "Signature service", price, minutes: 60 }],
+  rating: 4.8, reviewCount: 187, services: [{ id: price, name: "Signature service", description: "", price, minutes: 60 }],
   hours: Array<Business["hours"][number]>(7).fill([540, 1260]),
   isIdentityVerified: false, isSponsored: false, isSample: true, ...extra,
 });

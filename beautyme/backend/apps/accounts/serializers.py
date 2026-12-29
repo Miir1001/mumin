@@ -1,0 +1,72 @@
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework import serializers
+
+from apps.translation import LANGUAGES
+
+from .models import User
+from .phone import PhoneField
+
+
+def check_password_strength(password: str, user: User | None = None) -> None:
+    try:
+        validate_password(password, user)
+    except DjangoValidationError as error:
+        raise serializers.ValidationError(
+            {"password": [serializers.ErrorDetail(e.messages[0], e.code) for e in error.error_list]}
+        ) from error
+
+
+class PasswordField(serializers.CharField):
+    def __init__(self, **kwargs):
+        super().__init__(max_length=128, trim_whitespace=False, write_only=True, **kwargs)
+
+
+class CodeField(serializers.RegexField):
+    default_error_messages = {"invalid": "Wrong code."}
+
+    def __init__(self, **kwargs):
+        super().__init__(r"^\d{6}$", **kwargs)
+
+
+class RegistrationDetails(serializers.Serializer):
+    full_name = serializers.CharField(min_length=2, max_length=120)
+    phone = PhoneField()
+    password = PasswordField()
+    language = serializers.ChoiceField(LANGUAGES, default="uz")
+
+    def validate(self, attrs):
+        check_password_strength(
+            attrs["password"], User(full_name=attrs["full_name"], phone_number=attrs["phone"])
+        )
+        return attrs
+
+
+class Registration(RegistrationDetails):
+    code = CodeField()
+
+
+class ResetRequest(serializers.Serializer):
+    phone = PhoneField()
+    language = serializers.ChoiceField(LANGUAGES, default="uz")
+
+
+class PasswordReset(serializers.Serializer):
+    phone = PhoneField()
+    password = PasswordField()
+    code = CodeField()
+
+    def validate(self, attrs):
+        check_password_strength(attrs["password"], User(phone_number=attrs["phone"]))
+        return attrs
+
+
+class Credentials(serializers.Serializer):
+    phone = PhoneField()
+    password = PasswordField()
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["full_name", "phone_number", "role"]

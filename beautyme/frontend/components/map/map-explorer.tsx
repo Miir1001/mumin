@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -16,6 +16,7 @@ import { useFilters } from "@/components/discovery/use-filters";
 import { BottomSheet } from "@/components/map/bottom-sheet";
 import type { Bounds, MapHandle } from "@/components/map/map-canvas";
 import { MapMarker, MoreMarker } from "@/components/map/map-marker";
+import { ZoomButtons } from "@/components/map/zoom-buttons";
 import { SplitView } from "@/components/map/split-view";
 import { Button } from "@/components/ui/button";
 import { Skeleton, StateMessage } from "@/components/ui/states";
@@ -166,10 +167,7 @@ export function MapExplorer({ options }: { options: FilterOptions }) {
         <LocateProblem className="max-w-72 rounded-xl bg-canvas px-3 py-2 shadow-card" />
       </div>
       {!mapFailed && (
-        <div className="absolute right-3 bottom-10 grid overflow-hidden rounded-control bg-canvas shadow-card">
-          <button type="button" onClick={() => handle?.zoomBy(1)} aria-label={t("map.zoomIn")} className="grid size-11 place-items-center border-b border-line hover:bg-surface"><Plus aria-hidden className="size-5" /></button>
-          <button type="button" onClick={() => handle?.zoomBy(-1)} aria-label={t("map.zoomOut")} className="grid size-11 place-items-center hover:bg-surface"><Minus aria-hidden className="size-5" /></button>
-        </div>
+        <ZoomButtons onZoom={(steps) => handle?.zoomBy(steps)} />
       )}
       {preview && (
         <>

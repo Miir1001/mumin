@@ -14,9 +14,8 @@ export function tashkentClock(now: number): { day: number; minutes: number } {
 
 export function isOpenAt(hours: DayHours[], now: number): boolean {
   const { day, minutes } = tashkentClock(now);
-  const today = hours[day];
-  if (today && minutes >= today[0] && minutes < today[1]) return true;
+  const open = (row: DayHours, at: number) =>
+    row !== null && at >= row[0] && at < row[1] && !(row.length === 4 && at >= row[2] && at < row[3]);
   // Late closers: yesterday's hours may run past midnight.
-  const yesterday = hours[(day + 6) % 7];
-  return Boolean(yesterday && minutes + 1440 < yesterday[1]);
+  return open(hours[day], minutes) || open(hours[(day + 6) % 7], minutes + 1440);
 }

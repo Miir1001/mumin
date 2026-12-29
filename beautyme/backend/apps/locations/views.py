@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from rest_framework.generics import ListAPIView
 
+from apps.public import PublicView
+
 from .models import City, District
 
 
@@ -24,7 +26,7 @@ class CitySerializer(PointSerializerMixin):
         fields = ["slug", "names", "lat", "lng", "districts"]
 
 
-class CityList(ListAPIView):
+class CityList(PublicView, ListAPIView):
     """Active cities with their districts."""
 
     queryset = City.objects.filter(is_active=True).prefetch_related("districts")

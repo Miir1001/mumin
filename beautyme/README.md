@@ -2,7 +2,7 @@
 
 Discover beauty around you: a location-based beauty marketplace launching in Tashkent.
 
-**Status: Milestone 2 (discovery).** Explore, search, categories and the Tashkent map run on a real API. Accounts, business registration, booking, reviews and payments do not exist yet; controls for them say so when used. The only businesses are 18 fictional ones, loaded in development and labelled "Sample".
+**Status: Milestone 3 (business onboarding).** Owners verify a phone, build a listing in seven steps and publish it without approval. Administration, editing after publication, booking, reviews and payments do not exist yet. Development also loads 18 fictional businesses labelled "Sample".
 
 ## Run it
 
@@ -17,6 +17,8 @@ cd beautyme/frontend && npm install && npm run dev
 ```
 
 Open http://localhost:3000. Uzbek is served at `/`, Russian at `/ru`, English at `/en`.
+
+In development no SMS is sent: the code is printed in the API log (`docker compose logs api`).
 
 Without Docker you need Python 3.12+, GDAL and PostgreSQL with PostGIS. In `backend/`, set `DJANGO_DEBUG=1` and `DATABASE_URL`, then:
 
@@ -41,11 +43,15 @@ Checks: `python manage.py test` and `ruff check .` in `backend/`; `npm run lint`
 | `/search?q=` | Search by name, service, category, district or address, or a phrase |
 | `/categories` | Categories with counts |
 | `/map` | Interactive map and list of the visible area |
+| `/business/<slug>` | Public profile |
+| `/business/register`, `/login`, `/password-reset` | Owner accounts |
+| `/business/dashboard` | The owner's listings |
+| `/business/onboarding`, `/business/onboarding/<id>` | Seven-step listing form |
 | `/design-system` | Internal component reference, not indexed |
 
 ## API
 
-Public and read-only, under `/api/v1/`:
+Under `/api/v1/`. Public and read-only:
 
 | Endpoint | Notes |
 | --- | --- |
@@ -55,13 +61,30 @@ Public and read-only, under `/api/v1/`:
 | `businesses/<slug>/` | One business |
 | `categories/`, `locations/` | Reference data |
 
+Accounts use a session cookie. Every change needs the `csrftoken` cookie sent back as `X-CSRFToken`; `auth/session/` sets it.
+
+| Endpoint | Notes |
+| --- | --- |
+| `auth/session/` | Who is signed in |
+| `auth/register/code/`, `auth/register/` | SMS code, then the account |
+| `auth/login/`, `auth/logout/` | |
+| `auth/password/code/`, `auth/password/` | Reset; signs out other sessions |
+| `owner/businesses/`, `owner/businesses/<id>/` | The owner's listings. Only drafts can be changed |
+| `owner/businesses/<id>/photos/`, `…/photos/<id>/` | Upload and delete |
+| `owner/businesses/<id>/publish/` | Publish or withhold |
+
 ## Layout
 
 | Path | Contents |
 | --- | --- |
 | `backend/apps/businesses` | Models, phrase parsing (`query.py`), search (`selectors.py`), API |
+| `backend/apps/businesses/publishing.py` | Required fields, duplicate and content checks |
+| `backend/apps/accounts` | Users, SMS codes, sessions, rate limits |
+| `backend/apps/notifications/sms.py` | SMS provider interface |
 | `backend/apps/{locations,categories,services}` | Districts, categories, services and prices |
-| `frontend/lib/api.ts` | The only code that talks to the API |
+| `frontend/lib/api.ts` | Public data, read on the server and by the map |
+| `frontend/lib/{browser-api,server-session}.ts` | Requests as the signed-in owner |
+| `frontend/components/onboarding` | The seven steps |
 | `frontend/lib/filters.ts` | Filters as URL and API parameters |
 | `frontend/components/discovery` | Search form, filters, results |
 | `frontend/components/map` | Map, pins, split view, mobile sheet |
@@ -76,4 +99,13 @@ Public and read-only, under `/api/v1/`:
 - **"Open today" instead of "Available today".** Free appointment times will only be known once booking exists.
 - **"Most reviewed" instead of "Trending".** Views are not counted yet.
 - **Sponsored businesses** rank first only under "Recommended" and are always labelled. Payment never changes ratings or the other sort orders.
+- **Withheld listings.** A similar name at the same place, a photo from another owner's listing or a prohibited word keeps a listing private with an open flag for the Super Admin. The owner is told it is being checked, not which rule matched.
+- **A verified phone is not a verification badge.** The badge needs separate identity approval.
+- **Uploads are re-encoded** to WebP, at most 2000 px, which removes GPS data and anything hidden in the file.
 - **Map tiles** come from OpenFreeMap (OpenStreetMap data, free, no key, no uptime guarantee). Set `NEXT_PUBLIC_MAP_STYLE_URL` to use another provider or your own.
+
+## Before production
+
+- Connect an SMS provider through `SMS_PROVIDER`. Without one, registration answers 503.
+- Serve `/media/` from object storage or a web server. Django only serves it in development.
+- Run the website behind a proxy that appends the visitor's address to `X-Forwarded-For`, and set `NUM_PROXIES` to match. Next.js passes the header on unchanged, so without one a visitor can forge it and evade the per-address limits. Per-phone limits hold either way.

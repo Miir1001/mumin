@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/routing";
-import type { Business, Category, DayHours, District } from "@/types/business";
+import type { Business, BusinessProfile, Category, DayHours, District } from "@/types/business";
 
 type Names = Record<Locale, string>;
 
@@ -7,7 +7,12 @@ type ApiBusiness = {
   slug: string; name: string; category: string; category_names: Names; district_names: Names;
   lat: number; lng: number; distance_km: number; rating: number | null; review_count: number;
   cover_url: string; hours: DayHours[]; is_identity_verified: boolean; is_sponsored: boolean; is_sample: boolean;
-  services: { id: number; names: Names; price: number; duration_minutes: number }[];
+  services: { id: number; names: Names; description: string; price: number; duration_minutes: number }[];
+};
+
+type ApiProfile = ApiBusiness & {
+  description: string; address: string; phone: string; telegram: string; instagram: string; website: string;
+  logo_url: string; photos: string[];
 };
 
 export type Interpreted = {
@@ -51,7 +56,7 @@ export function toBusiness(raw: ApiBusiness, locale: Locale): Business {
     rating: raw.rating,
     reviewCount: raw.review_count,
     coverUrl: raw.cover_url,
-    services: raw.services.map((s) => ({ id: s.id, name: s.names[locale], price: s.price, minutes: s.duration_minutes })),
+    services: raw.services.map((s) => ({ id: s.id, name: s.names[locale], description: s.description, price: s.price, minutes: s.duration_minutes })),
     hours: raw.hours,
     isIdentityVerified: raw.is_identity_verified,
     isSponsored: raw.is_sponsored,
@@ -80,6 +85,19 @@ export async function businessesInBounds(
   const bbox = bounds.map((n) => n.toFixed(5)).join(",");
   const data = await request<{ count: number; results: ApiBusiness[] }>("businesses/map", { ...params, bbox }, { signal });
   return { count: data.count, results: data.results.map((b) => toBusiness(b, locale)) };
+}
+
+/** Null when there is no such published business. */
+export async function getBusiness(slug: string, locale: Locale): Promise<BusinessProfile | null> {
+  const raw = await request<ApiProfile>(`businesses/${encodeURIComponent(slug)}`, {}, { cache: "no-store" }).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  });
+  return raw && {
+    ...toBusiness(raw, locale),
+    description: raw.description, address: raw.address, phone: raw.phone, telegram: raw.telegram,
+    instagram: raw.instagram, website: raw.website, logoUrl: raw.logo_url, photos: raw.photos,
+  };
 }
 
 const reference = { next: { revalidate: 300 } };

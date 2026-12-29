@@ -9,6 +9,7 @@ class BusinessService(TranslatedName):
     business = models.ForeignKey(
         "businesses.Business", on_delete=models.CASCADE, related_name="services"
     )
+    description = models.CharField(max_length=300, blank=True)
     price = models.PositiveIntegerField(help_text="UZS")
     duration_minutes = models.PositiveSmallIntegerField(validators=[MinValueValidator(5)])
 

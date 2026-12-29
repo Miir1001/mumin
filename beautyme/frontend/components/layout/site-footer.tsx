@@ -1,7 +1,6 @@
 import { MapPin } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Logo } from "@/components/layout/logo";
-import { SoonButton } from "@/components/layout/soon-provider";
 import { Link } from "@/i18n/navigation";
 import { getFilterOptions } from "@/lib/filter-options";
 
@@ -27,15 +26,15 @@ export async function SiteFooter() {
         <nav aria-labelledby="footer-business">
           <h2 id="footer-business" className="mb-2 font-semibold">{t("footer.forBusiness")}</h2>
           <ul>
-            <li><SoonButton feature="business" className={link}>{t("partner.cta")}</SoonButton></li>
+            <li><Link href="/business/register" className={link}>{t("partner.cta")}</Link></li>
             <li><Link href="/#partners" className={link}>{t("partner.plansTitle")}</Link></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-account">
           <h2 id="footer-account" className="mb-2 font-semibold">{t("footer.account")}</h2>
           <ul>
-            <li><SoonButton feature="signIn" className={link}>{t("nav.signIn")}</SoonButton></li>
-            <li><SoonButton feature="register" className={link}>{t("nav.register")}</SoonButton></li>
+            <li><Link href="/login" className={link}>{t("nav.signIn")}</Link></li>
+            <li><Link href="/business/register" className={link}>{t("nav.register")}</Link></li>
           </ul>
         </nav>
       </div>

@@ -7,10 +7,11 @@ import { OpeningHours } from "@/components/business/opening-hours";
 import { ServiceList } from "@/components/business/service-list";
 import { buttonClasses } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
+import { Link } from "@/i18n/navigation";
 import { Rating } from "@/components/ui/rating";
 import type { Business } from "@/types/business";
 
-/** Compact profile. Used in the homepage dialog and, later, the map sheet. */
+/** Compact profile. Used in the listing dialog and on the map. */
 export function BusinessPreview({ business }: { business: Business }) {
   const t = useTranslations("preview");
   return (
@@ -34,6 +35,7 @@ export function BusinessPreview({ business }: { business: Business }) {
       >
         <Navigation aria-hidden className="size-4" />{t("directions")}
       </a>
+      <Link href={`/business/${business.slug}`} className={buttonClasses("primary", "md", "mt-3 w-full")}>{t("profile")}</Link>
       <h3 className="mt-6 mb-1 font-semibold">{t("services")}</h3>
       <ServiceList services={business.services} />
       <h3 className="mt-6 mb-1 font-semibold">{t("hours")}</h3>

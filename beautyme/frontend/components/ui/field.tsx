@@ -55,3 +55,24 @@ export function SelectField({ label, hint, error, className, children, ...props 
     </Field>
   );
 }
+
+export function TextArea({ label, hint, error, className, ...props }: FieldProps & ComponentProps<"textarea">) {
+  const id = useId();
+  return (
+    <Field {...{ id, label, hint, error }}>
+      <textarea
+        id={id}
+        rows={5}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || hint ? `${id}-note` : undefined}
+        className={cx(control, "py-2.5", className)}
+        {...props}
+      />
+    </Field>
+  );
+}
+
+/** For errors that belong to the whole form. Focusable so it can be announced. */
+export function FormAlert({ children }: { children: ReactNode }) {
+  return <p role="alert" tabIndex={-1} className="rounded-xl bg-error-soft px-4 py-3 text-sm text-error-deep">{children}</p>;
+}

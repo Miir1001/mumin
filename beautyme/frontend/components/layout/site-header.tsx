@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Logo } from "@/components/layout/logo";
-import { SoonButton } from "@/components/layout/soon-provider";
 import { buttonClasses } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -27,7 +26,7 @@ function NavLinks({ className, onNavigate }: { className: string; onNavigate?: (
   ));
 }
 
-export function SiteHeader() {
+export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -43,8 +42,12 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1">
           <LanguageSwitcher />
           <div className="hidden items-center gap-2 lg:flex">
-            <SoonButton feature="signIn" className={buttonClasses("ghost")}>{t("signIn")}</SoonButton>
-            <SoonButton feature="register" className={buttonClasses("primary")}>{t("register")}</SoonButton>
+            {signedIn ? <Link href="/business/dashboard" className={buttonClasses("primary")}>{t("dashboard")}</Link> : (
+              <>
+                <Link href="/login" className={buttonClasses("ghost")}>{t("signIn")}</Link>
+                <Link href="/business/register" className={buttonClasses("primary")}>{t("register")}</Link>
+              </>
+            )}
           </div>
           <button type="button" onClick={() => setOpen(true)} aria-label={t("menu")} aria-haspopup="dialog" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-control hover:bg-surface lg:hidden">
             <Menu aria-hidden className="size-6" />
@@ -59,8 +62,12 @@ export function SiteHeader() {
             </ul>
           </nav>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <SoonButton feature="signIn" onClick={close} className={buttonClasses("secondary")}>{t("signIn")}</SoonButton>
-            <SoonButton feature="register" onClick={close} className={buttonClasses("primary", "md", "!whitespace-normal")}>{t("register")}</SoonButton>
+            {signedIn ? <Link href="/business/dashboard" onClick={close} className={buttonClasses("primary", "md", "col-span-2")}>{t("dashboard")}</Link> : (
+              <>
+                <Link href="/login" onClick={close} className={buttonClasses("secondary")}>{t("signIn")}</Link>
+                <Link href="/business/register" onClick={close} className={buttonClasses("primary", "md", "!whitespace-normal")}>{t("register")}</Link>
+              </>
+            )}
           </div>
         </Dialog>
       )}

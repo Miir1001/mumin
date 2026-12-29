@@ -17,3 +17,8 @@ export function formatTime(minutes: number): string {
   const h = Math.floor(minutes / 60) % 24;
   return `${String(h).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
+
+/** +998901234567 as +998 90 123 45 67. */
+export function formatPhone(phone: string): string {
+  return phone.replace(/^(\+998)(\d{2})(\d{3})(\d{2})(\d{2})$/, "$1 $2 $3 $4 $5");
+}

@@ -3,7 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import * as maplibregl from "maplibre-gl";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { groupPins } from "@/lib/group-pins";
@@ -16,6 +16,8 @@ export type MapHandle = {
   zoomBy: (steps: number) => void;
   /** Centres a place in the part of the map its preview leaves free. */
   goTo: (place: Coordinates, zoom?: number) => void;
+  /** Jumps to a place, close enough to see the street. */
+  focus: (place: Coordinates) => void;
   /** Moves only if the preview would cover the place. */
   reveal: (place: Coordinates) => void;
   /** Zooms in until all of these places are apart. */
@@ -34,17 +36,20 @@ const isDesktop = () => window.matchMedia("(min-width: 1024px)").matches;
 const previewOffset = (): [number, number] => (isDesktop() ? [CARD_WIDTH / 2, 0] : [0, -120]);
 
 /** Moves respect the visitor's reduced-motion setting: MapLibre skips the animation. */
-export function MapCanvas({ label, onReady, onBounds, onBackgroundClick, onFailure, children }: {
+export function MapCanvas({ label, embedded = false, onReady, onBounds, onBackgroundClick, onFailure, children }: {
   label: string;
+  /** Inside a scrolling page: moving the map takes two fingers or Ctrl. */
+  embedded?: boolean;
   onReady: (handle: MapHandle) => void;
-  onBounds: (bounds: Bounds) => void;
-  onBackgroundClick: () => void;
+  onBounds?: (bounds: Bounds) => void;
+  onBackgroundClick: (at: Coordinates) => void;
   onFailure: () => void;
   children: (map: maplibregl.Map) => ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const locale = useLocale();
+  const t = useTranslations("map");
   // The map outlives renders, so its listeners always call the latest props.
   const callbacks = useRef({ onReady, onBounds, onBackgroundClick, onFailure });
   useEffect(() => {
@@ -64,7 +69,13 @@ export function MapCanvas({ label, onReady, onBounds, onBackgroundClick, onFailu
         dragRotate: false,
         pitchWithRotate: false,
         attributionControl: { compact: false },
-        locale: { "Map.Title": label },
+        cooperativeGestures: embedded,
+        locale: {
+          "Map.Title": label,
+          "CooperativeGesturesHandler.WindowsHelpText": t("scrollHelp", { key: "Ctrl" }),
+          "CooperativeGesturesHandler.MacHelpText": t("scrollHelp", { key: "⌘" }),
+          "CooperativeGesturesHandler.MobileHelpText": t("touchHelp"),
+        },
       });
     } catch {
       // No WebGL.
@@ -74,7 +85,7 @@ export function MapCanvas({ label, onReady, onBounds, onBackgroundClick, onFailu
     instance.touchZoomRotate.disableRotation();
     const report = () => {
       const b = instance.getBounds();
-      callbacks.current.onBounds([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
+      callbacks.current.onBounds?.([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
     };
     let styled = false;
     instance.on("style.load", () => {
@@ -87,11 +98,12 @@ export function MapCanvas({ label, onReady, onBounds, onBackgroundClick, onFailu
     });
     instance.on("moveend", report);
     instance.on("click", (e) => {
-      if (!(e.originalEvent.target as Element).closest("button")) callbacks.current.onBackgroundClick();
+      if (!(e.originalEvent.target as Element).closest("button")) callbacks.current.onBackgroundClick({ lat: e.lngLat.lat, lng: e.lngLat.lng });
     });
     callbacks.current.onReady({
       zoomBy: (steps) => instance.zoomTo(instance.getZoom() + steps),
       goTo: (place, zoom) => instance.easeTo({ center: place, zoom: zoom ?? Math.max(instance.getZoom(), 14), offset: previewOffset() }),
+      focus: (place) => instance.jumpTo({ center: place, zoom: Math.max(instance.getZoom(), 15) }),
       reveal: (place) => {
         const { x, y } = instance.project(place);
         const covered = isDesktop() ? x < CARD_WIDTH + 60 : y > instance.getContainer().clientHeight * 0.55;
@@ -111,7 +123,7 @@ export function MapCanvas({ label, onReady, onBounds, onBackgroundClick, onFailu
       setMap(null);
       instance.remove();
     };
-  }, [label, locale]);
+  }, [label, locale, embedded, t]);
 
   return (
     <>

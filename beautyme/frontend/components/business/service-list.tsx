@@ -11,6 +11,7 @@ export function ServiceList({ services }: { services: BusinessService[] }) {
           <span>
             {s.name}
             <span className="ml-2 text-sm whitespace-nowrap text-muted">{t("minutes", { count: s.minutes })}</span>
+            {s.description && <span className="mt-0.5 block text-sm text-muted">{s.description}</span>}
           </span>
           <span className="font-medium"><Price value={s.price} /></span>
         </li>

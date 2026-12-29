@@ -45,7 +45,7 @@ class ServiceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = BusinessService
-        fields = ["id", "names", "price", "duration_minutes"]
+        fields = ["id", "names", "description", "price", "duration_minutes"]
 
 
 class BusinessSerializer(serializers.ModelSerializer):
@@ -75,8 +75,30 @@ class BusinessSerializer(serializers.ModelSerializer):
         return round(business.distance.km, 2)
 
     def get_hours(self, business) -> list[list[int] | None]:
-        """Seven entries, Monday first; null is a day off."""
+        """Seven entries, Monday first; null is a day off. A break adds two numbers."""
         week = [None] * 7
         for row in business.working_hours.all():
             week[row.weekday] = [row.opens_at, row.closes_at]
+            if row.break_start is not None:
+                week[row.weekday] += [row.break_start, row.break_end]
         return week
+
+
+class BusinessDetailSerializer(BusinessSerializer):
+    """Adds what only the profile page shows."""
+
+    logo_url = serializers.SerializerMethodField()
+    photos = serializers.SerializerMethodField()
+
+    class Meta(BusinessSerializer.Meta):
+        fields = [*BusinessSerializer.Meta.fields, "phone", "telegram", "instagram", "website",
+                  "logo_url", "photos"]
+
+    def get_logo_url(self, business) -> str:
+        return next((m.image.url for m in business.media.all() if m.kind == "LOGO"), "")
+
+    def get_photos(self, business) -> list[str]:
+        """Interior first, then portfolio."""
+        kinds = ("INTERIOR", "PORTFOLIO")
+        found = [m for m in business.media.all() if m.kind in kinds]
+        return [m.image.url for m in sorted(found, key=lambda m: kinds.index(m.kind))]

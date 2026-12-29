@@ -30,7 +30,8 @@
     "signIn": "Sign in",
     "register": "Register",
     "menu": "Open menu",
-    "language": "Language"
+    "language": "Language",
+    "dashboard": "My businesses"
   },
   "hero": {
     "title": "Your beauty destination starts here.",
@@ -112,7 +113,9 @@
     "closedDay": "Closed",
     "note": "This is a sample listing, so it cannot be booked or contacted.",
     "openLabel": "View details for {name}",
-    "directions": "Get directions"
+    "directions": "Get directions",
+    "break": "Break {time}",
+    "profile": "View full profile"
   },
   "partner": {
     "title": "Own a salon? Be where Tashkent is looking.",
@@ -137,19 +140,6 @@
     },
     "includesFree": "Everything in Free, plus",
     "includesPro": "Everything in Pro, plus"
-  },
-  "soon": {
-    "title": {
-      "signIn": "Sign-in is not open yet",
-      "register": "Registration is not open yet",
-      "business": "Business registration is not open yet"
-    },
-    "body": {
-      "signIn": "Customer accounts will arrive with bookings and favorites. You can browse everything without one.",
-      "register": "Customer accounts will arrive with bookings and favorites. You can browse everything without one.",
-      "business": "Owners will be able to verify a phone number and publish a listing here. Nothing is collected or charged today."
-    },
-    "browse": "Browse businesses"
   },
   "footer": {
     "tagline": "Discover beauty around you.",
@@ -234,6 +224,231 @@
     "you": "Your location",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "more": "{count, plural, one {Show # more business here} other {Show # more businesses here}}"
+    "more": "{count, plural, one {Show # more business here} other {Show # more businesses here}}",
+    "scrollHelp": "Use {key} + scroll to zoom the map",
+    "touchHelp": "Use two fingers to move the map",
+    "pickErrorBody": "Enter the latitude and longitude below instead."
+  },
+  "profile": {
+    "contact": "Contact",
+    "website": "Website",
+    "photos": "Photos",
+    "photo": "Photo {number} of {name}",
+    "location": "Location",
+    "mapLabel": "Map showing {name}",
+    "similar": "Similar nearby",
+    "metaDescription": "{category} in {district}, Tashkent. Services, prices, opening hours and directions."
+  },
+  "account": {
+    "loginTitle": "Sign in",
+    "loginBody": "For business owners. Use the phone number you registered with.",
+    "registerTitle": "List your business",
+    "registerBody": "Create an owner account first, then add your business. A listing is free. Customers can browse without an account.",
+    "resetTitle": "Reset your password",
+    "resetBody": "We will text a code to your phone if it has an account.",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already registered?",
+    "remembered": "Remembered it?",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "createAccount": "Create account",
+    "fullName": "Full name",
+    "phone": "Phone number",
+    "phoneHint": "A number in Uzbekistan. We will text you a code.",
+    "password": "Password",
+    "newPassword": "Password",
+    "passwordHint": "At least 8 characters.",
+    "confirmPassword": "Repeat the password",
+    "forgot": "Forgot your password?",
+    "sendCode": "Send code",
+    "savePassword": "Save new password",
+    "code": "Code from the SMS",
+    "codeSent": "Enter the 6-digit code for {phone}. It works for 5 minutes.",
+    "testMode": "Test mode: no SMS was sent. The code is in the API log.",
+    "changeDetails": "Change details",
+    "resend": "Send a new code",
+    "resendIn": "New code in {seconds} s"
+  },
+  "owner": {
+    "title": "My businesses",
+    "add": "Add a business",
+    "emptyTitle": "No businesses yet",
+    "emptyBody": "Add your first one. You can stop at any step and continue later.",
+    "stepsLeft": "{count, plural, =0 {Ready to publish} one {# step left} other {# steps left}}",
+    "checkingBody": "We are checking this listing before it goes public.",
+    "publishedBody": "Visible in search and on the map. Editing will open in the next version.",
+    "hiddenBody": "Not visible to customers.",
+    "continue": "Continue",
+    "view": "View page",
+    "deleteLabel": "Delete draft {name}",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "You will no longer be able to open or publish this draft.",
+    "keep": "Keep it",
+    "delete": "Delete",
+    "status": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "UNPUBLISHED": "Hidden",
+      "SUSPENDED": "Suspended",
+      "CHECKING": "Being checked"
+    }
+  },
+  "onboarding": {
+    "title": "Add a business",
+    "steps": "Steps",
+    "progress": "Step {step} of {total}",
+    "complete": "complete",
+    "next": "Save and continue",
+    "saved": "Each finished step is saved.",
+    "leave": "Back to my businesses",
+    "identity": {
+      "name": "About",
+      "title": "What is your business?",
+      "body": "Customers see this first in search and on the map.",
+      "businessName": "Business name",
+      "category": "Category",
+      "chooseCategory": "Choose a category",
+      "description": "Description",
+      "descriptionHint": "At least 20 characters. What do you do best, and for whom?"
+    },
+    "location": {
+      "name": "Location",
+      "title": "Where are you?",
+      "body": "Customers search by distance, so put the pin on your entrance.",
+      "city": "Tashkent, Uzbekistan",
+      "district": "District",
+      "chooseDistrict": "Choose a district",
+      "address": "Street and building",
+      "addressHint": "Add a landmark or floor if the entrance is hard to find.",
+      "pin": "Tap the map to place the pin",
+      "lat": "Latitude",
+      "lng": "Longitude"
+    },
+    "contact": {
+      "name": "Contacts",
+      "title": "How can customers reach you?",
+      "body": "These details are public. Only the phone is required.",
+      "phone": "Business phone",
+      "phoneHint": "Shown to customers. It can differ from the one you sign in with.",
+      "telegram": "Telegram",
+      "instagram": "Instagram",
+      "website": "Website"
+    },
+    "services": {
+      "name": "Services",
+      "title": "What do you offer?",
+      "body": "Clear prices help customers choose. Start with your most popular services.",
+      "name_uz": "Name in Uzbek",
+      "name_ru": "Name in Russian",
+      "name_en": "Name in English",
+      "description": "Short description",
+      "price": "Price, UZS",
+      "duration_minutes": "Minutes",
+      "more": "Other languages and description",
+      "number": "Service {number}",
+      "remove": "Remove service {number}",
+      "add": "Add a service"
+    },
+    "media": {
+      "name": "Photos",
+      "title": "Show your work",
+      "body": "Use your own photos: JPEG, PNG or WebP, up to 10 MB each. They are saved as you add them.",
+      "required": "required",
+      "choose": "Choose photo",
+      "uploading": "Uploading",
+      "uploaded": "Photo added",
+      "removed": "Photo removed",
+      "photo": "Photo {number}",
+      "remove": "Remove: {name}, photo {number}",
+      "COVER": {
+        "name": "Cover",
+        "hint": "The wide photo at the top of your page and in search. At least 640 px on the shorter side."
+      },
+      "LOGO": {
+        "name": "Logo",
+        "hint": "Square works best."
+      },
+      "INTERIOR": {
+        "name": "Interior",
+        "hint": "Up to 10 photos of the place."
+      },
+      "PORTFOLIO": {
+        "name": "Portfolio",
+        "hint": "Up to 20 photos of your work."
+      }
+    },
+    "hours": {
+      "name": "Hours",
+      "title": "When are you open?",
+      "body": "Untick your days off. If you close after midnight, enter that time as usual.",
+      "from": "opens",
+      "to": "closes",
+      "breakFrom": "break starts",
+      "breakTo": "break ends",
+      "break": "Break",
+      "closed": "Day off",
+      "copy": "Use Monday’s hours for all working days"
+    },
+    "review": {
+      "name": "Publish",
+      "title": "Check and publish",
+      "body": "This is how customers will see your page.",
+      "preview": "Preview",
+      "confirm": "I may represent this business, and the details and photos are correct and ours to use.",
+      "publish": "Publish",
+      "refused": "Something is still missing. Open the steps without a tick.",
+      "missingTitle": "Before you publish",
+      "publishedTitle": "Your business is live",
+      "publishedBody": "Customers can now find it in search and on the map.",
+      "checkingTitle": "We are checking your listing",
+      "checkingBody": "Something in it needs a person to look at it, for example a similar business nearby. It is not public yet.",
+      "view": "View your page",
+      "toList": "My businesses"
+    },
+    "missing": {
+      "category_inactive": "Choose another category",
+      "description_short": "Write a description of at least 20 characters",
+      "location_missing": "Add your address and place the pin",
+      "address_missing": "Add your address",
+      "phone_missing": "Add a business phone",
+      "service_missing": "Add at least one service",
+      "cover_missing": "Add a cover photo",
+      "hours_missing": "Set your opening hours"
+    }
+  },
+  "formErrors": {
+    "invalid": "Check this value.",
+    "required": "Fill this in.",
+    "min_length": "This is too short.",
+    "max_length": "This is too long.",
+    "min_value": "This is too low.",
+    "max_value": "This is too high.",
+    "does_not_exist": "Choose one from the list.",
+    "invalid_phone": "Enter a number in Uzbekistan, such as +998 90 123 45 67.",
+    "phone_taken": "This number already has an account. Sign in instead.",
+    "password_too_short": "Use at least 8 characters.",
+    "password_too_common": "This password is easy to guess. Choose another.",
+    "password_too_similar": "This is too close to your name or phone.",
+    "password_mismatch": "The passwords do not match.",
+    "wrong_credentials": "Wrong phone or password.",
+    "code_wrong": "Wrong code. Check the SMS and try again.",
+    "code_expired": "This code no longer works. Request a new one.",
+    "wait": "Too many attempts. Try again in {minutes} min.",
+    "sms_unavailable": "We cannot send SMS right now. Try again later.",
+    "not_authenticated": "Your session has ended. Sign in again.",
+    "network": "No connection. Nothing was lost, try again.",
+    "server": "Something went wrong on our side. Try again.",
+    "not_draft": "This listing is already submitted and cannot be changed here.",
+    "not_found": "This listing no longer exists.",
+    "too_many_drafts": "You have 5 unfinished drafts. Finish or delete one first.",
+    "outside_city": "This place is outside Tashkent. Move the pin.",
+    "pin_missing": "Place the pin on the map.",
+    "invalid_username": "Enter a username or a profile link.",
+    "hours_order": "Closing must be within 24 hours of opening.",
+    "break_order": "The break must fall within opening hours.",
+    "image_too_large": "This photo is too large. Use one up to 10 MB.",
+    "image_too_small": "This photo is too small. Use a larger one.",
+    "image_invalid": "This file is not a JPEG, PNG or WebP photo.",
+    "too_many_photos": "You have reached the photo limit."
   }
 }
