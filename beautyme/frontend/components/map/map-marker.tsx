@@ -31,3 +31,12 @@ export function MapMarker({ kind, price, name, sponsoredLabel, selected, classNa
     </button>
   );
 }
+
+/** Sits beside a pin and stands for the ones hidden behind it. */
+export function MoreMarker({ count, label, onClick }: { count: number; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className="absolute top-1/2 left-full -ml-1.5 grid size-9 -translate-y-1/2 place-items-center">
+      <span className="grid h-6 min-w-6 place-items-center rounded-full border border-control bg-canvas px-1 text-xs font-semibold shadow-card">+{count}</span>
+    </button>
+  );
+}

@@ -1,23 +1,20 @@
-import { useTranslations } from "next-intl";
 import { Distance } from "@/components/business/distance";
 import { ListingBadges } from "@/components/business/listing-badges";
 import { OpenStatus } from "@/components/business/open-status";
 import { PreviewTrigger } from "@/components/business/preview-provider";
-import { Price } from "@/components/business/price";
+import { LowestPrice } from "@/components/business/price";
 import { Photo } from "@/components/ui/photo";
 import { Rating } from "@/components/ui/rating";
 import { cx } from "@/lib/cx";
-import { lowestPrice } from "@/lib/search";
 import type { Business } from "@/types/business";
 
 /** Standard listing card: homepage, Explore, Favorites and map results. */
 export function BusinessCard({ business, large }: { business: Business; large?: boolean }) {
-  const t = useTranslations();
   return (
     <article className={cx("group relative flex flex-col", large && "h-full")}>
       <div className={cx("relative overflow-hidden rounded-card", large ? "min-h-64 flex-1 sm:min-h-80" : "aspect-[4/3]")}>
         <Photo
-          name={business.photo}
+          src={business.coverUrl}
           category={business.category}
           sizes={large ? "(min-width: 1024px) 50rem, 92vw" : "(min-width: 1024px) 20rem, (min-width: 640px) 45vw, 80vw"}
           className="transition-transform duration-500 group-hover:scale-[1.03]"
@@ -30,10 +27,10 @@ export function BusinessCard({ business, large }: { business: Business; large?: 
           <span className="pt-0.5"><Rating value={business.rating} count={business.reviewCount} /></span>
         </div>
         <p className="mt-1 text-sm text-muted">
-          {t(`categories.${business.category}`)}, {t(`districts.${business.district}`)}, <Distance to={business.location} />
+          {business.categoryName}, {business.districtName}, <Distance km={business.distanceKm} />
         </p>
         <p className="mt-2 flex items-center justify-between gap-3 text-sm">
-          <span className="font-medium"><Price value={lowestPrice(business)} from /></span>
+          <span className="font-medium"><LowestPrice services={business.services} /></span>
           <OpenStatus hours={business.hours} />
         </p>
       </div>

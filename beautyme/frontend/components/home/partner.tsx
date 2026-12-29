@@ -19,7 +19,7 @@ export function Partner() {
           <SoonButton feature="business" className={buttonClasses("accent", "lg", "mt-8")}>{t("cta")}</SoonButton>
         </div>
         <div className="arch relative hidden h-96 w-72 justify-self-center lg:block">
-          <Photo name="salon-3" category="hair" sizes="34rem" />
+          <Photo src="/images/salon-3.jpg" category="hair" sizes="34rem" />
         </div>
         <div className="lg:col-span-2">
           <h3 className="mb-5 text-lg font-semibold">{t("plansTitle")}</h3>

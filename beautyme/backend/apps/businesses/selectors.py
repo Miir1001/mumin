@@ -1,0 +1,162 @@
+"""Public read queries. Only published businesses ever leave this module."""
+
+from django.contrib.gis.db.models.functions import Distance
+from django.contrib.gis.geos import Point, Polygon
+from django.contrib.gis.measure import D
+from django.contrib.postgres.search import TrigramWordSimilarity
+from django.db.models import (
+    BooleanField,
+    Case,
+    Exists,
+    ExpressionWrapper,
+    F,
+    FloatField,
+    Min,
+    OuterRef,
+    Q,
+    Value,
+    When,
+)
+from django.db.models.functions import Coalesce
+from django.utils import timezone
+
+from apps.locations.models import City, District
+from apps.services.models import BusinessService
+
+from .models import Business, BusinessWorkingHour
+from .query import ParsedQuery, parse_query
+
+# Low enough to forgive a typo, high enough that nonsense finds nothing.
+_TYPO_SIMILARITY = 0.55
+
+# A rating is trusted in proportion to its review count: one 5.0 review should
+# not outrank 200 reviews at 4.8.
+_PRIOR_RATING = 4.0
+_PRIOR_REVIEWS = 20
+
+
+def _open_filter(mode: str) -> Exists:
+    now = timezone.localtime()
+    minutes = now.hour * 60 + now.minute
+    today = Q(weekday=now.weekday())
+    if mode == "now":
+        today &= Q(opens_at__lte=minutes, closes_at__gt=minutes)
+        today |= Q(weekday=(now.weekday() - 1) % 7, closes_at__gt=minutes + 1440)
+    return Exists(BusinessWorkingHour.objects.filter(today, business=OuterRef("pk")))
+
+
+def _named_service(words: list[str]) -> Q:
+    """Narrows a price limit to the service named in the search, if one was."""
+    known = [w for w in words if BusinessService.objects.filter(search_text__contains=w).exists()]
+    if not known:
+        return Q()
+    # Prefer the phrase: "soch olish" (haircut) must not match "sochiq ... olish".
+    phrase = Q(search_text__contains=" ".join(known))
+    if BusinessService.objects.filter(phrase).exists():
+        return phrase
+    every_word = Q()
+    for word in known:
+        every_word &= Q(search_text__contains=word)
+    return every_word
+
+
+def interpret(params: dict) -> ParsedQuery:
+    """What the free-text query means once explicit filters have had their say."""
+    districts = {
+        d.slug: list(d.names.values()) for d in District.objects.filter(city__is_active=True)
+    }
+    parsed = parse_query(params.get("q", ""), districts)
+    for name in ("district", "max_price", "open"):
+        if params.get(name) is not None:
+            setattr(parsed, name, params[name])
+    if params.get("sort"):
+        parsed.sort = params["sort"]
+    return parsed
+
+
+def search_businesses(params: dict, parsed: ParsedQuery):
+    if "lat" in params:
+        origin = Point(params["lng"], params["lat"], srid=4326)
+    else:
+        city = City.objects.filter(is_active=True).first()
+        origin = city.centre if city else Point(69.2797, 41.3111, srid=4326)
+
+    found = (
+        Business.objects.published()
+        .filter(category__is_active=True, location__district__city__is_active=True)
+        .annotate(distance=Distance("location__point", origin))
+        .select_related("category", "location__district")
+        .prefetch_related("services", "working_hours")
+    )
+
+    if params.get("category"):
+        found = found.filter(
+            Q(category__slug=params["category"]) | Q(category__parent__slug=params["category"])
+        )
+    if parsed.district:
+        found = found.filter(location__district__slug=parsed.district)
+    if params.get("radius"):
+        found = found.filter(location__point__dwithin=(origin, D(km=params["radius"])))
+    if params.get("bbox"):
+        box = Polygon.from_bbox(params["bbox"])
+        box.srid = 4326
+        found = found.filter(location__point__intersects=box)
+    if params.get("min_rating"):
+        found = found.filter(rating_average__gte=params["min_rating"])
+    if params.get("verified"):
+        found = found.filter(is_identity_verified=True)
+    if params.get("sponsored"):
+        found = found.filter(sponsored_until__gt=timezone.now())
+    if parsed.open:
+        found = found.filter(_open_filter(parsed.open))
+
+    # Price limits must be met by a single service, and by the one that was
+    # searched for: "haircut under 100 000" is about the haircut.
+    prices = Q()
+    if params.get("min_price") is not None:
+        prices &= Q(price__gte=params["min_price"])
+    if parsed.max_price is not None:
+        prices &= Q(price__lte=parsed.max_price)
+    if prices:
+        affordable = BusinessService.objects.filter(prices, business=OuterRef("pk"))
+        affordable = affordable.filter(_named_service(parsed.words))
+        found = found.filter(Exists(affordable))
+
+    for index, word in enumerate(parsed.words):
+        alias = f"similarity_{index}"
+        found = found.alias(**{alias: TrigramWordSimilarity(word, "search_text")}).filter(
+            Q(search_text__contains=word) | Q(**{f"{alias}__gte": _TYPO_SIMILARITY})
+        )
+
+    return _ordered(found, parsed.sort or "recommended")
+
+
+def _ordered(found, sort: str):
+    if sort == "nearest":
+        return found.order_by("distance", "pk")
+    if sort == "rating":
+        return found.order_by(F("rating_average").desc(nulls_last=True), "-review_count", "pk")
+    if sort == "reviews":
+        return found.order_by("-review_count", "pk")
+    if sort == "price":
+        return found.annotate(lowest_price=Min("services__price")).order_by(
+            F("lowest_price").asc(nulls_last=True), "pk"
+        )
+    if sort == "newest":
+        return found.order_by(F("published_at").desc(nulls_last=True), "pk")
+
+    # Recommended: labelled paid placements first, then review-weighted rating
+    # with a small penalty for each kilometre.
+    rating = Coalesce(F("rating_average"), Value(_PRIOR_RATING), output_field=FloatField())
+    reviews = ExpressionWrapper(F("review_count") * 1.0, output_field=FloatField())
+    return found.annotate(
+        sponsored_now=Case(
+            When(sponsored_until__gt=timezone.now(), then=True),
+            default=False, output_field=BooleanField(),
+        ),
+        score=ExpressionWrapper(
+            (rating * reviews + _PRIOR_RATING * _PRIOR_REVIEWS) / (reviews + _PRIOR_REVIEWS)
+            - ExpressionWrapper(F("distance"), output_field=FloatField()) / 1000 * 0.02,
+            output_field=FloatField(),
+        ),
+    ).order_by("-sponsored_now", "-score", "pk")

@@ -1,14 +1,14 @@
 import { MapPin } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Logo } from "@/components/layout/logo";
 import { SoonButton } from "@/components/layout/soon-provider";
 import { Link } from "@/i18n/navigation";
-import { CATEGORY_IDS } from "@/lib/categories";
+import { getFilterOptions } from "@/lib/filter-options";
 
 const link = "inline-flex min-h-9 items-center text-left text-muted underline-offset-4 hover:text-ink hover:underline";
 
-export function SiteFooter() {
-  const t = useTranslations();
+export async function SiteFooter() {
+  const [t, { categories }] = await Promise.all([getTranslations(), getLocale().then(getFilterOptions)]);
   return (
     <footer className="bg-surface">
       <div className="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.6fr_1fr_1fr]">
@@ -20,7 +20,8 @@ export function SiteFooter() {
         <nav aria-labelledby="footer-discover">
           <h2 id="footer-discover" className="mb-2 font-semibold">{t("footer.discover")}</h2>
           <ul className="grid grid-cols-2 gap-x-6">
-            {CATEGORY_IDS.map((id) => <li key={id}><Link href={`/?category=${id}#results`} className={link}>{t(`categories.${id}`)}</Link></li>)}
+            {categories.map((c) => <li key={c.slug}><Link href={`/explore?category=${c.slug}`} className={link}>{c.name}</Link></li>)}
+            <li><Link href="/map" className={link}>{t("nav.map")}</Link></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-business">

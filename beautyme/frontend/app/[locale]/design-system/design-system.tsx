@@ -24,8 +24,7 @@ import { SelectField, TextField } from "@/components/ui/field";
 import { StateMessage } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
 import { formatNumber } from "@/lib/format";
-import { SAMPLE_BUSINESSES } from "@/lib/sample-data";
-import { lowestPrice } from "@/lib/search";
+import { FIXTURES } from "@/lib/fixtures";
 import type { Business } from "@/types/business";
 
 /** Internal, English-only reference for developers. Not linked from the site. */
@@ -46,7 +45,7 @@ const COLORS = [
 ];
 
 const STATUSES: PublicationStatus[] = ["PUBLISHED", "DRAFT", "UNPUBLISHED", "SUSPENDED"];
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 3;
 
 function Block({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
   return (
@@ -64,10 +63,10 @@ export function DesignSystem() {
   const locale = useLocale();
   const [chip, setChip] = useState(true);
   const [dialog, setDialog] = useState(false);
-  const [selected, setSelected] = useState<Business>(SAMPLE_BUSINESSES[0]);
+  const [selected, setSelected] = useState<Business>(FIXTURES[0]);
   const [page, setPage] = useState(1);
-  const pageCount = Math.ceil(SAMPLE_BUSINESSES.length / PAGE_SIZE);
-  const pins = [SAMPLE_BUSINESSES[0], SAMPLE_BUSINESSES[5], SAMPLE_BUSINESSES[8]];
+  const pageCount = Math.ceil(FIXTURES.length / PAGE_SIZE);
+  const pins = [FIXTURES[0], FIXTURES[1], FIXTURES[2]];
 
   return (
     <PreviewProvider>
@@ -116,40 +115,41 @@ export function DesignSystem() {
           </div>
         </Block>
 
-        <Block id="listings" title="Listings" note="Sample data. Used by Explore, Favorites, the map panel and business profiles.">
+        <Block id="listings" title="Listings" note="Fixtures, including one without reviews and one without a photo. Used by Explore, Favorites, the map panel and business profiles.">
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            <BusinessCard business={SAMPLE_BUSINESSES[0]} /><BusinessCard business={SAMPLE_BUSINESSES[5]} />
-            <BusinessCard business={SAMPLE_BUSINESSES[8]} /><BusinessCardSkeleton />
+            <BusinessCard business={FIXTURES[0]} /><BusinessCard business={FIXTURES[1]} />
+            <BusinessCard business={FIXTURES[2]} /><BusinessCard business={FIXTURES[3]} /><BusinessCardSkeleton />
           </div>
           <div className="grid items-start gap-8 lg:grid-cols-2">
-            <div className="divide-y divide-line rounded-card border border-line bg-canvas px-5">{pins.map((b) => <BusinessRow key={b.id} business={b} />)}</div>
+            <div className="divide-y divide-line rounded-card border border-line bg-canvas px-5">{pins.map((b) => <BusinessRow key={b.slug} business={b} />)}</div>
             <div className="rounded-card border border-line bg-canvas p-5"><BusinessPreview business={selected} /></div>
           </div>
         </Block>
 
-        <Block id="map" title="Map layout" note="Split view, markers and the draggable sheet. Map tiles arrive in Milestone 2, so the background is blank.">
+        <Block id="map" title="Map layout" note="Split view, markers and the draggable sheet. The live version is on the map page; the background here is blank.">
           <div className="h-[36rem] overflow-hidden rounded-card border border-line bg-canvas">
             <SplitView
               labels={{ showMap: "Map", showList: "List" }}
-              map={
+            >{() => ({
+              map: (
                 <div className="relative h-full overflow-hidden bg-line">
                   {pins.map((b, i) => (
                     <MapMarker
-                      key={b.id}
+                      key={b.slug}
                       kind={(["sponsored", "premium", "standard"] as const)[i]}
                       name={b.name}
-                      price={formatNumber(lowestPrice(b), locale)}
+                      price={formatNumber(b.services[0].price, locale)}
                       sponsoredLabel={i === 0 ? "Sponsored" : undefined}
-                      selected={selected.id === b.id}
+                      selected={selected.slug === b.slug}
                       onClick={() => setSelected(b)}
                       className={["absolute top-16 left-[12%]", "absolute top-32 left-[48%]", "absolute top-52 left-[28%]"][i]}
                     />
                   ))}
-                  <div className="lg:hidden"><BottomSheet label="Business preview"><BusinessPreview business={selected} /></BottomSheet></div>
+                  <div className="lg:hidden"><BottomSheet label="Business preview" handleLabel="Resize preview"><BusinessPreview business={selected} /></BottomSheet></div>
                 </div>
-              }
-              list={<div className="divide-y divide-line px-5 max-lg:pt-14">{SAMPLE_BUSINESSES.slice(0, 7).map((b) => <BusinessRow key={b.id} business={b} />)}</div>}
-            />
+              ),
+              list: <div className="divide-y divide-line px-5 max-lg:pt-14">{FIXTURES.map((b) => <BusinessRow key={b.slug} business={b} />)}</div>,
+            })}</SplitView>
           </div>
         </Block>
 
@@ -160,13 +160,13 @@ export function DesignSystem() {
           <div>
             <DataTable
               caption="Sample businesses"
-              rows={SAMPLE_BUSINESSES.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
-              rowKey={(b) => b.id}
+              rows={FIXTURES.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+              rowKey={(b) => b.slug}
               empty={<StateMessage kind="empty" title="No businesses" />}
               columns={[
                 { key: "name", header: "Business (sample)", cell: (b) => <span className="font-medium">{b.name}</span> },
-                { key: "status", header: "Status", cell: (b) => { const s = STATUSES[SAMPLE_BUSINESSES.indexOf(b) % 4]; return <StatusBadge status={s} label={s[0] + s.slice(1).toLowerCase()} />; } },
-                { key: "added", header: "Added", cell: (b) => b.addedOn },
+                { key: "status", header: "Status", cell: (b) => { const s = STATUSES[FIXTURES.indexOf(b) % 4]; return <StatusBadge status={s} label={s[0] + s.slice(1).toLowerCase()} />; } },
+                { key: "category", header: "Category", cell: (b) => b.categoryName },
                 { key: "reviews", header: "Reviews", cell: (b) => b.reviewCount, numeric: true },
               ]}
             />

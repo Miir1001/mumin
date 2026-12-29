@@ -6,10 +6,13 @@ import { Button } from "@/components/ui/button";
 import { cx } from "@/lib/cx";
 
 /** Desktop: 60% map beside a 40% list. Mobile: one at a time, with a toggle. */
-export function SplitView({ map, list, labels }: {
-  map: ReactNode; list: ReactNode; labels: { showMap: string; showList: string };
+export function SplitView({ labels, children }: {
+  labels: { showMap: string; showList: string };
+  /** `showMap` lets the list bring the map forward on mobile. */
+  children: (showMap: () => void) => { map: ReactNode; list: ReactNode };
 }) {
   const [view, setView] = useState<"map" | "list">("map");
+  const { map, list } = children(() => setView("map"));
   return (
     <div className="relative h-full lg:grid lg:grid-cols-[3fr_2fr]">
       <div className={cx("relative h-full min-h-0 lg:block", view !== "map" && "hidden")}>{map}</div>

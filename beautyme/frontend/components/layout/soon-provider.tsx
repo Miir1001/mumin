@@ -4,9 +4,9 @@ import { useTranslations } from "next-intl";
 import { createContext, useContext, useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { scrollToResults } from "@/components/home/use-discovery";
+import { useRouter } from "@/i18n/navigation";
 
-export type SoonFeature = "map" | "signIn" | "register" | "business";
+export type SoonFeature = "signIn" | "register" | "business";
 
 const SoonContext = createContext<(feature: SoonFeature) => void>(() => {});
 
@@ -16,6 +16,7 @@ const SoonContext = createContext<(feature: SoonFeature) => void>(() => {});
  */
 export function SoonProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("soon");
+  const router = useRouter();
   const [feature, setFeature] = useState<SoonFeature | null>(null);
   return (
     <SoonContext value={setFeature}>
@@ -23,7 +24,7 @@ export function SoonProvider({ children }: { children: ReactNode }) {
       {feature && (
         <Dialog title={t(`title.${feature}`)} onClose={() => setFeature(null)}>
           <p className="text-muted">{t(`body.${feature}`)}</p>
-          <Button className="mt-6 w-full" onClick={() => { setFeature(null); requestAnimationFrame(scrollToResults); }}>{t("browse")}</Button>
+          <Button className="mt-6 w-full" onClick={() => { setFeature(null); router.push("/explore"); }}>{t("browse")}</Button>
         </Dialog>
       )}
     </SoonContext>

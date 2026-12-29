@@ -10,7 +10,7 @@ const EXPANDED = 88;
  * Draggable preview sheet for the mobile map. Fills its positioned parent.
  * Drag the handle, or tap/press Enter on it to toggle.
  */
-export function BottomSheet({ label, children }: { label: string; children: ReactNode }) {
+export function BottomSheet({ label, handleLabel, children }: { label: string; handleLabel: string; children: ReactNode }) {
   const [height, setHeight] = useState(COLLAPSED);
   const [dragging, setDragging] = useState(false);
   const sheet = useRef<HTMLElement>(null);
@@ -47,7 +47,7 @@ export function BottomSheet({ label, children }: { label: string; children: Reac
     >
       <button
         type="button"
-        aria-label={label}
+        aria-label={handleLabel}
         aria-expanded={height === EXPANDED}
         onPointerDown={down}
         onPointerMove={move}

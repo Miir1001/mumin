@@ -1,0 +1,73 @@
+"""Turns phrases such as "best manicure in Mirabad under 150,000" into filters."""
+
+import re
+from dataclasses import dataclass, field
+
+from .text import normalize
+
+_NUMBER = r"(\d+(?:\s\d{3})*)\s*(k|ming|тыс\w*|тысяч\w*)?"
+_CURRENCY = r"(?:\s*(?:uzs|sum|som\w*|сум\w*))?"
+_MAX_PRICE = [
+    re.compile(rf"\b(?:under|below|up to|less than|до|дешевле|не дороже)\s+{_NUMBER}{_CURRENCY}\b"),
+    # Uzbek puts the limit after the number: "150 000 soʻmgacha".
+    re.compile(rf"\b{_NUMBER}\s*(?:som|sum|uzs)?\s*(?:gacha|dan arzon|dan kam)\b"),
+]
+_NEAR = re.compile(
+    r"\b(near me|nearby|near|closest|nearest|рядом со мной|рядом|поблизости|ближайш\w*|"
+    r"yaqin atrofda\w*|yaqinimda\w*|yonimda\w*|eng yaqin|yaqin\w*)\b"
+)
+_OPEN_NOW = re.compile(r"\b(open now|открыт\w* сейчас|сейчас открыт\w*|hozir ochiq)\b")
+_OPEN_TODAY = re.compile(r"\b(open today|открыт\w* сегодня|сегодня открыт\w*|bugun ochiq)\b")
+_BEST = re.compile(r"\b(best|top rated|top|лучш\w*|eng yaxshi)\b")
+_CHEAP = re.compile(r"\b(cheapest|cheap|недорог\w*|дешев\w*|arzon\w*)\b")
+_NOISE = {
+    "a", "an", "the", "in", "at", "for", "and", "with", "district",
+    "в", "во", "на", "и", "для", "с", "район", "районе",
+    "va", "bilan", "uchun", "tumani", "tumanida",
+    "tashkent", "toshkent", "toshkentda", "ташкент", "ташкенте",
+}
+
+
+@dataclass
+class ParsedQuery:
+    words: list[str] = field(default_factory=list)
+    district: str | None = None
+    max_price: int | None = None
+    open: str | None = None
+    sort: str | None = None
+
+
+def parse_query(raw: str, districts: dict[str, list[str]]) -> ParsedQuery:
+    """`districts` maps a slug to its names in every language."""
+    parsed = ParsedQuery()
+    # Join "150,000" before punctuation is stripped.
+    text = normalize(re.sub(r"(?<=\d)[,.\u00a0](?=\d{3}\b)", "", raw))
+
+    for pattern in _MAX_PRICE:
+        if match := pattern.search(text):
+            amount = int(match[1].replace(" ", ""))
+            parsed.max_price = amount * 1000 if match[2] else amount
+            text = text[: match.start()] + " " + text[match.end() :]
+            break
+
+    for pattern, attribute, value in (
+        (_OPEN_NOW, "open", "now"), (_OPEN_TODAY, "open", "today"),
+        (_NEAR, "sort", "nearest"), (_BEST, "sort", "rating"), (_CHEAP, "sort", "price"),
+    ):
+        text, hits = pattern.subn(" ", text)
+        if hits and getattr(parsed, attribute) is None:
+            setattr(parsed, attribute, value)
+
+    for slug, names in districts.items():
+        for name in {normalize(n) for n in names}:
+            # Endings are allowed: "Mirobodda", "в Мирабаде", "на Чиланзаре".
+            pattern = re.compile(rf"\b{re.escape(name)}\w{{0,4}}\b")
+            if pattern.search(text):
+                parsed.district = slug
+                text = pattern.sub(" ", text)
+                break
+        if parsed.district:
+            break
+
+    parsed.words = [w for w in text.split() if w not in _NOISE][:8]
+    return parsed

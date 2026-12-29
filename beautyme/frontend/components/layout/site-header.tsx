@@ -8,22 +8,21 @@ import { Logo } from "@/components/layout/logo";
 import { SoonButton } from "@/components/layout/soon-provider";
 import { buttonClasses } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 
 const LINKS = [
-  { id: "explore", href: "/#results" },
-  { id: "categories", href: "/#categories" },
-  { id: "map", href: null },
+  { id: "explore", href: "/explore" },
+  { id: "categories", href: "/categories" },
+  { id: "map", href: "/map" },
   { id: "business", href: "/#partners" },
 ] as const;
 
 function NavLinks({ className, onNavigate }: { className: string; onNavigate?: () => void }) {
   const t = useTranslations("nav");
+  const pathname = usePathname();
   return LINKS.map(({ id, href }) => (
     <li key={id}>
-      {href
-        ? <Link href={href} onClick={onNavigate} className={className}>{t(id)}</Link>
-        : <SoonButton feature="map" onClick={onNavigate} className={className}>{t(id)}</SoonButton>}
+      <Link href={href} onClick={onNavigate} aria-current={pathname === href ? "page" : undefined} className={className}>{t(id)}</Link>
     </li>
   ));
 }
@@ -38,7 +37,7 @@ export function SiteHeader() {
         <Link href="/" aria-label={t("home")} className="inline-flex rounded-lg"><Logo /></Link>
         <nav aria-label={t("label")} className="hidden lg:block">
           <ul className="flex gap-1">
-            <NavLinks className="inline-flex min-h-11 items-center rounded-control px-3.5 text-[0.9375rem] font-medium hover:bg-surface" />
+            <NavLinks className="inline-flex min-h-11 items-center rounded-control px-3.5 text-[0.9375rem] font-medium hover:bg-surface aria-[current=page]:text-accent-deep" />
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-1">

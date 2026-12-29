@@ -1,0 +1,98 @@
+import type { Locale } from "@/i18n/routing";
+import type { Business, Category, DayHours, District } from "@/types/business";
+
+type Names = Record<Locale, string>;
+
+type ApiBusiness = {
+  slug: string; name: string; category: string; category_names: Names; district_names: Names;
+  lat: number; lng: number; distance_km: number; rating: number | null; review_count: number;
+  cover_url: string; hours: DayHours[]; is_identity_verified: boolean; is_sponsored: boolean; is_sample: boolean;
+  services: { id: number; names: Names; price: number; duration_minutes: number }[];
+};
+
+export type Interpreted = {
+  words: string[]; district: string | null; max_price: number | null; open: "now" | "today" | null; sort: string;
+};
+
+export type SearchResult = {
+  count: number; page: number; pageCount: number; interpreted: Interpreted; results: Business[];
+};
+
+class ApiError extends Error {
+  constructor(path: string, readonly status: number) {
+    super(`API ${path} answered ${status}`);
+  }
+}
+
+/** The server calls the backend directly; browsers go through the /api rewrite. */
+const base = () => (typeof window === "undefined" ? process.env.API_URL ?? "http://127.0.0.1:8000" : "");
+
+async function request<T>(path: string, params: Record<string, string> = {}, init: RequestInit = {}): Promise<T> {
+  const query = new URLSearchParams(params).toString();
+  const slash = typeof window === "undefined" ? "/" : "";
+  const timeout = AbortSignal.timeout(8000);
+  const response = await fetch(`${base()}/api/v1/${path}${slash}${query ? `?${query}` : ""}`, {
+    ...init,
+    signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
+  });
+  if (!response.ok) throw new ApiError(path, response.status);
+  return response.json();
+}
+
+export function toBusiness(raw: ApiBusiness, locale: Locale): Business {
+  return {
+    slug: raw.slug,
+    name: raw.name,
+    category: raw.category,
+    categoryName: raw.category_names[locale],
+    districtName: raw.district_names[locale],
+    location: { lat: raw.lat, lng: raw.lng },
+    distanceKm: raw.distance_km,
+    rating: raw.rating,
+    reviewCount: raw.review_count,
+    coverUrl: raw.cover_url,
+    services: raw.services.map((s) => ({ id: s.id, name: s.names[locale], price: s.price, minutes: s.duration_minutes })),
+    hours: raw.hours,
+    isIdentityVerified: raw.is_identity_verified,
+    isSponsored: raw.is_sponsored,
+    isSample: raw.is_sample,
+  };
+}
+
+export async function searchBusinesses(params: Record<string, string>, locale: Locale): Promise<SearchResult> {
+  const data = await request<{ count: number; page: number; page_count: number; results: ApiBusiness[]; interpreted: Interpreted }>(
+    "businesses", params, { cache: "no-store" },
+  ).catch((error: unknown) => {
+    // An old link to a page that no longer exists: show the first page.
+    if (error instanceof ApiError && error.status === 404 && params.page) return null;
+    throw error;
+  });
+  if (!data) return searchBusinesses({ ...params, page: "1" }, locale);
+  return {
+    count: data.count, page: data.page, pageCount: data.page_count, interpreted: data.interpreted,
+    results: data.results.map((b) => toBusiness(b, locale)),
+  };
+}
+
+export async function businessesInBounds(
+  bounds: [number, number, number, number], params: Record<string, string>, locale: Locale, signal: AbortSignal,
+) {
+  const bbox = bounds.map((n) => n.toFixed(5)).join(",");
+  const data = await request<{ count: number; results: ApiBusiness[] }>("businesses/map", { ...params, bbox }, { signal });
+  return { count: data.count, results: data.results.map((b) => toBusiness(b, locale)) };
+}
+
+const reference = { next: { revalidate: 300 } };
+
+export async function getCategories(locale: Locale): Promise<Category[]> {
+  const data = await request<{ slug: string; names: Names; business_count: number }[]>("categories", {}, reference);
+  return data.map((c) => ({ slug: c.slug, name: c.names[locale], businessCount: c.business_count }));
+}
+
+export async function getDistricts(locale: Locale): Promise<District[]> {
+  const cities = await request<{ districts: { slug: string; names: Names; lat: number; lng: number }[] }[]>("locations", {}, reference);
+  return cities
+    .flatMap((city) => city.districts)
+    .map((d) => ({ slug: d.slug, name: d.names[locale], lat: d.lat, lng: d.lng }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
+}

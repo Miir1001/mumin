@@ -2,9 +2,10 @@ import { Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDecimal, formatNumber } from "@/lib/format";
 
-export function Rating({ value, count }: { value: number; count: number }) {
+export function Rating({ value, count }: { value: number | null; count: number }) {
   const t = useTranslations("common");
   const locale = useLocale();
+  if (value === null) return <span className="text-sm whitespace-nowrap text-muted">{t("noReviews")}</span>;
   const rating = formatDecimal(value, locale);
   const reviews = formatNumber(count, locale);
   return (

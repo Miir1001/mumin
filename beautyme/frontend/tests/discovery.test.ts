@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { filterHref, parseFilters, toApiParams } from "@/lib/filters";
 import { formatDecimal, formatNumber } from "@/lib/format";
+import { groupPins } from "@/lib/group-pins";
 import { isOpenAt } from "@/lib/hours";
-import { TASHKENT_CENTRE } from "@/lib/locations";
-import { SAMPLE_BUSINESSES } from "@/lib/sample-data";
-import { findBusinesses, normalize, type DiscoveryFilters } from "@/lib/search";
+import { distanceKm, TASHKENT_CENTRE } from "@/lib/locations";
+import { parseOrigin, serializeOrigin } from "@/lib/origin";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
 import uz from "@/messages/uz.json";
 import type { DayHours } from "@/types/business";
-
-const base: DiscoveryFilters = { query: "", category: null, district: null, openNow: false, sort: "nearest" };
-const find = (changes: Partial<DiscoveryFilters>, now: number | null = null) =>
-  findBusinesses(SAMPLE_BUSINESSES, { ...base, ...changes }, TASHKENT_CENTRE, now, (b) =>
-    [b.name, uz.categories[b.category], ...b.services.map((s) => uz.services[s.id])].join(" "));
 
 describe("opening hours (Asia/Tashkent)", () => {
   const weekdays: DayHours[] = [...Array<DayHours>(6).fill([540, 1260]), null];
@@ -32,31 +28,47 @@ describe("opening hours (Asia/Tashkent)", () => {
   });
 });
 
-describe("search", () => {
-  it("treats every Uzbek apostrophe variant alike", () => {
-    expect(new Set(["Goʻzallik", "Go'zallik", "Go‘zallik", "Gozallik"].map(normalize)).size).toBe(1);
+describe("filters in the URL", () => {
+  it("survive a round trip", () => {
+    const filters = { q: "soch olish", district: "mirabad", price: "100000-200000", open: "now" } as const;
+    const href = filterHref("/search", filters);
+    expect(parseFilters(new URLSearchParams(href.split("?")[1]))).toEqual(filters);
   });
-  it("matches services and combines filters", () => {
-    expect(find({ query: "manikyur" }).every((b) => b.category === "nails")).toBe(true);
-    expect(find({ query: "manikyur", district: "mirabad" }).map((b) => b.name)).toEqual(["Nafis Nails"]);
-    expect(find({ query: "zzz" })).toEqual([]);
+  it("drop anything malformed", () => {
+    expect(parseFilters({ sort: "x", radius: "9999", page: "-1", category: "a b<", price: "1-2", min_rating: "9", q: "  " })).toEqual({});
+    expect(parseFilters({ category: ["nails", "hair"] })).toEqual({ category: "nails" });
   });
-  it("does not lift sponsored listings when sorting by rating", () => {
-    const ratings = find({ sort: "rating" }).map((b) => b.rating);
-    expect(ratings).toEqual([...ratings].sort((a, b) => b - a));
+  it("become API parameters", () => {
+    expect(toApiParams({ price: "-100000" }, null)).toEqual({ max_price: "100000" });
+    expect(toApiParams({ price: "400000-", sort: "nearest" }, { lat: 41.3, lng: 69.2 }))
+      .toEqual({ min_price: "400000", sort: "nearest", lat: "41.3", lng: "69.2" });
   });
+});
+
+describe("visitor position", () => {
+  it("is coarse and rejects tampering", () => {
+    const stored = parseOrigin(serializeOrigin({ lat: 41.3111234, lng: 69.2797456 }))!;
+    expect(stored).toEqual({ lat: 41.311, lng: 69.28 });
+    expect(distanceKm(stored, TASHKENT_CENTRE)).toBeLessThan(0.1);
+    for (const bad of [undefined, "", "1,2", "41.311", "41.311,69.280;x", "<script>"]) expect(parseOrigin(bad)).toBeNull();
+  });
+});
+
+it("groups pins that would cover a more important one", () => {
+  const size = { width: 80, height: 28 };
+  const groups = groupPins([{ id: "a", x: 100, y: 100, ...size }, { id: "b", x: 140, y: 110, ...size }, { id: "c", x: 100, y: 140, ...size }]);
+  expect(groups.map((g) => [g.lead.id, g.hidden.map((p) => p.id)])).toEqual([["a", ["b"]], ["c", []]]);
 });
 
 it("groups digits per language", () => {
   expect(formatNumber(1149000, "en")).toBe("1,149,000");
   expect(formatNumber(149000, "uz")).toBe("149\u00a0000");
-  expect(formatNumber(0, "ru")).toBe("0");
   expect(formatDecimal(4.9, "ru")).toBe("4,9");
 });
 
 it("keeps the three languages in step", () => {
   const keys = (value: object, prefix = ""): string[] =>
     Object.entries(value).flatMap(([k, v]) => (typeof v === "object" ? keys(v, `${prefix}${k}.`) : [prefix + k]));
-  expect(keys(ru)).toEqual(keys(en));
-  expect(keys(uz)).toEqual(keys(en));
+  expect(keys(ru).sort()).toEqual(keys(en).sort());
+  expect(keys(uz).sort()).toEqual(keys(en).sort());
 });

@@ -2,21 +2,19 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { CATEGORIES } from "@/lib/categories";
+import { categoryArt } from "@/lib/categories";
 import { cx } from "@/lib/cx";
-import { PHOTOS } from "@/lib/photos";
-import type { CategoryId } from "@/types/business";
 
 /**
- * Fills its positioned parent. If the file is missing or fails to load, a
+ * Fills its positioned parent. If there is no photo or it fails to load, a
  * category tile is shown instead of a broken image.
  */
-export function Photo({ name, category, alt = "", sizes, eager, className }: {
-  name: string; category: CategoryId; alt?: string; sizes: string; eager?: boolean; className?: string;
+export function Photo({ src, category, alt = "", sizes, eager, className }: {
+  src: string; category: string; alt?: string; sizes: string; eager?: boolean; className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
-  if (failed || !PHOTOS.has(name)) {
-    const Icon = CATEGORIES.find((c) => c.id === category)!.icon;
+  const [failedSrc, setFailedSrc] = useState("");
+  if (failedSrc === src || !src) {
+    const Icon = categoryArt(category).icon;
     return (
       <span className="absolute inset-0 grid place-items-center bg-accent-soft text-accent-deep">
         <Icon aria-hidden className="size-7" strokeWidth={1.5} />
@@ -25,12 +23,12 @@ export function Photo({ name, category, alt = "", sizes, eager, className }: {
   }
   return (
     <Image
-      src={`/images/${name}.jpg`}
+      src={src}
       alt={alt}
       fill
       sizes={sizes}
       loading={eager ? "eager" : "lazy"}
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
       className={cx("object-cover", className)}
     />
   );

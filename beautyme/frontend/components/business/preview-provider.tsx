@@ -7,7 +7,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { cx } from "@/lib/cx";
 import type { Business } from "@/types/business";
 
-const PreviewContext = createContext<(business: Business) => void>(() => {});
+/** Override with a different handler to change what opening a listing does. */
+export const PreviewContext = createContext<(business: Business) => void>(() => {});
 
 export function PreviewProvider({ children }: { children: ReactNode }) {
   const [business, setBusiness] = useState<Business | null>(null);
