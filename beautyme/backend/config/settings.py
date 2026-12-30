@@ -52,6 +52,9 @@ DATABASES = {
         default="postgis://beautyme:beautyme@localhost:5432/beautyme", conn_max_age=60
     )
 }
+# Only needed where the libraries are not in a usual place.
+GDAL_LIBRARY_PATH = os.environ.get("GDAL_LIBRARY_PATH")
+GEOS_LIBRARY_PATH = os.environ.get("GEOS_LIBRARY_PATH")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LANGUAGE_CODE = "en"
