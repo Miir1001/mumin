@@ -39,7 +39,7 @@ function VisitorLinks({ user, onNavigate, wide }: { user: Visitor; onNavigate?: 
     return (
       <>
         <Link href="/login" onClick={onNavigate} className={buttonClasses(wide ? "secondary" : "ghost", "md", size)}>{t("signIn")}</Link>
-        <Link href="/business/register" onClick={onNavigate} className={buttonClasses("primary", "md", cx(size, wide && "!whitespace-normal"))}>{t("register")}</Link>
+        <Link href="/register" onClick={onNavigate} className={buttonClasses("primary", "md", cx(size, wide && "!whitespace-normal"))}>{t("register")}</Link>
       </>
     );
   }
