@@ -251,7 +251,7 @@
   },
   "account": {
     "adminTitle": "Admin sign in",
-    "adminBody": "Only for the BeautyMe administrator. Have your authenticator app ready.",
+    "adminBody": "Only for the BeautyMe administrator.",
     "backToSite": "Back to the site",
     "loginTitle": "Sign in",
     "loginBody": "Use the phone number you registered with.",

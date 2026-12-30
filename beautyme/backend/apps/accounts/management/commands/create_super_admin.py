@@ -2,6 +2,7 @@ import getpass
 import os
 
 import pyotp
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
@@ -28,8 +29,15 @@ class Command(BaseCommand):
             help="Set a new password and authenticator for the existing account.",
         )
 
+        parser.add_argument(
+            "--simple", action="store_true",
+            help="Development only: any password and no authenticator.",
+        )
+
     @transaction.atomic
-    def handle(self, *, phone, name, reset, **options):
+    def handle(self, *, phone, name, reset, simple, **options):
+        if simple and not settings.DEBUG:
+            raise CommandError("--simple works only in development.")
         number = normalize_phone(phone)
         if number is None:
             raise CommandError("Enter a phone number in Uzbekistan.")
@@ -50,16 +58,23 @@ class Command(BaseCommand):
             )
 
         password = os.environ.get("SUPER_ADMIN_PASSWORD") or getpass.getpass("Password: ")
-        try:
-            validate_password(password, user)
-        except ValidationError as error:
-            raise CommandError(" ".join(error.messages)) from error
-        if len(password) < MIN_LENGTH:
-            raise CommandError(f"Use at least {MIN_LENGTH} characters.")
+        if not password:
+            raise CommandError("A password is required.")
+        if not simple:
+            try:
+                validate_password(password, user)
+            except ValidationError as error:
+                raise CommandError(" ".join(error.messages)) from error
+            if len(password) < MIN_LENGTH:
+                raise CommandError(f"Use at least {MIN_LENGTH} characters.")
 
         user.is_active = True
         user.set_password(password)  # Also ends every open session.
         user.save()
+        if simple:
+            SecondFactor.objects.filter(user=user).delete()
+            self.stdout.write("Ready, for development only. Sign in at /admin/login.")
+            return
         secret = pyotp.random_base32()
         SecondFactor.objects.update_or_create(
             user=user, defaults={"secret": secret, "last_step": 0}

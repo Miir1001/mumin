@@ -24,7 +24,7 @@ Without Docker, on macOS or Linux, one script installs everything into `beautyme
 ./infrastructure/local.sh
 ```
 
-Then `./infrastructure/create-admin.sh 901234567 "Your Name"` creates the Super Admin, who signs in at `/admin/login`.
+Then `./infrastructure/create-admin.sh 901234567 "Your Name"` creates the Super Admin, who signs in at `/admin/login`. With `--simple` at the end any password is accepted and no authenticator is needed; this works in development only.
 
 Or in the cloud: [open a test copy in GitHub Codespaces](https://codespaces.new/Miir1001/mumin?devcontainer_path=.devcontainer%2Fbeautyme%2Fdevcontainer.json). After a few minutes the terminal prints a private link that works while the Codespace runs.
 

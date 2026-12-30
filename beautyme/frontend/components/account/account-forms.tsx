@@ -36,7 +36,7 @@ export function LoginForm({ next, admin = false }: { next: string; admin?: boole
   const enter = useEnter();
   const [phone, setPhone] = useState("");
   // Only the Super Admin is ever asked for this.
-  const [needsCode, setNeedsCode] = useState(admin);
+  const [needsCode, setNeedsCode] = useState(false);
   const login = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));

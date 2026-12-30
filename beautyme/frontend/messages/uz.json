@@ -251,7 +251,7 @@
   },
   "account": {
     "adminTitle": "Administrator kirishi",
-    "adminBody": "Faqat BeautyMe administratori uchun. Autentifikator ilovangizni tayyorlab qoʻying.",
+    "adminBody": "Faqat BeautyMe administratori uchun.",
     "backToSite": "Saytga qaytish",
     "loginTitle": "Kirish",
     "loginBody": "Roʻyxatdan oʻtgan raqamingizni kiriting.",

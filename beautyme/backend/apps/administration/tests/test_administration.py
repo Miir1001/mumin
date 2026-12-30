@@ -71,6 +71,25 @@ class FounderTests(AdminTestCase):
         }, 201, Client())["user"]
         self.assertEqual(user["role"], "BUSINESS_OWNER")
 
+    def test_simple_login_exists_only_in_development(self):
+        simple = {"phone": PHONE, "name": "", "reset": True, "simple": True}
+        with patch.dict(os.environ, {"SUPER_ADMIN_PASSWORD": "1234"}):
+            with self.settings(DEBUG=False), self.assertRaisesMessage(CommandError, "only in development"):
+                call_command("create_super_admin", **simple)
+            with self.settings(DEBUG=True):
+                call_command("create_super_admin", **simple, stdout=StringIO())
+        with self.settings(DEBUG=True):
+            self.sign_in(400, Client(), password="4321", otp="")
+            self.sign_in(200, Client(), password="1234", otp="")
+        # The same database behind a public site lets nobody in.
+        with self.settings(DEBUG=False):
+            self.sign_in(400, Client(), password="1234", otp="")
+            self.sign_in(400, Client(), password="1234", otp="000000")
+
+    def test_development_still_asks_for_an_existing_factor(self):
+        with self.settings(DEBUG=True):
+            self.sign_in(400, Client(), otp="")
+
     def test_second_factor(self):
         code = pyotp.TOTP(self.secret).now()
         self.assertEqual(self.sign_in(400, Client(), otp="")["errors"][0]["code"], "otp_required")

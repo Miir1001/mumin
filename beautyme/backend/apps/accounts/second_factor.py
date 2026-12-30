@@ -1,6 +1,7 @@
 import time
 
 import pyotp
+from django.conf import settings
 from django.db import transaction
 from django.utils.crypto import constant_time_compare
 from rest_framework.exceptions import ValidationError
@@ -13,6 +14,9 @@ STEP = 30
 @transaction.atomic
 def check_second_factor(user: User, code: str) -> None:
     """Raises unless the code is current and has not been used before."""
+    # create_super_admin --simple makes such an account, for a development copy only.
+    if settings.DEBUG and not SecondFactor.objects.filter(user=user).exists():
+        return
     if not code:
         raise ValidationError({"otp": "Enter the code."}, code="otp_required")
     factor = SecondFactor.objects.select_for_update().filter(user=user).first()
