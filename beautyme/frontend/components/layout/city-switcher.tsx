@@ -13,8 +13,8 @@ export function CitySwitcher({ className }: { className?: string }) {
   return (
     <label className={cx("relative min-h-11 items-center rounded-control text-sm font-medium focus-within:outline-2 focus-within:outline-ink hover:bg-surface", className)}>
       <span className="sr-only">{t("city")}</span>
-      <MapPin aria-hidden className="pointer-events-none absolute left-3 size-4 lg:max-xl:hidden" />
-      <select value={city} onChange={(e) => chooseCity(e.target.value)} className="min-h-11 w-full [field-sizing:content] appearance-none bg-transparent pr-8 pl-9 lg:max-xl:pl-2 outline-none">
+      <MapPin aria-hidden className="pointer-events-none absolute left-3 size-4" />
+      <select value={city} onChange={(e) => chooseCity(e.target.value)} className="min-h-11 w-full [field-sizing:content] appearance-none bg-transparent pr-8 pl-9 outline-none">
         {cities.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
       </select>
       <ChevronDown aria-hidden className="pointer-events-none absolute right-3 size-3.5" />

@@ -13,7 +13,7 @@ import type { City } from "@/types/business";
 const SUGGESTIONS = ["haircut", "manicure", "makeup", "massage", "facial", "beard"] as const;
 
 /** Starts a new search. Filters from a previous one are dropped on purpose. */
-export function SearchForm({ city, initial = {} }: { city: City; initial?: Filters }) {
+export function SearchForm({ city, initial = {}, autoFocus }: { city: City; initial?: Filters; autoFocus?: boolean }) {
   const t = useTranslations("search");
   const router = useRouter();
   const { cities, chooseCity } = useOrigin();
@@ -40,6 +40,7 @@ export function SearchForm({ city, initial = {} }: { city: City; initial?: Filte
           <span className="text-sm font-medium">{t("what")}</span>
           <input
             name="q"
+            autoFocus={autoFocus}
             type="search"
             maxLength={120}
             list="service-suggestions"

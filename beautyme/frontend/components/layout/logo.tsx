@@ -6,7 +6,7 @@ export function Logo() {
         <path d="M1 23V11C1 6 7 4.5 10 1c3 3.500 9 5 9 10v12Z" className="fill-accent" />
         <circle cx="10" cy="13" r="3" className="fill-ink" />
       </svg>
-      <span className="text-xl font-semibold tracking-[-0.03em]">BeautyMe</span>
+      <span className="text-xl font-semibold max-[389px]:text-base tracking-[-0.03em]">BeautyMe</span>
     </span>
   );
 }

@@ -25,7 +25,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
           <h1 className="mb-6 text-3xl font-semibold tracking-[-0.025em] break-words sm:text-4xl">
             {filters.q ? t("titleQuery", { query: filters.q }) : t("title")}
           </h1>
-          <SearchForm city={options.city} initial={filters} />
+          <SearchForm city={options.city} initial={filters} autoFocus={!filters.q} />
           <p className="mt-4 text-sm text-muted">{t("hint")}</p>
         </div>
       </div>

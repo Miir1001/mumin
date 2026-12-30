@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { CitySwitcher } from "@/components/layout/city-switcher";
@@ -67,24 +67,28 @@ function Unread({ count }: { count: number }) {
 
 export function SiteHeader({ user }: { user: Visitor }) {
   const t = useTranslations("nav");
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-canvas">
-      <div className="shell flex h-18 items-center gap-2 lg:gap-6">
+      <div className="shell flex h-18 items-center gap-2 max-[389px]:gap-0 xl:gap-6">
         <Link href="/" aria-label={t("home")} className="inline-flex rounded-lg"><Logo /></Link>
-        <nav aria-label={t("label")} className="hidden lg:block">
+        <nav aria-label={t("label")} className="hidden xl:block">
           <ul className="flex gap-1">
-            <NavLinks className="inline-flex min-h-11 items-center rounded-control px-2.5 text-[0.9375rem] xl:px-3.5 font-medium hover:bg-surface aria-[current=page]:text-accent-deep" />
+            <NavLinks className="inline-flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] font-medium whitespace-nowrap hover:bg-surface aria-[current=page]:text-accent-deep" />
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 max-[389px]:gap-0">
+          <Link href="/search" aria-label={t("search")} title={t("search")} className="grid size-11 shrink-0 place-items-center rounded-control hover:bg-surface aria-[current=page]:text-accent-deep" aria-current={pathname === "/search" ? "page" : undefined}>
+            <Search aria-hidden className="size-5" />
+          </Link>
           <CitySwitcher className="hidden sm:inline-flex" />
           <LanguageSwitcher />
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 xl:flex">
             <VisitorLinks user={user} />
           </div>
-          <button type="button" onClick={() => setOpen(true)} aria-label={t("menu")} aria-haspopup="dialog" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-control hover:bg-surface lg:hidden">
+          <button type="button" onClick={() => setOpen(true)} aria-label={t("menu")} aria-haspopup="dialog" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-control hover:bg-surface xl:hidden">
             <Menu aria-hidden className="size-6" />
           </button>
         </div>
