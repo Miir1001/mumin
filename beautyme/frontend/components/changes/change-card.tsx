@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { formatDate, formatPhone } from "@/lib/format";
+import { yandexPlace } from "@/lib/map-links";
 import type { District } from "@/types/business";
 import type { ChangeRequest } from "@/types/owner";
 
@@ -56,7 +57,7 @@ function Value({ label, value, districts }: { label: string; value: ChangeReques
         {value?.lat !== undefined && (
           <div>
             <dt className="sr-only">{t("part.point")}</dt>
-            <dd><a href={`https://www.google.com/maps/search/?api=1&query=${value.lat},${value.lng}`} target="_blank" rel="noopener noreferrer" className="tabular-nums underline underline-offset-4">{value.lat}, {value.lng}</a></dd>
+            <dd><a href={yandexPlace({ lat: Number(value.lat), lng: Number(value.lng) })} target="_blank" rel="noopener noreferrer" className="tabular-nums underline underline-offset-4">{value.lat}, {value.lng}</a></dd>
           </div>
         )}
       </dl>

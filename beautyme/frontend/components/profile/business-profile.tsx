@@ -10,11 +10,12 @@ import { ContactLink } from "@/components/business/tracking";
 import { Unclaimed } from "@/components/business/unclaimed";
 import { ServiceList } from "@/components/business/service-list";
 import { GooglePlace } from "@/components/profile/google-place";
-import { LocationMap } from "@/components/map/location-map";
+import { YandexMap } from "@/components/map/yandex-map";
 import { buttonClasses } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
 import { Rating } from "@/components/ui/rating";
 import { formatDate, formatPhone } from "@/lib/format";
+import { yandexRoute } from "@/lib/map-links";
 import type { BusinessProfile as Profile } from "@/types/business";
 
 /** The public page of a business. Also the preview owners see before publishing. */
@@ -25,7 +26,6 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTi
   const canBook = business.acceptsBookings && business.services.length > 0;
   const t = useTranslations("profile");
   const preview = useTranslations("preview");
-  const { lat, lng } = business.location;
   const Sub = Heading === "h1" ? "h2" : "h3";
   const title = "mb-3 text-xl font-semibold tracking-[-0.01em]";
   const links = [
@@ -65,7 +65,7 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTi
             {business.phone && (
               <ContactLink slug={business.slug} kind="PHONE" href={`tel:${business.phone}`} className={buttonClasses(canBook ? "secondary" : "primary", "lg")}><Phone aria-hidden className="size-4.5" />{formatPhone(business.phone)}</ContactLink>
             )}
-            <ContactLink slug={business.slug} kind="DIRECTIONS" href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "lg")}>
+            <ContactLink slug={business.slug} kind="DIRECTIONS" href={yandexRoute(business.location)} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "lg")}>
               <Navigation aria-hidden className="size-4.5" />{preview("directions")}
             </ContactLink>
             {Heading === "h1" && <FavoriteButton withText target={{ business: business.slug }} name={business.name} />}
@@ -146,7 +146,7 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTi
           <section>
             <Sub className={title}>{t("location")}</Sub>
             {business.address && <p className="mb-4 text-muted">{business.address}, {business.districtName}, {business.cityName}</p>}
-            <LocationMap label={t("mapLabel", { name: business.name })} at={business.location} />
+            <YandexMap label={t("mapLabel", { name: business.name })} at={business.location} />
           </section>
           {!(business.isUnclaimed && business.rating === null) && reviews}
           {report && <div>{report}</div>}

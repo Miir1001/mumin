@@ -13,6 +13,7 @@ import { Photo } from "@/components/ui/photo";
 import { Link } from "@/i18n/navigation";
 import { Rating } from "@/components/ui/rating";
 import type { Business } from "@/types/business";
+import { yandexRoute } from "@/lib/map-links";
 
 /** Compact profile. Used in the listing dialog and on the map. */
 export function BusinessPreview({ business }: { business: Business }) {
@@ -33,7 +34,7 @@ export function BusinessPreview({ business }: { business: Business }) {
       <ContactLink
         slug={business.slug}
         kind="DIRECTIONS"
-        href={`https://www.google.com/maps/dir/?api=1&destination=${business.location.lat},${business.location.lng}`}
+        href={yandexRoute(business.location)}
         target="_blank"
         rel="noopener noreferrer"
         className={buttonClasses("secondary", "md", "mt-4 w-full")}
