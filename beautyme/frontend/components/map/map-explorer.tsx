@@ -9,7 +9,7 @@ import { BusinessRow } from "@/components/business/business-row";
 import { PreviewContext } from "@/components/business/preview-provider";
 import { Seen } from "@/components/business/tracking";
 import { FilterButton } from "@/components/discovery/filter-button";
-import type { FilterOptions } from "@/components/discovery/filter-panel";
+import type { PlaceOptions } from "@/components/discovery/filter-panel";
 import { LocateButton, LocateProblem } from "@/components/discovery/locate-button";
 import { useOrigin } from "@/components/discovery/origin-provider";
 import { SampleNotice } from "@/components/discovery/sample-notice";
@@ -25,7 +25,6 @@ import { businessesInBounds } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import { activeFilterCount, toApiParams } from "@/lib/filters";
 import { formatNumber } from "@/lib/format";
-import { TASHKENT_BOUNDS } from "@/lib/locations";
 import { track } from "@/lib/track";
 import type { Business } from "@/types/business";
 
@@ -36,16 +35,16 @@ const MapCanvas = dynamic(() => import("@/components/map/map-canvas").then((m) =
 const PinGroups = dynamic(() => import("@/components/map/map-canvas").then((m) => m.PinGroups), { ssr: false });
 const MapPin = dynamic(() => import("@/components/map/map-canvas").then((m) => m.MapPin), { ssr: false });
 
-type Area = { count: number; results: Business[] };
+type Area = { count: number; city: string | null; results: Business[] };
 
-export function MapExplorer({ options }: { options: FilterOptions }) {
+export function MapExplorer({ options }: { options: PlaceOptions }) {
   const t = useTranslations();
   const locale = useLocale();
   const { filters, clear } = useFilters();
   const { origin } = useOrigin();
 
   const [handle, setHandle] = useState<MapHandle | null>(null);
-  const [bounds, setBounds] = useState<Bounds>(TASHKENT_BOUNDS);
+  const [bounds, setBounds] = useState<Bounds>(options.city.bounds);
   const [area, setArea] = useState<Area | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -76,17 +75,19 @@ export function MapExplorer({ options }: { options: FilterOptions }) {
     };
   }, [bounds, query, locale, attempt]);
 
-  // Follow the district filter and the visitor's own position.
+  // Follow the district filter, a city named in the search, the visitor's own position and the chosen city.
   const district = options.districts.find((d) => d.slug === filters.district);
-  const followed = useRef<string | null>(null);
-  const target = useMemo(() => district ?? origin, [district, origin]);
+  const { city } = options;
+  const named = options.cities.find((c) => c.slug === area?.city && c.slug !== city.slug);
+  const followed = useRef(city.slug);
+  const target = useMemo(() => district ?? named ?? origin, [district, named, origin]);
   useEffect(() => {
-    const key = target ? `${target.lat},${target.lng}` : null;
+    const key = target ? `${target.lat},${target.lng}` : city.slug;
     if (!handle || followed.current === key) return;
     if (target) handle.goTo(target, 13);
-    else if (followed.current) handle.showCity();
+    else handle.showCity();
     followed.current = key;
-  }, [handle, target]);
+  }, [handle, target, city.slug]);
 
   const results = useMemo(() => area?.results ?? [], [area]);
   const activeSlug = hovered ?? selected?.slug;
@@ -121,6 +122,7 @@ export function MapExplorer({ options }: { options: FilterOptions }) {
       ) : (
         <MapCanvas
           label={t("map.label")}
+          bounds={city.bounds}
           onReady={setHandle}
           onBounds={setBounds}
           onBackgroundClick={() => setSelected(null)}

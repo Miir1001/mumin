@@ -24,7 +24,6 @@ _NOISE = {
     "a", "an", "the", "in", "at", "for", "and", "with", "district",
     "в", "во", "на", "и", "для", "с", "район", "районе",
     "va", "bilan", "uchun", "tumani", "tumanida",
-    "tashkent", "toshkent", "toshkentda", "ташкент", "ташкенте",
 }
 
 
@@ -32,13 +31,27 @@ _NOISE = {
 class ParsedQuery:
     words: list[str] = field(default_factory=list)
     district: str | None = None
+    city: str | None = None
     max_price: int | None = None
     open: str | None = None
     sort: str | None = None
 
 
-def parse_query(raw: str, districts: dict[str, list[str]]) -> ParsedQuery:
-    """`districts` maps a slug to its names in every language."""
+def _find_place(text: str, places: dict[str, list[str]]) -> tuple[str | None, str]:
+    """The first place named in the text, and the text without it."""
+    for slug, names in places.items():
+        for name in {normalize(n) for n in names}:
+            # Endings are allowed: "Mirobodda", "в Мирабаде", "на Чиланзаре", "в Бухаре".
+            pattern = re.compile(rf"\b{re.escape(name.removesuffix('а'))}\w{{0,4}}\b")
+            if pattern.search(text):
+                return slug, pattern.sub(" ", text)
+    return None, text
+
+
+def parse_query(
+    raw: str, districts: dict[str, list[str]], cities: dict[str, list[str]] | None = None
+) -> ParsedQuery:
+    """`districts` and `cities` map a slug to its names in every language."""
     parsed = ParsedQuery()
     # Join "150,000" before punctuation is stripped.
     text = normalize(re.sub(r"(?<=\d)[,.\u00a0](?=\d{3}\b)", "", raw))
@@ -58,16 +71,9 @@ def parse_query(raw: str, districts: dict[str, list[str]]) -> ParsedQuery:
         if hits and getattr(parsed, attribute) is None:
             setattr(parsed, attribute, value)
 
-    for slug, names in districts.items():
-        for name in {normalize(n) for n in names}:
-            # Endings are allowed: "Mirobodda", "в Мирабаде", "на Чиланзаре".
-            pattern = re.compile(rf"\b{re.escape(name)}\w{{0,4}}\b")
-            if pattern.search(text):
-                parsed.district = slug
-                text = pattern.sub(" ", text)
-                break
-        if parsed.district:
-            break
+    # Districts first: "Old Bukhara" also contains the name of its city.
+    parsed.district, text = _find_place(text, districts)
+    parsed.city, text = _find_place(text, cities or {})
 
     parsed.words = [w for w in text.split() if w not in _NOISE][:8]
     return parsed

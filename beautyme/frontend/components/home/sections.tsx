@@ -14,7 +14,8 @@ import { StateMessage } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
 import { getBusiness, searchBusinesses } from "@/lib/api";
 import { toApiParams } from "@/lib/filters";
-import { getOrigin } from "@/lib/server-origin";
+import { originIn } from "@/lib/locations";
+import { getPlace } from "@/lib/server-place";
 import type { Homepage, SectionKey } from "@/types/admin";
 import type { Business, Category } from "@/types/business";
 
@@ -25,10 +26,12 @@ const ORDER: SectionKey[] = ["banners", "nearby", "picks", "featured", "rankings
 const NEEDS_LISTINGS: SectionKey[] = ["nearby", "picks", "featured", "rankings", "nails", "recent"];
 
 export async function HomeSections({ categories, homepage }: { categories: Category[]; homepage?: Homepage }) {
-  const [t, locale, origin] = await Promise.all([getTranslations(), getLocale(), getOrigin()]);
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const { city, origin: shared } = await getPlace(locale);
+  const origin = originIn(shared, city);
   const order = homepage ? homepage.sections.filter((s) => s.is_visible).map((s) => s.key) : ORDER;
   const list = async (section: SectionKey, params: Record<string, string>) => (order.includes(section)
-    ? (await searchBusinesses({ ...toApiParams({}, origin), ...params }, locale)).results : []);
+    ? (await searchBusinesses({ ...toApiParams({}, origin, city.slug), ...params }, locale)).results : []);
   // The rankings are tied to three launch categories; hide one if it is retired.
   const top = (section: SectionKey, category: string, sort: string) =>
     categories.some((c) => c.slug === category) ? list(section, { category, sort, page_size: "4" }) : Promise.resolve([]);
@@ -55,7 +58,7 @@ export async function HomeSections({ categories, homepage }: { categories: Categ
         <SectionHeader
           id="nearby-title"
           title={t("nearby.title")}
-          body={t(origin ? "results.fromYou" : "results.fromCentre")}
+          body={origin ? t("results.fromYou") : t("results.fromCentre", { city: city.name })}
           action={<div className="flex flex-wrap items-center gap-2"><LocateButton className="-ml-2.5" /><Link href="/explore?sort=nearest" className={buttonClasses("secondary")}>{t("results.seeAll")}</Link></div>}
         />
         {nearby.length === 0

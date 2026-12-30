@@ -12,6 +12,7 @@ from apps.businesses.models import Business
 
 URL = "/api/v1/businesses/"
 CENTRE = {"lat": 41.3111, "lng": 69.2797}
+CHEAP_HAIRCUTS = ["Usta Barbers", "Chorsu Cut Club", "Sergeli Style", "Bektemir Barbers"]
 
 
 def tashkent(*parts):
@@ -45,8 +46,8 @@ class DiscoveryApiTests(TestCase):
     def test_phrases_from_the_product_spec(self):
         self.assertEqual(self.names(q="Best manicure in Mirabad"), ["Nafis Nails"])
         self.assertEqual(self.names(q="Barbershop near me")[0], "Usta Barbers")
-        cheap = self.names(q="Haircut under 100,000 UZS")
-        self.assertCountEqual(cheap, ["Usta Barbers", "Chorsu Cut Club"])
+        cheap = self.names(q="Haircut under 100,000 UZS", city="tashkent")
+        self.assertCountEqual(cheap, CHEAP_HAIRCUTS)
         self.assertIn("Atlas Hair Studio", self.names(q="Beauty salons open today"))
 
     def test_price_limit_applies_to_the_service_searched_for(self):
@@ -54,9 +55,9 @@ class DiscoveryApiTests(TestCase):
         self.assertNotIn("Temir Barbershop", self.names(q="haircut", max_price=100_000))
         self.assertIn("Temir Barbershop", self.names(category="barber", max_price=100_000))
         # "olish" also ends the Uzbek name of the hot towel shave.
-        found = self.names(q="soch olish 100 000 so'mgacha")
-        self.assertCountEqual(found, ["Usta Barbers", "Chorsu Cut Club"])
-        self.assertEqual(self.names(q="soch bo'yash 550 minggacha"), ["Sozanda Salon"])
+        found = self.names(q="soch olish 100 000 so'mgacha", city="tashkent")
+        self.assertCountEqual(found, CHEAP_HAIRCUTS)
+        self.assertEqual(self.names(q="soch bo'yash 550 minggacha", city="tashkent"), ["Sozanda Salon", "Sergeli Style"])
 
     def test_search_works_in_all_languages_and_forgives_typos(self):
         for query in ("manicure", "маникюр", "manikyur", "manicur"):
@@ -100,12 +101,12 @@ class DiscoveryApiTests(TestCase):
             self.assertEqual(self.names(open="now"), ["Usta Barbers"])
 
     def test_sponsorship_only_affects_recommended_order_and_expires(self):
-        recommended = self.get()["results"]
+        recommended = self.get(city="tashkent")["results"]
         self.assertEqual([b["is_sponsored"] for b in recommended[:4]], [True, True, True, False])
         ratings = [b["rating"] for b in self.get(sort="rating")["results"]]
         self.assertEqual(ratings, sorted(ratings, reverse=True))
         self.assertEqual({b["promoted_in"] for b in self.get(sort="rating")["results"]}, {""})
-        self.assertEqual(len(self.names(placement="HOMEPAGE")), 3)
+        self.assertEqual(len(self.names(placement="HOMEPAGE", city="tashkent")), 3)
         now = timezone.now()
         AdCampaign.objects.update(starts_at=now - timedelta(days=9), ends_at=now - timedelta(minutes=1))
         self.assertFalse(any(b["is_sponsored"] for b in self.get()["results"]))
@@ -128,16 +129,54 @@ class DiscoveryApiTests(TestCase):
             self.assertEqual(getattr(self.client, method)(URL).status_code, 405)
 
     def test_query_count_does_not_grow_with_results(self):
-        # Districts, city, count, page, and one prefetch each for services and hours.
+        # Districts, count, page, and one prefetch each for services and hours.
         for size in (3, 18):
-            with self.assertNumQueries(6):
+            with self.assertNumQueries(5):
                 self.get(page_size=size)
 
     def test_categories_and_locations(self):
         categories = {c["slug"]: c for c in self.get("/api/v1/categories/")}
-        self.assertEqual(categories["nails"]["business_count"], 4)
+        self.assertEqual(categories["nails"]["business_count"], 7)
+        nails = next(c for c in self.get("/api/v1/categories/", city="bukhara") if c["slug"] == "nails")
+        self.assertEqual(nails["business_count"], 2)
         self.assertEqual(categories["nails"]["names"]["ru"], "Ногтевые студии")
         self.assertEqual(len(self.get("/api/v1/locations/")[0]["districts"]), 12)
+
+
+    def test_cities(self):
+        def cities(**params):
+            return {b["city"] for b in self.get(page_size=48, **params)["results"]}
+
+        listed = self.get("/api/v1/locations/")
+        self.assertEqual([c["slug"] for c in listed], ["tashkent", "bukhara"])
+        self.assertEqual(cities(), {"tashkent", "bukhara"})
+        self.assertEqual(cities(city="bukhara"), {"bukhara"})
+        # A place in the phrase or a chosen district beats the chosen city.
+        for phrase in ("massage in Bukhara", "массаж в Бухаре", "Buxoroda massaj"):
+            answer = self.get(q=phrase, city="tashkent")
+            self.assertEqual(answer["interpreted"]["city"], "bukhara", phrase)
+            self.assertEqual({b["city"] for b in answer["results"]}, {"bukhara"}, phrase)
+        self.assertEqual(cities(q="Old Bukhara", city="tashkent"), {"bukhara"})
+        self.assertEqual(cities(district="mirabad", city="bukhara"), {"tashkent"})
+        # Both cities offer every category.
+        for category in self.get("/api/v1/categories/"):
+            self.assertEqual(cities(category=category["slug"]), {"tashkent", "bukhara"})
+
+    def test_distances_are_measured_within_the_city(self):
+        def furthest(**params):
+            return max(b["distance_km"] for b in self.get(page_size=48, **params)["results"])
+
+        self.assertLess(furthest(), 20)
+        # From Tashkent, Bukhara is measured from its own centre.
+        self.assertLess(furthest(city="bukhara", **CENTRE), 5)
+        self.assertGreater(furthest(**CENTRE), 400)
+        self.assertLess(self.get(URL + "gavhar-salon/")["distance_km"], 5)
+        self.assertEqual(self.get(city="bukhara", radius=0.1)["count"], 0)
+        self.assertGreater(self.get(city="bukhara", radius=5)["count"], 10)
+
+    def test_the_map_shows_what_is_inside_it(self):
+        box = self.get(URL + "map/", bbox="64.3,39.7,64.5,39.8", city="tashkent", q="massage")
+        self.assertEqual({b["city"] for b in box["results"]}, {"bukhara"})
 
 
 class SampleDataTests(TestCase):

@@ -34,6 +34,9 @@ _TYPO_SIMILARITY = 0.55
 _PRIOR_RATING = 4.0
 _PRIOR_REVIEWS = 20
 
+# Someone this close to a city centre wants distances from where they are.
+_LOCAL = D(km=40)
+
 
 def _open_at(weekday: int, minutes: int) -> Q:
     on_break = Q(break_start__isnull=False, break_start__lte=minutes, break_end__gt=minutes)
@@ -68,12 +71,20 @@ def _named_service(words: list[str]) -> Q:
 def interpret(params: dict) -> ParsedQuery:
     """What the free-text query means once explicit filters have had their say."""
     districts = {
-        d.slug: list(d.names.values()) for d in District.objects.filter(city__is_active=True)
+        d.slug: d for d in District.objects.filter(city__is_active=True).select_related("city")
     }
-    parsed = parse_query(params.get("q", ""), districts)
+    parsed = parse_query(
+        params.get("q", ""),
+        {slug: list(d.names.values()) for slug, d in districts.items()},
+        {d.city.slug: list(d.city.names.values()) for d in districts.values()},
+    )
     for name in ("district", "max_price", "open"):
         if params.get(name) is not None:
             setattr(parsed, name, params[name])
+    # The most specific place wins: a district, then a city in the phrase, then the chosen city.
+    if parsed.district in districts:
+        parsed.city = districts[parsed.district].city.slug
+    parsed.city = parsed.city or params.get("city")
     if params.get("sort"):
         parsed.sort = params["sort"]
     return parsed
@@ -93,17 +104,20 @@ def _paid_places(params: dict, parsed: ParsedQuery) -> list[str]:
 
 
 def search_businesses(params: dict, parsed: ParsedQuery):
+    # A map shows whatever is inside it, wherever that is.
+    city = None if params.get("bbox") else parsed.city
+    # Without a position, and for visitors far from the city, each city has its own centre.
+    origin = F("location__district__city__centre")
     if "lat" in params:
-        origin = Point(params["lng"], params["lat"], srid=4326)
-    else:
-        city = City.objects.filter(is_active=True).first()
-        origin = city.centre if city else Point(69.2797, 41.3111, srid=4326)
+        here = Point(params["lng"], params["lat"], srid=4326)
+        if not city or City.objects.filter(slug=city, centre__dwithin=(here, _LOCAL)).exists():
+            origin = here
 
     found = (
         Business.objects.published()
         .filter(category__is_active=True, location__district__city__is_active=True)
         .annotate(distance=Distance("location__point", origin))
-        .select_related("category", "location__district")
+        .select_related("category", "location__district__city")
         .prefetch_related("services", "working_hours")
     )
 
@@ -111,6 +125,8 @@ def search_businesses(params: dict, parsed: ParsedQuery):
         found = found.filter(
             Q(category__slug=params["category"]) | Q(category__parent__slug=params["category"])
         )
+    if city:
+        found = found.filter(location__district__city__slug=city)
     if parsed.district:
         found = found.filter(location__district__slug=parsed.district)
     if params.get("radius"):

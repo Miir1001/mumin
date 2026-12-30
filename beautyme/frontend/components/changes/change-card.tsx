@@ -38,7 +38,10 @@ function Value({ label, value, districts }: { label: string; value: ChangeReques
   const t = useTranslations("changes");
   const text = (part: string, raw: string | number) => {
     if (part === "phone") return formatPhone(String(raw));
-    if (part === "district") return districts.find((d) => d.slug === raw)?.name ?? raw;
+    if (part === "district") {
+      const district = districts.find((d) => d.slug === raw);
+      return district ? `${district.name}, ${district.cityName}` : raw;
+    }
     return raw;
   };
   const parts = Object.entries(value ?? {}).filter(([part, raw]) => raw !== "" && part !== "lat" && part !== "lng");

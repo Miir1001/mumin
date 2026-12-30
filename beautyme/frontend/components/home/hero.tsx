@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from "next-intl";
-import type { FilterOptions } from "@/components/discovery/filter-panel";
+import type { PlaceOptions } from "@/components/discovery/filter-panel";
 import { SearchForm } from "@/components/discovery/search-form";
 import { CategoryArcade } from "@/components/home/category-arcade";
 import type { Homepage } from "@/types/admin";
 
-export function Hero({ categories, districts, homepage }: FilterOptions & { homepage?: Homepage }) {
+export function Hero({ categories, city, homepage }: PlaceOptions & { homepage?: Homepage }) {
   const t = useTranslations("hero");
   const locale = useLocale();
   return (
@@ -14,7 +14,7 @@ export function Hero({ categories, districts, homepage }: FilterOptions & { home
           <h1 className="max-w-[22ch] text-[clamp(2.375rem,5vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.035em]">{homepage?.hero_title[locale] || t("title")}</h1>
           <p className="max-w-md text-lg text-muted lg:pb-2 lg:text-xl">{homepage?.hero_subtitle[locale] || t("subtitle")}</p>
         </div>
-        <div className="mt-8 lg:mt-10"><SearchForm districts={districts} /></div>
+        <div className="mt-8 lg:mt-10"><SearchForm city={city} /></div>
       </div>
       <CategoryArcade categories={categories} />
     </section>

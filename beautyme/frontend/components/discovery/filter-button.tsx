@@ -3,13 +3,13 @@
 import { SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { FilterPanel, type FilterOptions } from "@/components/discovery/filter-panel";
+import { FilterPanel, type PlaceOptions } from "@/components/discovery/filter-panel";
 import { useFilters } from "@/components/discovery/use-filters";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { activeFilterCount } from "@/lib/filters";
 
-export function FilterButton({ className, ...options }: FilterOptions & { className?: string }) {
+export function FilterButton({ className, ...options }: PlaceOptions & { className?: string }) {
   const t = useTranslations("filters");
   const [open, setOpen] = useState(false);
   const count = activeFilterCount(useFilters().filters);

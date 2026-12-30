@@ -1,12 +1,11 @@
 {
   "meta": {
     "title": "BeautyMe: discover beauty around you",
-    "description": "Find salons, barbershops and beauty professionals near you in Tashkent. Compare services, prices and opening hours."
+    "description": "Find salons, barbershops and beauty professionals near you in Tashkent and Bukhara. Compare services, prices and opening hours."
   },
   "common": {
     "skip": "Skip to content",
     "close": "Close",
-    "city": "Tashkent",
     "price": "{amount} UZS",
     "perMonth": "per month",
     "from": "from {price}",
@@ -21,6 +20,7 @@
     "noReviews": "No reviews yet"
   },
   "nav": {
+    "city": "City",
     "label": "Main navigation",
     "home": "BeautyMe home",
     "explore": "Explore",
@@ -46,14 +46,15 @@
     "what": "What are you looking for?",
     "whatPlaceholder": "Haircut, manicure, massage",
     "where": "Where?",
-    "allDistricts": "All of Tashkent",
+    "allDistricts": "All of {city}",
+    "otherCities": "Other cities",
     "submit": "Find services",
     "locate": "Use my location",
     "locating": "Finding you",
     "located": "Using your location",
     "denied": "Location is blocked in your browser. Choose a district instead.",
     "unavailable": "Your location could not be found. Choose a district instead.",
-    "outside": "You seem to be outside Tashkent, so distances are measured from the city centre.",
+    "outside": "We are not in your city yet, so distances are measured from the city centre.",
     "suggestions": {
       "haircut": "Haircut",
       "manicure": "Manicure",
@@ -79,7 +80,7 @@
   },
   "sampleNotice": "Preview with sample data. The businesses, ratings and prices on this page are fictional.",
   "results": {
-    "fromCentre": "Distances are measured from the centre of Tashkent.",
+    "fromCentre": "Distances are measured from the centre of {city}.",
     "fromYou": "Distances are measured from your location.",
     "count": "{count, plural, one {# business} other {# businesses}}",
     "understood": "Also filtered by:",
@@ -122,7 +123,7 @@
     "profile": "View full profile"
   },
   "partner": {
-    "title": "Own a salon? Be where Tashkent is looking.",
+    "title": "Own a salon? Be where your city is looking.",
     "body": "Add your business with services, prices and photos, and appear in search and on the map. A listing costs nothing. Pay only if you want more visibility.",
     "cta": "List your business",
     "plansTitle": "Plans"
@@ -132,7 +133,7 @@
     "discover": "Discover",
     "forBusiness": "For business",
     "account": "Account",
-    "launch": "Launching in Tashkent, Uzbekistan",
+    "launch": "Launching in Tashkent and Bukhara, Uzbekistan",
     "rights": "© {year} BeautyMe",
     "contact": "Contact us",
     "createAccount": "Create an account"
@@ -151,8 +152,8 @@
     "emptyBody": "The first salons will appear here once they publish a listing."
   },
   "explore": {
-    "title": "Explore Tashkent",
-    "titleCategory": "{category} in Tashkent",
+    "title": "Explore {city}",
+    "titleCategory": "{category} in {city}",
     "body": "Compare services, prices and opening hours across the city."
   },
   "searchPage": {
@@ -161,6 +162,7 @@
     "hint": "Try a full phrase, such as “best manicure in Mirabad” or “haircut under 150,000 UZS”."
   },
   "filters": {
+    "city": "City",
     "title": "Filters",
     "category": "Category",
     "anyCategory": "All categories",
@@ -194,7 +196,7 @@
     "newest": "Recently added"
   },
   "map": {
-    "title": "Map of Tashkent",
+    "title": "Map of {city}",
     "label": "Map of beauty businesses",
     "list": "List",
     "showMap": "Map",
@@ -203,7 +205,7 @@
     "truncated": "Showing the first {shown} of {count}. Zoom in to see the rest.",
     "emptyTitle": "Nothing in this area",
     "emptyBody": "Move the map or remove some filters.",
-    "wholeCity": "Show all of Tashkent",
+    "wholeCity": "Show the whole city",
     "preview": "Selected business",
     "resize": "Resize preview",
     "mapErrorTitle": "The map did not load",
@@ -225,7 +227,7 @@
     "location": "Location",
     "mapLabel": "Map showing {name}",
     "similar": "Similar nearby",
-    "metaDescription": "{category} in {district}, Tashkent. Services, prices, opening hours and directions.",
+    "metaDescription": "{category} in {district}, {city}. Services, prices, opening hours and directions.",
     "team": "Team",
     "offers": "Offers",
     "offerUntil": "Until {date}"
@@ -362,7 +364,6 @@
       "name": "Location",
       "title": "Where are you?",
       "body": "Customers search by distance, so put the pin on your entrance.",
-      "city": "Tashkent, Uzbekistan",
       "district": "District",
       "chooseDistrict": "Choose a district",
       "address": "Street and building",
@@ -490,7 +491,7 @@
     "not_draft": "This listing is already submitted and cannot be changed here.",
     "not_found": "This listing no longer exists.",
     "too_many_drafts": "You have 5 unfinished drafts. Finish or delete one first.",
-    "outside_city": "This place is outside Tashkent. Move the pin.",
+    "outside_city": "This place is outside the city of the chosen district. Move the pin or choose another district.",
     "pin_missing": "Place the pin on the map.",
     "invalid_username": "Enter a username or a profile link.",
     "hours_order": "Closing must be within 24 hours of opening.",

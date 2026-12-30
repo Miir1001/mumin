@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { FilterPanel, type FilterOptions } from "@/components/discovery/filter-panel";
+import { FilterPanel, type PlaceOptions } from "@/components/discovery/filter-panel";
 import { DimWhilePending, FilterTransition } from "@/components/discovery/filter-transition";
 import { Results, ResultsSkeleton } from "@/components/discovery/results";
 import { getTranslations } from "next-intl/server";
@@ -9,7 +9,7 @@ import type { Filters } from "@/lib/filters";
  * Filter sidebar beside the results. The results stay mounted while filters
  * change, so an open filter dialog and keyboard focus survive.
  */
-export async function ResultsLayout({ path, filters, options }: { path: string; filters: Filters; options: FilterOptions }) {
+export async function ResultsLayout({ path, filters, options }: { path: string; filters: Filters; options: PlaceOptions }) {
   const t = await getTranslations("filters");
   return (
     <FilterTransition>

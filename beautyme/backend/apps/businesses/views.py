@@ -32,7 +32,7 @@ class BusinessSearch(PublicView, GenericAPIView):
         response = self.get_paginated_response(self.get_serializer(page, many=True).data)
         # Lets the interface show how a phrase was understood.
         response.data["interpreted"] = {
-            "words": parsed.words, "district": parsed.district,
+            "words": parsed.words, "city": parsed.city, "district": parsed.district,
             "max_price": parsed.max_price, "open": parsed.open,
             "sort": parsed.sort or "recommended",
         }
@@ -54,7 +54,7 @@ class MapBusinesses(BusinessSearch):
     def respond(self, found, parsed):
         results = self.get_serializer(found[:MAP_LIMIT], many=True).data
         total = found.count() if len(results) == MAP_LIMIT else len(results)
-        return Response({"count": total, "results": results})
+        return Response({"count": total, "results": results, "city": parsed.city})
 
 
 class BusinessDetail(PublicView, RetrieveAPIView):

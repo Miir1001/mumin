@@ -1,15 +1,15 @@
 import type { Locale } from "@/i18n/routing";
-import { getCategories, getDistricts } from "@/lib/api";
 import type { FilterOptions } from "@/components/discovery/filter-panel";
+import { getCategories, getCities } from "@/lib/api";
 import type { Category } from "@/types/business";
 
-/** Empty lists on failure: the page still renders and Results shows the error. */
+/** Every district of every city. Empty lists on failure: the page still renders. */
 export async function getFilterOptions(locale: Locale): Promise<FilterOptions> {
-  const [categories, districts] = await Promise.all([
+  const [categories, cities] = await Promise.all([
     getCategories(locale).catch(() => []),
-    getDistricts(locale).catch(() => []),
+    getCities(locale).catch(() => []),
   ]);
-  return { categories, districts };
+  return { categories, districts: cities.flatMap((c) => c.districts) };
 }
 
 /** Categories with their subcategories, as an owner can choose them. */

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!business) return {};
   const t = await getTranslations({ locale: locale as Locale, namespace: "profile" });
   const description = business.description.slice(0, 160)
-    || t("metaDescription", { category: business.categoryName, district: business.districtName });
+    || t("metaDescription", { category: business.categoryName, district: business.districtName, city: business.cityName });
   return {
     title: business.name,
     description,
@@ -42,7 +42,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
   const service = business.services[0];
   const [similar, reviews, free, user] = await Promise.all([
     searchBusinesses(
-      { category: business.category, lat: String(lat), lng: String(lng), sort: "nearest", page_size: "5" }, locale as Locale,
+      { category: business.category, city: business.city, lat: String(lat), lng: String(lng), sort: "nearest", page_size: "5" }, locale as Locale,
     ).then((found) => found.results.filter((b) => b.slug !== slug).slice(0, 4), () => []),
     // The rating of a sample listing is invented, so there are no texts behind it.
     business.isSample ? null : getReviews(slug, (await firstValues(searchParams)).reviews),

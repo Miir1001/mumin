@@ -179,6 +179,8 @@ class OnboardingTests(BusinessTestCase):
         for data, expected in (
             ({"location": {**STEPS["location"], "lat": 55.75, "lng": 37.61}}, ("location.lat", "outside_city")),
             ({"location": {**STEPS["location"], "district": "nowhere"}}, ("location.district", "does_not_exist")),
+            # The pin is in Tashkent.
+            ({"location": {**STEPS["location"], "district": "old-bukhara"}}, ("location.lat", "outside_city")),
             ({"website": "javascript:alert(1)"}, ("website", "invalid")),
             ({"website": "ftp://files.uz"}, ("website", "invalid")),
             ({"telegram": "a b"}, ("telegram", "invalid_username")),

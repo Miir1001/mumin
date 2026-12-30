@@ -12,6 +12,7 @@ class SearchParams(serializers.Serializer):
 
     q = serializers.CharField(max_length=120, required=False, allow_blank=True)
     category = serializers.SlugField(required=False)
+    city = serializers.SlugField(required=False)
     district = serializers.SlugField(required=False)
     lat = serializers.FloatField(min_value=-90, max_value=90, required=False)
     lng = serializers.FloatField(min_value=-180, max_value=180, required=False)
@@ -55,6 +56,8 @@ class BusinessSerializer(serializers.ModelSerializer):
     category_names = serializers.DictField(source="category.names")
     district = serializers.CharField(source="location.district.slug")
     district_names = serializers.DictField(source="location.district.names")
+    city = serializers.CharField(source="location.district.city.slug")
+    city_names = serializers.DictField(source="location.district.city.names")
     address = serializers.CharField(source="location.address")
     lat = serializers.FloatField(source="location.point.y")
     lng = serializers.FloatField(source="location.point.x")
@@ -71,7 +74,7 @@ class BusinessSerializer(serializers.ModelSerializer):
         model = Business
         fields = [
             "slug", "name", "description", "category", "category_names", "district",
-            "district_names", "address", "lat", "lng", "distance_km", "rating",
+            "district_names", "city", "city_names", "address", "lat", "lng", "distance_km", "rating",
             "review_count", "cover_url", "services", "hours", "is_identity_verified",
             "is_sponsored", "promoted_in", "is_sample",
         ]

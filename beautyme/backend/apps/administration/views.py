@@ -375,7 +375,7 @@ class Cities(AdminView, APIView):
 
 
 class CityItem(ManagedItem):
-    """Renames a city. New cities need code changes too: the site measures from Tashkent."""
+    """Renames a city. New ones are added in load_reference_data."""
 
     http_method_names = ["patch"]
     serializer_class = CityAdmin

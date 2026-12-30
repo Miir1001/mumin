@@ -3,7 +3,7 @@ import { filterHref, parseFilters, toApiParams } from "@/lib/filters";
 import { formatDecimal, formatNumber } from "@/lib/format";
 import { groupPins } from "@/lib/group-pins";
 import { isOpenAt } from "@/lib/hours";
-import { distanceKm, TASHKENT_CENTRE } from "@/lib/locations";
+import { boundsOf, distanceKm, launchCity, originIn } from "@/lib/locations";
 import { parseOrigin, serializeOrigin } from "@/lib/origin";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
@@ -49,7 +49,7 @@ describe("visitor position", () => {
   it("is coarse and rejects tampering", () => {
     const stored = parseOrigin(serializeOrigin({ lat: 41.3111234, lng: 69.2797456 }))!;
     expect(stored).toEqual({ lat: 41.311, lng: 69.28 });
-    expect(distanceKm(stored, TASHKENT_CENTRE)).toBeLessThan(0.1);
+    expect(distanceKm(stored, launchCity("en"))).toBeLessThan(0.1);
     for (const bad of [undefined, "", "1,2", "41.311", "41.311,69.280;x", "<script>"]) expect(parseOrigin(bad)).toBeNull();
   });
 });
@@ -71,4 +71,18 @@ it("keeps the three languages in step", () => {
     Object.entries(value).flatMap(([k, v]) => (typeof v === "object" ? keys(v, `${prefix}${k}.`) : [prefix + k]));
   expect(keys(ru).sort()).toEqual(keys(en).sort());
   expect(keys(uz).sort()).toEqual(keys(en).sort());
+});
+
+describe("cities", () => {
+  const bukhara = { lat: 39.768, lng: 64.422 };
+  it("uses a position only inside its own city", () => {
+    const near = { lat: 39.8, lng: 64.5 };
+    expect(originIn(near, bukhara)).toBe(near);
+    expect(originIn(near, launchCity("en"))).toBeNull();
+    expect(originIn(null, bukhara)).toBeNull();
+  });
+  it("draws a box around every district", () => {
+    const [west, south, east, north] = boundsOf([bukhara, { lat: 39.79, lng: 64.45 }]);
+    expect(west < 64.422 && south < 39.768 && east > 64.45 && north > 39.79).toBe(true);
+  });
 });

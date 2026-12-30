@@ -57,10 +57,11 @@ export function filterHref(path: string, filters: Filters): string {
   return query ? `${path}?${query}` : path;
 }
 
-export function toApiParams({ price, ...rest }: Filters, origin: Coordinates | null): Record<string, string> {
+export function toApiParams({ price, ...rest }: Filters, origin: Coordinates | null, city?: string): Record<string, string> {
   const [min, max] = price?.split("-") ?? [];
   return {
     ...rest,
+    ...(city && { city }),
     ...(min && { min_price: min }),
     ...(max && { max_price: max }),
     ...(origin && { lat: String(origin.lat), lng: String(origin.lng) }),

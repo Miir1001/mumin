@@ -3,18 +3,21 @@
 import { ChevronDown, LoaderCircle, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTransition, type FormEvent } from "react";
+import { useOrigin } from "@/components/discovery/origin-provider";
 import { LocateButton, LocateProblem } from "@/components/discovery/locate-button";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { filterHref, type Filters } from "@/lib/filters";
-import type { District } from "@/types/business";
+import type { City } from "@/types/business";
 
 const SUGGESTIONS = ["haircut", "manicure", "makeup", "massage", "facial", "beard"] as const;
 
 /** Starts a new search. Filters from a previous one are dropped on purpose. */
-export function SearchForm({ districts, initial = {} }: { districts: District[]; initial?: Filters }) {
+export function SearchForm({ city, initial = {} }: { city: City; initial?: Filters }) {
   const t = useTranslations("search");
   const router = useRouter();
+  const { cities, chooseCity } = useOrigin();
+  const others = cities.filter((c) => c.slug !== city.slug);
   const [pending, start] = useTransition();
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -27,7 +30,7 @@ export function SearchForm({ districts, initial = {} }: { districts: District[];
   return (
     <div>
       <form
-        key={`${initial.q}|${initial.district}`}
+        key={`${initial.q}|${initial.district}|${city.slug}`}
         role="search"
         aria-label={t("label")}
         onSubmit={submit}
@@ -56,10 +59,15 @@ export function SearchForm({ districts, initial = {} }: { districts: District[];
             <select
               name="district"
               defaultValue={initial.district ?? ""}
+              onChange={(e) => {
+                const other = others.find((c) => `city:${c.slug}` === e.target.value);
+                if (other) chooseCity(other.slug);
+              }}
               className="min-h-7 w-full appearance-none truncate bg-transparent pr-6 text-base outline-none"
             >
-              <option value="">{t("allDistricts")}</option>
-              {districts.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
+              <option value="">{t("allDistricts", { city: city.name })}</option>
+              {city.districts.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
+              {others.length > 0 && <optgroup label={t("otherCities")}>{others.map((c) => <option key={c.slug} value={`city:${c.slug}`}>{c.name}</option>)}</optgroup>}
             </select>
             <ChevronDown aria-hidden className="pointer-events-none absolute right-1 bottom-5 size-4" />
           </label>

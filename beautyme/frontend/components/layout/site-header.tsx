@@ -3,6 +3,7 @@
 import { Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { CitySwitcher } from "@/components/layout/city-switcher";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Logo } from "@/components/layout/logo";
 import { buttonClasses } from "@/components/ui/button";
@@ -74,10 +75,11 @@ export function SiteHeader({ user }: { user: Visitor }) {
         <Link href="/" aria-label={t("home")} className="inline-flex rounded-lg"><Logo /></Link>
         <nav aria-label={t("label")} className="hidden lg:block">
           <ul className="flex gap-1">
-            <NavLinks className="inline-flex min-h-11 items-center rounded-control px-3.5 text-[0.9375rem] font-medium hover:bg-surface aria-[current=page]:text-accent-deep" />
+            <NavLinks className="inline-flex min-h-11 items-center rounded-control px-2.5 text-[0.9375rem] xl:px-3.5 font-medium hover:bg-surface aria-[current=page]:text-accent-deep" />
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-1">
+          <CitySwitcher className="hidden sm:inline-flex" />
           <LanguageSwitcher />
           <div className="hidden items-center gap-2 lg:flex">
             <VisitorLinks user={user} />
@@ -94,6 +96,7 @@ export function SiteHeader({ user }: { user: Visitor }) {
               <NavLinks onNavigate={close} className="flex min-h-14 w-full items-center text-lg font-medium" />
             </ul>
           </nav>
+          <CitySwitcher className="mt-4 flex border border-line sm:hidden" />
           <div className="mt-5 grid grid-cols-2 gap-3">
             <VisitorLinks user={user} onNavigate={close} wide />
           </div>

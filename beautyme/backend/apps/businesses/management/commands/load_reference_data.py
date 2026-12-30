@@ -5,8 +5,14 @@ from django.db import transaction
 from apps.categories.models import BusinessCategory
 from apps.locations.models import City, District
 
-# slug, uz, ru, en, lat, lng (approximate district centres)
-DISTRICTS = [
+# slug, uz, ru, en, lat, lng. The first one is the default.
+CITIES = [
+    ("tashkent", "Toshkent", "Ташкент", "Tashkent", 41.3111, 69.2797),
+    ("bukhara", "Buxoro", "Бухара", "Bukhara", 39.7680, 64.4220),
+]
+
+# slug, uz, ru, en, lat, lng (approximate centres)
+DISTRICTS = {"tashkent": [
     ("mirabad", "Mirobod", "Мирабад", "Mirabad", 41.286, 69.283),
     ("yunusabad", "Yunusobod", "Юнусабад", "Yunusabad", 41.365, 69.288),
     ("mirzo-ulugbek", "Mirzo Ulugʻbek", "Мирзо-Улугбек", "Mirzo Ulugbek", 41.325, 69.335),
@@ -19,7 +25,16 @@ DISTRICTS = [
     ("bektemir", "Bektemir", "Бектемир", "Bektemir", 41.215, 69.335),
     ("uchtepa", "Uchtepa", "Учтепа", "Uchtepa", 41.290, 69.175),
     ("yangihayot", "Yangihayot", "Янгихаёт", "Yangihayot", 41.205, 69.225),
-]
+], "bukhara": [
+    # Bukhara has no official city districts, so these are parts of the city.
+    ("old-bukhara", "Eski Buxoro", "Старая Бухара", "Old Bukhara", 39.777, 64.417),
+    ("bukhara-centre", "Buxoro markazi", "Центр Бухары", "Bukhara centre", 39.759, 64.426),
+    ("north-bukhara", "Shimoliy Buxoro", "Северная Бухара", "North Bukhara", 39.790, 64.422),
+    ("east-bukhara", "Sharqiy Buxoro", "Восточная Бухара", "East Bukhara", 39.769, 64.450),
+    ("south-bukhara", "Janubiy Buxoro", "Южная Бухара", "South Bukhara", 39.744, 64.426),
+]}
+
+NAMES = ("name_uz", "name_ru", "name_en")
 
 # slug, uz, ru, en, extra search words
 CATEGORIES = [
@@ -36,18 +51,20 @@ CATEGORIES = [
 
 
 class Command(BaseCommand):
-    help = "Creates Tashkent, its districts and the launch categories. Existing rows are kept."
+    help = "Creates the cities, their districts and the launch categories. Existing rows are kept."
 
     @transaction.atomic
     def handle(self, *args, **options):
-        tashkent, _ = City.objects.get_or_create(slug="tashkent", defaults={
-            "name_uz": "Toshkent", "name_ru": "Ташкент", "name_en": "Tashkent",
-            "centre": Point(69.2797, 41.3111, srid=4326), "is_active": True,
-        })
-        for slug, uz, ru, en, lat, lng in DISTRICTS:
-            District.objects.get_or_create(city=tashkent, slug=slug, defaults={
-                "name_uz": uz, "name_ru": ru, "name_en": en, "centre": Point(lng, lat, srid=4326),
+        for city_slug, *city_names, city_lat, city_lng in CITIES:
+            city, _ = City.objects.get_or_create(slug=city_slug, defaults={
+                **dict(zip(NAMES, city_names, strict=True)),
+                "centre": Point(city_lng, city_lat, srid=4326), "is_active": True,
             })
+            for slug, *names, lat, lng in DISTRICTS[city_slug]:
+                District.objects.get_or_create(slug=slug, defaults={
+                    "city": city, **dict(zip(NAMES, names, strict=True)),
+                    "centre": Point(lng, lat, srid=4326),
+                })
         for position, (slug, uz, ru, en, keywords) in enumerate(CATEGORIES):
             BusinessCategory.objects.get_or_create(slug=slug, defaults={
                 "name_uz": uz, "name_ru": ru, "name_en": en,

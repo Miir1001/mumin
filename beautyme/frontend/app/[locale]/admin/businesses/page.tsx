@@ -13,6 +13,7 @@ import { SelectField, TextField } from "@/components/ui/field";
 import { StateMessage } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
 import { getPlans } from "@/lib/api";
+import { DistrictOptions } from "@/components/discovery/district-options";
 import { getFilterOptions, selectableCategories } from "@/lib/filter-options";
 import { formatDate } from "@/lib/format";
 import { firstValues, ownerRequest } from "@/lib/server-session";
@@ -48,7 +49,7 @@ export default async function AdminBusinesses({ params, searchParams }: Props) {
       <FilterForm submit={t("filter")}>
         <TextField type="search" name="q" label={t("search")} placeholder={t("businesses.searchHint")} defaultValue={q} maxLength={100} />
         <SelectField name="category" label={t("businesses.category")} defaultValue={category}>{all}{selectableCategories(options.categories).map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</SelectField>
-        <SelectField name="district" label={t("businesses.district")} defaultValue={district}>{all}{options.districts.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</SelectField>
+        <SelectField name="district" label={t("businesses.district")} defaultValue={district}>{all}<DistrictOptions districts={options.districts} /></SelectField>
         <SelectField name="status" label={t("businesses.status")} defaultValue={status}>
           {all}{STATUSES.map((s) => <option key={s} value={s}>{owner(`status.${s}`)}</option>)}<option value="DELETED">{t("businesses.DELETED")}</option>
         </SelectField>

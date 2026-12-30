@@ -5,8 +5,8 @@ import { RetryButton } from "@/components/discovery/retry-button";
 import { Photo } from "@/components/ui/photo";
 import { StateMessage } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
-import { getFilterOptions } from "@/lib/filter-options";
 import { categoryArt } from "@/lib/categories";
+import { getPlaceOptions } from "@/lib/server-place";
 import { pageLinks } from "@/lib/page-metadata";
 
 type Props = PageProps<"/[locale]/categories">;
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoriesPage({ params }: Props) {
   const locale = (await params).locale as Locale;
-  const [t, { categories }] = await Promise.all([getTranslations(), getFilterOptions(locale)]);
+  const [t, { categories }] = await Promise.all([getTranslations(), getPlaceOptions(locale)]);
   return (
     <div className="shell py-10 lg:py-14">
       <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{t("categories.pageTitle")}</h1>

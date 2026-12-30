@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { BusinessCard, BusinessCardSkeleton } from "@/components/business/business-card";
 import { FilterButton } from "@/components/discovery/filter-button";
-import type { FilterOptions } from "@/components/discovery/filter-panel";
+import type { PlaceOptions } from "@/components/discovery/filter-panel";
 import { RetryButton } from "@/components/discovery/retry-button";
 import { SampleNotice } from "@/components/discovery/sample-notice";
 import { SortSelect } from "@/components/discovery/sort-select";
@@ -13,26 +13,30 @@ import { Link } from "@/i18n/navigation";
 import { searchBusinesses, type Interpreted } from "@/lib/api";
 import { filterHref, toApiParams, type Filters, type SortKey } from "@/lib/filters";
 import { formatNumber } from "@/lib/format";
-import { getOrigin } from "@/lib/server-origin";
+import { originIn } from "@/lib/locations";
+import { getPlace } from "@/lib/server-place";
 
 const grid = "grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3";
 
 /** One page of server-rendered results for Explore and Search. */
-export async function Results({ path, filters, options }: { path: string; filters: Filters; options: FilterOptions }) {
-  const [t, locale, origin] = await Promise.all([getTranslations(), getLocale(), getOrigin()]);
-  const data = await searchBusinesses(toApiParams(filters, origin), locale).catch((error: unknown) => {
+export async function Results({ path, filters, options }: { path: string; filters: Filters; options: PlaceOptions }) {
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const { origin } = await getPlace(locale);
+  const data = await searchBusinesses(toApiParams(filters, origin, options.city.slug), locale).catch((error: unknown) => {
     console.error("Search failed", error);
     return null;
   });
   if (!data) {
     return <StateMessage kind="error" title={t("results.errorTitle")} body={t("results.errorBody")} action={<RetryButton />} />;
   }
+  // The phrase may name another city.
+  const city = options.cities.find((c) => c.slug === data.interpreted.city) ?? options.city;
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p role="status" className="text-lg font-semibold">{t("results.count", { count: data.count })}</p>
-          <p className="text-sm text-muted">{t(origin ? "results.fromYou" : "results.fromCentre")}</p>
+          <p className="text-sm text-muted">{originIn(origin, city) ? t("results.fromYou") : t("results.fromCentre", { city: city.name })}</p>
           <Understood interpreted={data.interpreted} filters={filters} options={options} />
         </div>
         <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
@@ -67,11 +71,13 @@ export async function Results({ path, filters, options }: { path: string; filter
 }
 
 /** Tells the visitor which parts of their phrase became filters. */
-async function Understood({ interpreted, filters, options }: { interpreted: Interpreted; filters: Filters; options: FilterOptions }) {
+async function Understood({ interpreted, filters, options }: { interpreted: Interpreted; filters: Filters; options: PlaceOptions }) {
   if (!filters.q) return null;
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const city = options.cities.find((c) => c.slug === interpreted.city);
   const parts = [
-    interpreted.district && !filters.district && options.districts.find((d) => d.slug === interpreted.district)?.name,
+    city && city.slug !== options.city.slug && city.name,
+    interpreted.district && !filters.district && city?.districts.find((d) => d.slug === interpreted.district)?.name,
     interpreted.max_price && !filters.price && t("filters.priceUpTo", { max: formatNumber(interpreted.max_price, locale) }),
     interpreted.open && !filters.open && t(interpreted.open === "now" ? "filters.openNow" : "filters.openToday"),
   ].filter(Boolean);

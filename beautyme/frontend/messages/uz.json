@@ -1,12 +1,11 @@
 {
   "meta": {
     "title": "BeautyMe: goʻzallik yoningizda",
-    "description": "Toshkentda yaqin atrofdagi salonlar, sartaroshxonalar va goʻzallik ustalarini toping. Xizmatlar, narxlar va ish vaqtini solishtiring."
+    "description": "Toshkent va Buxoroda yaqin atrofdagi salonlar, sartaroshxonalar va goʻzallik ustalarini toping. Xizmatlar, narxlar va ish vaqtini solishtiring."
   },
   "common": {
     "skip": "Asosiy qismga oʻtish",
     "close": "Yopish",
-    "city": "Toshkent",
     "price": "{amount} soʻm",
     "perMonth": "oyiga",
     "from": "{price}dan",
@@ -21,6 +20,7 @@
     "noReviews": "Hali sharh yoʻq"
   },
   "nav": {
+    "city": "Shahar",
     "label": "Asosiy menyu",
     "home": "BeautyMe bosh sahifasi",
     "explore": "Kashf etish",
@@ -46,14 +46,15 @@
     "what": "Nima qidiryapsiz?",
     "whatPlaceholder": "Soch olish, manikyur, massaj",
     "where": "Qayerda?",
-    "allDistricts": "Butun Toshkent",
+    "allDistricts": "{city}: barcha hududlar",
+    "otherCities": "Boshqa shaharlar",
     "submit": "Xizmat topish",
     "locate": "Joylashuvim",
     "locating": "Aniqlanmoqda",
     "located": "Yoningizda",
     "denied": "Brauzerda joylashuvga ruxsat berilmagan. Tumanni tanlang.",
     "unavailable": "Joylashuvingiz aniqlanmadi. Tumanni tanlang.",
-    "outside": "Siz Toshkentdan tashqarida koʻrinasiz, shuning uchun masofa shahar markazidan hisoblanadi.",
+    "outside": "Hozircha sizning shahringizda ishlamaymiz, shuning uchun masofa shahar markazidan hisoblanadi.",
     "suggestions": {
       "haircut": "Soch olish",
       "manicure": "Manikyur",
@@ -79,7 +80,7 @@
   },
   "sampleNotice": "Namuna maʼlumotlar bilan koʻrinish. Bu sahifadagi bizneslar, baholar va narxlar toʻqima.",
   "results": {
-    "fromCentre": "Masofa Toshkent markazidan hisoblangan.",
+    "fromCentre": "Masofa shahar markazidan hisoblangan ({city}).",
     "fromYou": "Masofa joylashuvingizdan hisoblangan.",
     "count": "{count} ta joy",
     "understood": "Bular ham hisobga olindi:",
@@ -122,7 +123,7 @@
     "profile": "Toʻliq profilni ochish"
   },
   "partner": {
-    "title": "Saloningiz bormi? Toshkent qidirayotgan joyda boʻling.",
+    "title": "Saloningiz bormi? Mijozlar qidirayotgan joyda boʻling.",
     "body": "Xizmatlar, narxlar va suratlarni qoʻshing, sizni qidiruvda va xaritada koʻrishadi. Joylashtirish bepul. Faqat koʻproq koʻrinish kerak boʻlsa toʻlaysiz.",
     "cta": "Biznesni qoʻshish",
     "plansTitle": "Tariflar"
@@ -132,7 +133,7 @@
     "discover": "Katalog",
     "forBusiness": "Biznes uchun",
     "account": "Hisob",
-    "launch": "Toshkentda, Oʻzbekistonda ishga tushmoqda",
+    "launch": "Toshkent va Buxoroda, Oʻzbekistonda ishga tushmoqda",
     "rights": "© {year} BeautyMe",
     "contact": "Biz bilan aloqa",
     "createAccount": "Hisob yaratish"
@@ -151,8 +152,8 @@
     "emptyBody": "Birinchi salonlar profilini eʼlon qilganda shu yerda koʻrinadi."
   },
   "explore": {
-    "title": "Butun Toshkent",
-    "titleCategory": "Toshkentda: {category}",
+    "title": "{city}: salonlar va ustalar",
+    "titleCategory": "{city}: {category}",
     "body": "Shahar boʻylab xizmatlar, narxlar va ish vaqtini solishtiring."
   },
   "searchPage": {
@@ -161,6 +162,7 @@
     "hint": "Butun jumla yozish mumkin: “Mirobodda eng yaxshi manikyur” yoki “soch olish 150 000 soʻmgacha”."
   },
   "filters": {
+    "city": "Shahar",
     "title": "Filtrlar",
     "category": "Turkum",
     "anyCategory": "Barcha turkumlar",
@@ -194,7 +196,7 @@
     "newest": "Yangi qoʻshilgan"
   },
   "map": {
-    "title": "Toshkent xaritasi",
+    "title": "{city} xaritasi",
     "label": "Goʻzallik joylari xaritasi",
     "list": "Roʻyxat",
     "showMap": "Xarita",
@@ -203,7 +205,7 @@
     "truncated": "{count} tadan dastlabki {shown} tasi koʻrsatilgan. Qolganini koʻrish uchun yaqinlashtiring.",
     "emptyTitle": "Bu hududda hech narsa yoʻq",
     "emptyBody": "Xaritani suring yoki baʼzi filtrlarni olib tashlang.",
-    "wholeCity": "Butun Toshkentni koʻrsatish",
+    "wholeCity": "Butun shaharni koʻrsatish",
     "preview": "Tanlangan joy",
     "resize": "Kartani kattalashtirish",
     "mapErrorTitle": "Xarita yuklanmadi",
@@ -225,7 +227,7 @@
     "location": "Joylashuv",
     "mapLabel": "{name} xaritada",
     "similar": "Yaqin atrofdagi oʻxshash joylar",
-    "metaDescription": "{category}: {district}, Toshkent. Xizmatlar, narxlar, ish vaqti va yoʻnalish.",
+    "metaDescription": "{category}: {district}, {city}. Xizmatlar, narxlar, ish vaqti va yoʻnalish.",
     "team": "Jamoa",
     "offers": "Aksiyalar",
     "offerUntil": "{date} gacha"
@@ -362,7 +364,6 @@
       "name": "Manzil",
       "title": "Qayerda joylashgansiz?",
       "body": "Mijozlar masofa boʻyicha qidiradi, shuning uchun belgini kirish eshigiga qoʻying.",
-      "city": "Toshkent, Oʻzbekiston",
       "district": "Tuman",
       "chooseDistrict": "Tumanni tanlang",
       "address": "Koʻcha va uy",
@@ -490,7 +491,7 @@
     "not_draft": "Bu biznes yuborilgan, uni bu yerda oʻzgartirib boʻlmaydi.",
     "not_found": "Bu biznes endi mavjud emas.",
     "too_many_drafts": "Sizda 5 ta tugallanmagan qoralama bor. Avval birini yakunlang yoki oʻchiring.",
-    "outside_city": "Bu joy Toshkentdan tashqarida. Belgini suring.",
+    "outside_city": "Bu joy tanlangan hudud shahridan tashqarida. Belgini suring yoki boshqa hududni tanlang.",
     "pin_missing": "Xaritaga belgi qoʻying.",
     "invalid_username": "Foydalanuvchi nomi yoki profil havolasini kiriting.",
     "hours_order": "Yopilish ochilishdan keyingi 24 soat ichida boʻlishi kerak.",

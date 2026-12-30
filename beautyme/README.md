@@ -1,8 +1,8 @@
 # BeautyMe
 
-Discover beauty around you: a location-based beauty marketplace launching in Tashkent.
+Discover beauty around you: a location-based beauty marketplace launching in Tashkent and Bukhara.
 
-**Status: all six milestones are built; not launched.** Customers find a place, request a visit, save favorites and review visits that took place. Owners publish listings, answer requests, keep a calendar, buy a plan or a campaign. One Super Admin moderates everything and sets the prices and rules. Before launch it needs your SMS provider, payment accounts and a server: see [Before production](#before-production). Development also loads 18 fictional businesses labelled "Sample", which cannot be booked.
+**Status: all six milestones are built; not launched.** Customers find a place, request a visit, save favorites and review visits that took place. Owners publish listings, answer requests, keep a calendar, buy a plan or a campaign. One Super Admin moderates everything and sets the prices and rules. Before launch it needs your SMS provider, payment accounts and a server: see [Before production](#before-production). Development also loads 45 fictional businesses in both cities, every category in each, labelled "Sample", which cannot be booked.
 
 ## Run it
 
@@ -52,7 +52,7 @@ python manage.py runserver
 
 `python manage.py worker` in a second terminal sends messages and reminders.
 
-`load_reference_data` (districts and categories) is needed in production too. `load_sample_businesses` refuses to run there.
+`load_reference_data` (cities, districts and categories) is needed in production too. To add a city, add it with its districts to that command and run it again: the switcher, search, map and forms pick it up. District slugs are unique across cities. Bukhara has no official city districts, so its five are parts of the city. `load_sample_businesses` refuses to run there.
 
 Checks: `python manage.py test` and `ruff check .` in `backend/`; `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. GitHub runs them on every push that touches `beautyme/`, then starts the production setup and opens it.
 

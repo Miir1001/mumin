@@ -1,14 +1,15 @@
 import { cache } from "react";
 import type { Locale } from "@/i18n/routing";
+import { boundsOf } from "@/lib/locations";
 import type { Site } from "@/types/admin";
 import type { Placement, Plan } from "@/types/billing";
 import type { Availability, ReviewPage } from "@/types/customer";
-import type { Business, BusinessProfile, Category, DayHours, District } from "@/types/business";
+import type { Business, BusinessProfile, Category, City, DayHours } from "@/types/business";
 
 type Names = Record<Locale, string>;
 
 export type ApiBusiness = {
-  slug: string; name: string; category: string; category_names: Names; district_names: Names;
+  slug: string; name: string; category: string; category_names: Names; district_names: Names; city: string; city_names: Names;
   lat: number; lng: number; distance_km: number; rating: number | null; review_count: number;
   cover_url: string; hours: DayHours[]; is_identity_verified: boolean; is_sponsored: boolean; promoted_in: Placement | ""; is_sample: boolean;
   services: { id: number; names: Names; description: string; price: number; duration_minutes: number }[];
@@ -21,7 +22,7 @@ type ApiProfile = ApiBusiness & {
 };
 
 export type Interpreted = {
-  words: string[]; district: string | null; max_price: number | null; open: "now" | "today" | null; sort: string;
+  words: string[]; city: string | null; district: string | null; max_price: number | null; open: "now" | "today" | null; sort: string;
 };
 
 export type SearchResult = {
@@ -56,6 +57,8 @@ export function toBusiness(raw: ApiBusiness, locale: Locale): Business {
     category: raw.category,
     categoryName: raw.category_names[locale],
     districtName: raw.district_names[locale],
+    city: raw.city,
+    cityName: raw.city_names[locale],
     location: { lat: raw.lat, lng: raw.lng },
     distanceKm: raw.distance_km,
     rating: raw.rating,
@@ -89,8 +92,8 @@ export async function businessesInBounds(
   bounds: [number, number, number, number], params: Record<string, string>, locale: Locale, signal: AbortSignal,
 ) {
   const bbox = bounds.map((n) => n.toFixed(5)).join(",");
-  const data = await request<{ count: number; results: ApiBusiness[] }>("businesses/map", { ...params, bbox }, { signal });
-  return { count: data.count, results: data.results.map((b) => toBusiness(b, locale)) };
+  const data = await request<{ count: number; results: ApiBusiness[]; city: string | null }>("businesses/map", { ...params, bbox }, { signal });
+  return { count: data.count, city: data.city, results: data.results.map((b) => toBusiness(b, locale)) };
 }
 
 /** Null when there is no such published business. */
@@ -131,18 +134,23 @@ export const getSite = cache(() => request<Site>("site", {}, reference).catch(()
 /** Null on failure: the page then leaves the prices out rather than showing old ones. */
 export const getPlans = cache(() => request<Plan[]>("plans", {}, reference).catch(() => null));
 
-export const getCategories = cache(async (locale: Locale): Promise<Category[]> => {
-  const data = await request<{ slug: string; names: Names; business_count: number; children: { slug: string; names: Names }[] }[]>("categories", {}, reference);
+export const getCategories = cache(async (locale: Locale, city?: string): Promise<Category[]> => {
+  const data = await request<{ slug: string; names: Names; business_count: number; children: { slug: string; names: Names }[] }[]>("categories", city ? { city } : {}, reference);
   return data.map((c) => ({
     slug: c.slug, name: c.names[locale], businessCount: c.business_count,
     children: c.children.map((child) => ({ slug: child.slug, name: child.names[locale] })),
   }));
 });
 
-export const getDistricts = cache(async (locale: Locale): Promise<District[]> => {
-  const cities = await request<{ districts: { slug: string; names: Names; lat: number; lng: number }[] }[]>("locations", {}, reference);
-  return cities
-    .flatMap((city) => city.districts)
-    .map((d) => ({ slug: d.slug, name: d.names[locale], lat: d.lat, lng: d.lng }))
-    .sort((a, b) => a.name.localeCompare(b.name, locale));
+type ApiPlace = { slug: string; names: Names; lat: number; lng: number };
+
+/** Active cities, the default first. */
+export const getCities = cache(async (locale: Locale): Promise<City[]> => {
+  const cities = await request<(ApiPlace & { districts: ApiPlace[] })[]>("locations", {}, reference);
+  return cities.map(({ slug, names, lat, lng, districts }) => ({
+    slug, name: names[locale], lat, lng, bounds: boundsOf([{ lat, lng }, ...districts]),
+    districts: districts
+      .map((d) => ({ slug: d.slug, name: d.names[locale], lat: d.lat, lng: d.lng, city: slug, cityName: names[locale] }))
+      .sort((a, b) => a.name.localeCompare(b.name, locale)),
+  }));
 });

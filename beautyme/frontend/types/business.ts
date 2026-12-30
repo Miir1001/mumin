@@ -4,7 +4,10 @@ export type Coordinates = { lat: number; lng: number };
 
 export type Category = { slug: string; name: string; businessCount: number; children: { slug: string; name: string }[] };
 
-export type District = Coordinates & { slug: string; name: string };
+export type District = Coordinates & { slug: string; name: string; city: string; cityName: string };
+
+/** `bounds` is west, south, east, north. */
+export type City = Coordinates & { slug: string; name: string; bounds: [number, number, number, number]; districts: District[] };
 
 export type BusinessService = {
   id: number;
@@ -28,6 +31,8 @@ export type Business = {
   category: string;
   categoryName: string;
   districtName: string;
+  city: string;
+  cityName: string;
   location: Coordinates;
   distanceKm: number;
   /** Null until the business has reviews. */

@@ -6,6 +6,9 @@ import type { Coordinates } from "@/types/business";
  */
 export const ORIGIN_COOKIE = "bm_origin";
 
+/** The slug of the chosen city. */
+export const CITY_COOKIE = "bm_city";
+
 export const serializeOrigin = ({ lat, lng }: Coordinates) => `${lat.toFixed(3)},${lng.toFixed(3)}`;
 
 export function parseOrigin(value: string | undefined): Coordinates | null {

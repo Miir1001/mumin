@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/routing";
 import type { FilterOptions } from "@/components/discovery/filter-panel";
 import { selectableCategories } from "@/lib/filter-options";
-import { distanceKm, TASHKENT_CENTRE } from "@/lib/locations";
+import { distanceKm, launchCity } from "@/lib/locations";
 import type { BusinessProfile, DayHours } from "@/types/business";
 import type { OwnerBusiness } from "@/types/owner";
 
@@ -15,13 +15,14 @@ export function draftToProfile(draft: OwnerBusiness, options: FilterOptions, loc
       ? [day.opens_at, day.closes_at, day.break_start, day.break_end]
       : [day.opens_at, day.closes_at];
   }
-  const location = draft.location ?? district ?? TASHKENT_CENTRE;
+  const location = draft.location ?? district ?? launchCity(locale);
   return {
     slug: draft.slug, name: draft.name, category: draft.category,
     categoryName: selectableCategories(options.categories).find((c) => c.slug === draft.category)?.name ?? "",
     districtName: district?.name ?? "",
+    city: district?.city ?? "", cityName: district?.cityName ?? "",
     location: { lat: location.lat, lng: location.lng },
-    distanceKm: distanceKm(location, TASHKENT_CENTRE),
+    distanceKm: distanceKm(location, district ?? location),
     rating: null, reviewCount: 0, hours,
     services: draft.services.map((s) => ({
       id: s.id, name: s[`name_${locale}`] || s.name_uz, description: s.description, price: s.price, minutes: s.duration_minutes,

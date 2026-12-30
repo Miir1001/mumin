@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { groupPins } from "@/lib/group-pins";
-import { TASHKENT_BOUNDS } from "@/lib/locations";
 import type { Business, Coordinates } from "@/types/business";
 
 export type Bounds = [west: number, south: number, east: number, north: number];
@@ -36,8 +35,10 @@ const isDesktop = () => window.matchMedia("(min-width: 1024px)").matches;
 const previewOffset = (): [number, number] => (isDesktop() ? [CARD_WIDTH / 2, 0] : [0, -120]);
 
 /** Moves respect the visitor's reduced-motion setting: MapLibre skips the animation. */
-export function MapCanvas({ label, embedded = false, onReady, onBounds, onBackgroundClick, onFailure, children }: {
+export function MapCanvas({ label, bounds, embedded = false, onReady, onBounds, onBackgroundClick, onFailure, children }: {
   label: string;
+  /** The city to show. */
+  bounds: Bounds;
   /** Inside a scrolling page: moving the map takes two fingers or Ctrl. */
   embedded?: boolean;
   onReady: (handle: MapHandle) => void;
@@ -51,9 +52,9 @@ export function MapCanvas({ label, embedded = false, onReady, onBounds, onBackgr
   const locale = useLocale();
   const t = useTranslations("map");
   // The map outlives renders, so its listeners always call the latest props.
-  const callbacks = useRef({ onReady, onBounds, onBackgroundClick, onFailure });
+  const callbacks = useRef({ bounds, onReady, onBounds, onBackgroundClick, onFailure });
   useEffect(() => {
-    callbacks.current = { onReady, onBounds, onBackgroundClick, onFailure };
+    callbacks.current = { bounds, onReady, onBounds, onBackgroundClick, onFailure };
   });
 
   useEffect(() => {
@@ -62,7 +63,7 @@ export function MapCanvas({ label, embedded = false, onReady, onBounds, onBackgr
       instance = new maplibregl.Map({
         container: container.current!,
         style: STYLE_URL,
-        bounds: TASHKENT_BOUNDS,
+        bounds: callbacks.current.bounds,
         fitBoundsOptions: { padding: 24 },
         minZoom: 8,
         maxZoom: 18,
@@ -89,12 +90,12 @@ export function MapCanvas({ label, embedded = false, onReady, onBounds, onBackgr
     };
     // The page can settle after the map has measured itself: keep the city in view until something moves the map.
     let moved = false;
-    const showCity = () => instance.fitBounds(TASHKENT_BOUNDS, { padding: 24 });
+    const showCity = () => instance.fitBounds(callbacks.current.bounds, { padding: 24 });
     instance.on("movestart", (e) => {
       if (e.originalEvent) moved = true;
     });
     instance.on("resize", () => {
-      if (!moved) instance.fitBounds(TASHKENT_BOUNDS, { padding: 24, animate: false });
+      if (!moved) instance.fitBounds(callbacks.current.bounds, { padding: 24, animate: false });
     });
     const move = <A extends unknown[]>(run: (...args: A) => void) => (...args: A) => {
       moved = true;

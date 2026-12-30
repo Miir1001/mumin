@@ -46,7 +46,7 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTi
           )}
           <div className="min-w-0">
             <Heading className="text-3xl font-semibold tracking-[-0.03em] break-words sm:text-4xl">{business.name}</Heading>
-            <p className="mt-2 text-muted">{business.categoryName}, {business.districtName}</p>
+            <p className="mt-2 text-muted">{business.categoryName}, {business.districtName}, {business.cityName}</p>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
               <Rating value={business.rating} count={business.reviewCount} />
               <OpenStatus hours={business.hours} />
@@ -136,7 +136,7 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTi
           )}
           <section>
             <Sub className={title}>{t("location")}</Sub>
-            {business.address && <p className="mb-4 text-muted">{business.address}, {business.districtName}</p>}
+            {business.address && <p className="mb-4 text-muted">{business.address}, {business.districtName}, {business.cityName}</p>}
             <LocationMap label={t("mapLabel", { name: business.name })} at={business.location} />
           </section>
           {reviews}

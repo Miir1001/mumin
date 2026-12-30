@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { DistrictOptions } from "@/components/discovery/district-options";
 import { LocationMap } from "@/components/map/location-map";
 import { StepForm } from "@/components/onboarding/step-form";
 import type { StepProps } from "@/components/onboarding/wizard";
@@ -30,10 +31,9 @@ export function LocationStep({ business, submit, save, touch, districts }: StepP
       submit={submit}
       onSubmit={(data) => save({ location: { district: slug, address: data.address, lat: lat.trim() || null, lng: lng.trim() || null } })}
     >
-      <p className="font-medium">{t("city")}</p>
       <SelectField required label={t("district")} value={slug} onChange={(e) => setSlug(e.target.value)} error={submit.fieldError("location.district")}>
         <option value="" disabled>{t("chooseDistrict")}</option>
-        {districts.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
+        <DistrictOptions districts={districts} />
       </SelectField>
       <TextField name="address" required maxLength={200} autoComplete="street-address" label={t("address")} hint={t("addressHint")} defaultValue={saved?.address} error={submit.fieldError("location.address")} />
       <div className="grid gap-3">
