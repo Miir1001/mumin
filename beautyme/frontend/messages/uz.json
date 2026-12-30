@@ -45,7 +45,7 @@
   "search": {
     "label": "Goʻzallik xizmatlarini qidirish",
     "what": "Nima qidiryapsiz?",
-    "whatPlaceholder": "Soch olish, manikyur, massaj",
+    "whatPlaceholder": "Xizmat yoki joy nomi",
     "where": "Qayerda?",
     "allDistricts": "{city}: barcha hududlar",
     "otherCities": "Boshqa shaharlar",
@@ -175,7 +175,7 @@
   "searchPage": {
     "title": "Qidiruv",
     "titleQuery": "“{query}” boʻyicha natijalar",
-    "hint": "Butun jumla yozish mumkin: “Mirobodda eng yaxshi manikyur” yoki “soch olish 150 000 soʻmgacha”."
+    "hint": "Joy nomini yoki butun jumlani yozish mumkin: “Mirobodda eng yaxshi manikyur”, “soch olish 150 000 soʻmgacha”."
   },
   "filters": {
     "city": "Shahar",

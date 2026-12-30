@@ -45,7 +45,7 @@
   "search": {
     "label": "Find beauty services",
     "what": "What are you looking for?",
-    "whatPlaceholder": "Haircut, manicure, massage",
+    "whatPlaceholder": "Service or business name",
     "where": "Where?",
     "allDistricts": "All of {city}",
     "otherCities": "Other cities",
@@ -175,7 +175,7 @@
   "searchPage": {
     "title": "Search",
     "titleQuery": "Results for “{query}”",
-    "hint": "Try a full phrase, such as “best manicure in Mirabad” or “haircut under 150,000 UZS”."
+    "hint": "Try a business name or a full phrase, such as “best manicure in Mirabad” or “haircut under 150,000 UZS”."
   },
   "filters": {
     "city": "City",

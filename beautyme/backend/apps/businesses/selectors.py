@@ -20,11 +20,13 @@ from django.utils import timezone
 
 from apps.billing.models import Placement
 from apps.billing.placements import with_placements
+from apps.categories.models import BusinessCategory
 from apps.locations.models import City, District
 from apps.services.models import BusinessService
 
 from .models import Business, BusinessWorkingHour
 from .query import ParsedQuery, parse_query
+from .text import normalize, to_latin
 
 # Low enough to forgive a typo, high enough that nonsense finds nothing.
 _TYPO_SIMILARITY = 0.55
@@ -68,12 +70,35 @@ def _named_service(words: list[str]) -> Q:
     return every_word
 
 
+def _named_business(raw: str, city: str | None) -> ParsedQuery | None:
+    """Reads the phrase as a name, so "Best Nails Bukhara" is not taken apart into filters."""
+    phrase, key = normalize(raw), to_latin(raw)
+    if not key:
+        return None
+    cities = list(
+        Business.objects.published().filter(name_key=key).order_by("pk")
+        .values_list("location__district__city__slug", flat=True)
+    )
+    if not cities:
+        return None
+    # Calling a business "Manicure" must not put it above everyone who offers one.
+    categories = BusinessCategory.objects.all()
+    if (
+        any(phrase in normalize(name) for c in categories for name in c.names.values())
+        or BusinessService.objects.filter(search_text__contains=phrase).exists()
+    ):
+        return None
+    return ParsedQuery(
+        words=phrase.split()[:8], name_key=key, city=city if city in cities else cities[0]
+    )
+
+
 def interpret(params: dict) -> ParsedQuery:
     """What the free-text query means once explicit filters have had their say."""
     districts = {
         d.slug: d for d in District.objects.filter(city__is_active=True).select_related("city")
     }
-    parsed = parse_query(
+    parsed = _named_business(params.get("q", ""), params.get("city")) or parse_query(
         params.get("q", ""),
         {slug: list(d.names.values()) for slug, d in districts.items()},
         {d.city.slug: list(d.city.names.values()) for d in districts.values()},
@@ -156,18 +181,21 @@ def search_businesses(params: dict, parsed: ParsedQuery):
         found = found.filter(Exists(affordable))
 
     for index, word in enumerate(parsed.words):
-        alias = f"similarity_{index}"
-        found = found.alias(**{alias: TrigramWordSimilarity(word, "search_text")}).filter(
-            Q(search_text__contains=word) | Q(**{f"{alias}__gte": _TYPO_SIMILARITY})
-        )
+        matches = Q()
+        # "Зарина" also finds "Zarina". The text itself holds Cyrillic names in both alphabets.
+        for script, spelling in enumerate(dict.fromkeys([word, to_latin(word)])):
+            alias = f"similarity_{index}_{script}"
+            found = found.alias(**{alias: TrigramWordSimilarity(spelling, "search_text")})
+            matches |= Q(search_text__contains=spelling) | Q(**{f"{alias}__gte": _TYPO_SIMILARITY})
+        found = found.filter(matches)
 
     if params.get("placement"):
         # Everyone paid the same, so the order changes from visit to visit.
         return found.exclude(promoted_in="").order_by("?")
-    return _ordered(found, parsed.sort or "recommended")
+    return _ordered(found, parsed.sort or "recommended", parsed.name_key)
 
 
-def _ordered(found, sort: str):
+def _ordered(found, sort: str, name_key: str = ""):
     if sort == "nearest":
         return found.order_by("distance", "pk")
     if sort == "rating":
@@ -181,15 +209,17 @@ def _ordered(found, sort: str):
     if sort == "newest":
         return found.order_by(F("published_at").desc(nulls_last=True), "pk")
 
-    # Recommended: labelled paid placements first, then review-weighted rating
-    # with a small penalty for each kilometre. Fictional listings come after real ones.
+    # Recommended: the business that was asked for by name, then labelled paid placements,
+    # then review-weighted rating with a small penalty for each kilometre. Fictional listings
+    # come after real ones.
     rating = Coalesce(F("rating_average"), Value(_PRIOR_RATING), output_field=FloatField())
     reviews = ExpressionWrapper(F("review_count") * 1.0, output_field=FloatField())
     return found.annotate(
+        is_named=ExpressionWrapper(Q(name_key=name_key) & ~Q(name_key=""), output_field=BooleanField()),
         is_promoted=ExpressionWrapper(~Q(promoted_in=""), output_field=BooleanField()),
         score=ExpressionWrapper(
             (rating * reviews + _PRIOR_RATING * _PRIOR_REVIEWS) / (reviews + _PRIOR_REVIEWS)
             - ExpressionWrapper(F("distance"), output_field=FloatField()) / 1000 * 0.02,
             output_field=FloatField(),
         ),
-    ).order_by("-is_promoted", "is_sample", "-score", "pk")
+    ).order_by("-is_named", "-is_promoted", "is_sample", "-score", "pk")

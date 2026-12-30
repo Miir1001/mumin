@@ -74,6 +74,8 @@ class Business(models.Model):
     google_place_id = models.CharField(max_length=255, blank=True)
 
     search_text = models.TextField(blank=True, editable=False)
+    # The name alone, in Latin letters, to recognise a search for this very business.
+    name_key = models.CharField(max_length=400, blank=True, editable=False, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     published_at = models.DateTimeField(null=True, blank=True)
@@ -113,7 +115,8 @@ class Business(models.Model):
         for service in self.services.all():
             parts.extend(service.names.values())
         self.search_text = normalize(" ".join(dict.fromkeys(parts)))
-        self.save(update_fields=["search_text", "updated_at"])
+        self.name_key = to_latin(self.name)[:400]
+        self.save(update_fields=["search_text", "name_key", "updated_at"])
 
 
 class BusinessLocation(models.Model):

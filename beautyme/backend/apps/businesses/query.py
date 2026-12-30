@@ -35,6 +35,8 @@ class ParsedQuery:
     max_price: int | None = None
     open: str | None = None
     sort: str | None = None
+    # Set when the whole phrase is the name of a business.
+    name_key: str = ""
 
 
 def _find_place(text: str, places: dict[str, list[str]]) -> tuple[str | None, str]:

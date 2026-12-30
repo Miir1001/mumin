@@ -67,6 +67,35 @@ class DiscoveryApiTests(TestCase):
             self.assertIn("Nafis Nails", self.names(q=query), query)
         self.assertEqual(self.names(q="zzzz"), [])
 
+    def rename(self, slug, name):
+        business = Business.objects.get(slug=slug)
+        business.name = name
+        business.save()
+        business.refresh_search_text()
+
+    def test_names_are_found_in_either_alphabet(self):
+        self.rename("nafis-nails", "Zarina")
+        self.rename("usta-barbers", "Топор")
+        for query in ("Zarina", "зарина", "Зарина", "zarin"):
+            self.assertIn("Zarina", self.names(q=query), query)
+        for query in ("топор", "topor", "TOPOR"):
+            self.assertEqual(self.names(q=query)[0], "Топор", query)
+
+    def test_an_exact_name_comes_first_and_is_not_read_as_filters(self):
+        self.rename("nafis-nails", "Best Beauty Bukhara")
+        for query in ("best beauty bukhara", "Best Beauty BUKHARA"):
+            data = self.get(q=query, city="bukhara")
+            self.assertEqual(data["results"][0]["name"], "Best Beauty Bukhara", query)
+            # It is in Tashkent, so the search moves there.
+            self.assertEqual(data["interpreted"]["city"], "tashkent")
+        self.assertEqual(self.get(q="best beauty bukhara", district="chilanzar")["count"], 0)
+
+    def test_naming_a_business_after_a_service_gives_no_advantage(self):
+        self.rename("nafis-nails", "Manicure")
+        with patch("apps.businesses.selectors._named_business", return_value=None):
+            usual = self.names(q="manicure")
+        self.assertEqual(self.names(q="manicure"), usual)
+
     def test_explicit_filters_beat_the_phrase(self):
         data = self.get(q="best manicure in Mirabad", district="chilanzar", sort="price")
         self.assertEqual([b["name"] for b in data["results"]], ["Gilos Nail Bar"])
