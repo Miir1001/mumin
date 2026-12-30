@@ -79,7 +79,7 @@ def _is_service(phrase: str) -> bool:
     )
 
 
-def suggest_names(raw: str, city: str | None, limit: int = 6) -> list[Business]:
+def suggest_names(raw: str, city: str | None, limit: int = 10) -> list[Business]:
     """Businesses whose name matches what has been typed so far, in either alphabet."""
     key = to_latin(raw)
     if len(key) < 2:

@@ -55,7 +55,7 @@ python manage.py runserver
 
 `load_reference_data` (cities, districts and categories) is needed in production too. To add a city, add it with its districts to that command and run it again: the switcher, search, map and forms pick it up. District slugs are unique across cities. Bukhara has no official city districts, so its five are parts of the city. `load_sample_businesses` refuses to run there.
 
-`load_directory` adds 236 real businesses from [open map data](backend/apps/businesses/data/README.md): name, place, phone and links, nothing else. Each page says that the owner has not confirmed it. An owner registers as usual; the Super Admin then either assigns them the existing page, or publishes theirs and deletes the copy. Whether to run it in production is your decision.
+`load_directory` adds 314 real businesses from [open map data](backend/apps/businesses/data/README.md): name, place, phone and links, nothing else. Each page says that the owner has not confirmed it. An owner registers as usual; the Super Admin then either assigns them the existing page, or publishes theirs and deletes the copy. Whether to run it in production is your decision.
 
 Checks: `python manage.py test` and `ruff check .` in `backend/`; `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. GitHub runs them on every push that touches `beautyme/`, then starts the production setup and opens it.
 

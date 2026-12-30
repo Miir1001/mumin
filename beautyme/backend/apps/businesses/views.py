@@ -7,7 +7,7 @@ from apps.public import PublicView
 from .selectors import interpret, search_businesses, suggest_names
 from .serializers import BusinessDetailSerializer, BusinessSerializer, SearchParams
 
-MAP_LIMIT = 200
+MAP_LIMIT = 1000
 
 
 class BusinessSearch(PublicView, GenericAPIView):

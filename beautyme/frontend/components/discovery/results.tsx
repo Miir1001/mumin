@@ -23,7 +23,7 @@ const grid = "grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3";
 export async function Results({ path, filters, options }: { path: string; filters: Filters; options: PlaceOptions }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const { origin } = await getPlace(locale);
-  const data = await searchBusinesses(toApiParams(filters, origin, options.city.slug), locale).catch((error: unknown) => {
+  const data = await searchBusinesses({ ...toApiParams(filters, origin, options.city.slug), page_size: "48" }, locale).catch((error: unknown) => {
     console.error("Search failed", error);
     return null;
   });
