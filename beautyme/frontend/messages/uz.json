@@ -277,6 +277,7 @@
     "savePassword": "Yangi parolni saqlash",
     "code": "SMSʼdagi kod",
     "codeSent": "{phone} raqami uchun 6 xonali kodni kiriting. U 5 daqiqa amal qiladi.",
+    "testCode": "Sinov rejimi: SMS yuborilmadi. Kodingiz: {code}.",
     "testMode": "Sinov rejimi: SMS yuborilmadi. Kod BeautyMe ishlayotgan oynada chiqadi.",
     "changeDetails": "Maʼlumotlarni oʻzgartirish",
     "resend": "Yangi kod yuborish",

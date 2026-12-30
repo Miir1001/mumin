@@ -58,6 +58,18 @@ class RegistrationTests(SmsTestCase):
         self.assertNotIn(DETAILS["password"], user.password)
         self.assertEqual(self.client.get("/api/v1/auth/session/").json()["user"]["phone_number"], PHONE)
 
+    def test_code_is_shown_only_in_test_mode(self):
+        console, real = "apps.notifications.sms.console", "provider.send"
+        for debug, provider, shown in ((True, console, True), (False, console, False), (True, real, False)):
+            with self.subTest(debug=debug, provider=provider), self.settings(DEBUG=debug, SMS_PROVIDER=provider):
+                self.assertEqual(self.post("auth/register/code", DETAILS, 202).get("test_code"),
+                                 self.last_code() if shown else None)
+            self.later(minutes=2)
+        with self.settings(DEBUG=True, SMS_PROVIDER=console):
+            self.register(phone="901234568")
+            self.later(minutes=2)
+            self.assertNotIn("test_code", self.post("auth/password/code", {"phone": "901234568"}, 202))
+
     def test_role_in_the_request_is_ignored(self):
         self.register(role="SUPER_ADMIN", is_active=False, phone_verified_at=None)
         self.assertEqual(User.objects.get().role, "BUSINESS_OWNER")

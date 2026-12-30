@@ -28,7 +28,7 @@ Then `./infrastructure/create-admin.sh 901234567 "Your Name"` creates the Super 
 
 Or in the cloud: [open a test copy in GitHub Codespaces](https://codespaces.new/Miir1001/mumin?devcontainer_path=.devcontainer%2Fbeautyme%2Fdevcontainer.json). After a few minutes the terminal prints a private link that works while the Codespace runs.
 
-In development no SMS or email is sent: codes are printed in the API log and other messages in the worker log (`docker compose logs api worker`).
+In development no SMS or email is sent: codes are printed in the API log and other messages in the worker log (`docker compose logs api worker`). The registration page also shows its code.
 
 Create the Super Admin (it asks for a password and prints a key for an authenticator app), then sign in at `/admin/login`:
 

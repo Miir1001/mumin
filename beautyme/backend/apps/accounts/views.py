@@ -47,11 +47,13 @@ class AccountView(APIView):
         return Response({"user": UserSerializer(user).data}, status=status)
 
 
-def code_sent() -> Response:
+def code_sent(code: str = "") -> Response:
+    # The console provider refuses to run outside development.
+    test_mode = settings.DEBUG and settings.SMS_PROVIDER.endswith(".console")
     return Response({
         "resend_after": int(RESEND_AFTER.total_seconds()),
-        # Tells the form to point developers at the backend log.
-        "test_mode": settings.DEBUG and settings.SMS_PROVIDER.endswith(".console"),
+        "test_mode": test_mode,
+        **({"test_code": code} if test_mode and code else {}),
     }, status=202)
 
 
@@ -71,8 +73,7 @@ class RegistrationCode(AccountView):
 
     def post(self, request):
         details = self.valid(RegistrationDetails)
-        issue_code(details["phone"], Purpose.REGISTER, details["language"])
-        return code_sent()
+        return code_sent(issue_code(details["phone"], Purpose.REGISTER, details["language"]))
 
 
 class Register(AccountView):

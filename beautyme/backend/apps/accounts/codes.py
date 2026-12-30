@@ -45,7 +45,7 @@ def _hash(phone: str, purpose: str, code: str) -> str:
     return salted_hmac(f"phone-code:{purpose}:{phone}", code, algorithm="sha256").hexdigest()
 
 
-def issue_code(phone: str, purpose: str, language: str, *, deliver: bool = True) -> None:
+def issue_code(phone: str, purpose: str, language: str, *, deliver: bool = True) -> str:
     """Sends a new code. With deliver=False the limits apply but nothing is sent."""
     now = timezone.now()
     code = f"{secrets.randbelow(1_000_000):06d}"
@@ -71,6 +71,7 @@ def issue_code(phone: str, purpose: str, language: str, *, deliver: bool = True)
         except SmsUnavailable as error:
             issued.delete()  # Nothing was sent, so it must not count.
             raise SmsFailed() from error
+    return code
 
 
 def use_code(phone: str, purpose: str, code: str) -> None:

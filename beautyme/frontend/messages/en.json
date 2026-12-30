@@ -277,6 +277,7 @@
     "savePassword": "Save new password",
     "code": "Code from the SMS",
     "codeSent": "Enter the 6-digit code for {phone}. It works for 5 minutes.",
+    "testCode": "Test mode: no SMS was sent. Your code is {code}.",
     "testMode": "Test mode: no SMS was sent. The code appears in the window where BeautyMe runs.",
     "changeDetails": "Change details",
     "resend": "Send a new code",

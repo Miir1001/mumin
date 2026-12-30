@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FormAlert, TextField } from "@/components/ui/field";
 import type { useSubmit } from "@/lib/use-submit";
 
-export type CodeSent = { resend_after: number; test_mode: boolean };
+export type CodeSent = { resend_after: number; test_mode: boolean; test_code?: string };
 
 /** Second half of registration and password reset: the code from the SMS. */
 export function CodeForm({ phone, sent, submit, action, onCode, onResend, onBack, children }: {
@@ -40,7 +40,7 @@ export function CodeForm({ phone, sent, submit, action, onCode, onResend, onBack
   return (
     <form id={submit.formId} onSubmit={send} noValidate className="grid gap-5">
       <p role="status" className="text-muted">{t("codeSent", { phone })}</p>
-      {sent.test_mode && <p className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-deep">{t("testMode")}</p>}
+      {sent.test_mode && <p className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-deep">{sent.test_code ? t("testCode", { code: sent.test_code }) : t("testMode")}</p>}
       {submit.formError && <FormAlert>{submit.formError}</FormAlert>}
       <TextField
         name="code" label={t("code")} error={submit.fieldError("code")} autoFocus required
