@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { BusinessCard, BusinessCardSkeleton } from "@/components/business/business-card";
 import { FilterButton } from "@/components/discovery/filter-button";
+import { MorePlaces } from "@/components/discovery/more-places";
 import type { PlaceOptions } from "@/components/discovery/filter-panel";
 import { RetryButton } from "@/components/discovery/retry-button";
 import { SampleNotice } from "@/components/discovery/sample-notice";
@@ -31,6 +32,9 @@ export async function Results({ path, filters, options }: { path: string; filter
   }
   // The phrase may name another city.
   const city = options.cities.find((c) => c.slug === data.interpreted.city) ?? options.city;
+  const wanted = options.categories.find((c) => c.slug === filters.category)?.name ?? filters.q ?? t("morePlaces.anything");
+  const district = city.districts.find((d) => d.slug === (filters.district || data.interpreted.district))?.name;
+  const outside = [wanted, district, city.name, "Uzbekistan"].filter(Boolean).join(", ");
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -66,6 +70,7 @@ export async function Results({ path, filters, options }: { path: string; filter
           )}
         </nav>
       )}
+      <MorePlaces query={outside} city={city.name} />
     </div>
   );
 }

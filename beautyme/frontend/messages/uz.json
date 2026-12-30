@@ -78,6 +78,13 @@
     "5": "Shanba",
     "6": "Yakshanba"
   },
+  "morePlaces": {
+    "title": "Boshqa joylar: {city}",
+    "body": "Bu joylarni tashqi xizmat koʻrsatadi. BeautyMe’da hali yoʻq joylarga bu yerda yozilib boʻlmaydi.",
+    "show": "Boshqa joylarni koʻrsatish",
+    "failed": "Boshqa joylarni yuklab boʻlmadi. Keyinroq urinib koʻring.",
+    "anything": "goʻzallik saloni"
+  },
   "unclaimed": {
     "panelTitle": "Suratlar va sharhlar",
     "panelNote": "Bu sharhlar tashqi xizmatdan olingan, ularni BeautyMe mijozlari yozmagan.",

@@ -78,6 +78,13 @@
     "5": "Saturday",
     "6": "Sunday"
   },
+  "morePlaces": {
+    "title": "More places in {city}",
+    "body": "These places come from an outside service. Those that are not on BeautyMe yet cannot be booked here.",
+    "show": "Show more places",
+    "failed": "More places could not be loaded. Try again later.",
+    "anything": "beauty salon"
+  },
   "unclaimed": {
     "panelTitle": "Photos and reviews",
     "panelNote": "These reviews come from an outside service, not from BeautyMe customers.",

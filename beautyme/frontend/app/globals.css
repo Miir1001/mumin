@@ -116,3 +116,7 @@
 .google-panel > * {
   border: 0;
 }
+/* The list scrolls inside, so that the credit above it stays in view. */
+.google-panel > gmp-place-search {
+  height: 100%;
+}
