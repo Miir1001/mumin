@@ -44,8 +44,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     searchBusinesses(
       { category: business.category, city: business.city, lat: String(lat), lng: String(lng), sort: "nearest", page_size: "5" }, locale as Locale,
     ).then((found) => found.results.filter((b) => b.slug !== slug).slice(0, 4), () => []),
-    // The rating of a sample listing is invented, so there are no texts behind it.
-    business.isSample ? null : getReviews(slug, (await firstValues(searchParams)).reviews),
+    getReviews(slug, (await firstValues(searchParams)).reviews),
     business.acceptsBookings && service ? getAvailability(slug, service.id).catch(() => null) : null,
     getUser(),
   ]);
@@ -57,7 +56,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
       <BusinessProfile
         business={business}
         nextTimes={free && <NextTimes slug={slug} service={service} days={free.days} />}
-        reviews={reviews && <ReviewSection business={business} data={reviews} signedIn={signedIn} canReport={!isAdmin} />}
+        reviews={reviews && <ReviewSection business={business} data={reviews} signedIn={signedIn} canReport={!isAdmin && !business.isSample} />}
         report={!isAdmin && !business.isSample && <ReportButton target={{ business: slug }} signedIn={signedIn} />}
       />
       {similar.length > 0 && (

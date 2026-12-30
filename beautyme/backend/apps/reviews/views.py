@@ -16,6 +16,7 @@ from apps.public import PublicView
 
 from .models import BusinessReview, Report
 from .rules import ReviewConflict, is_prohibited, refresh_rating, write_review
+from .samples import sample_reviews
 from .serializers import (
     AdminReport,
     AdminReview,
@@ -38,6 +39,12 @@ class BusinessReviews(PublicView, ListAPIView):
         return business.reviews.filter(status=Status.PUBLISHED).select_related("customer", "appointment")
 
     def list(self, request, *args, **kwargs):
+        sample = Business.objects.published().filter(slug=self.kwargs["slug"], is_sample=True).first()
+        if sample:
+            found = sample_reviews(sample)
+            ratings = [sum(r["rating"] == stars for r in found) for stars in (5, 4, 3, 2, 1)]
+            page = {"count": len(found), "page": 1, "page_count": 1}
+            return Response({**page, "results": found, "ratings": ratings})
         response = super().list(request, *args, **kwargs)
         counts = dict(self.get_queryset().order_by().values_list("rating").annotate(Count("pk")))
         response.data["ratings"] = [counts.get(stars, 0) for stars in (5, 4, 3, 2, 1)]

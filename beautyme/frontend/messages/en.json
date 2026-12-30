@@ -78,7 +78,7 @@
     "5": "Saturday",
     "6": "Sunday"
   },
-  "sampleNotice": "Preview with sample data. The businesses, ratings and prices on this page are fictional.",
+  "sampleNotice": "Preview with sample data. The businesses, comments, ratings and prices on this page are fictional. Photos are stock images.",
   "results": {
     "fromCentre": "Distances are measured from the centre of {city}.",
     "fromYou": "Distances are measured from your location.",
@@ -1389,6 +1389,7 @@
     "title": "Reviews",
     "none": "No reviews yet. Only customers who visited can write one.",
     "note": "Only from customers whose visit was booked here and took place.",
+    "sampleNote": "Example comments written for this preview, not by real customers. Real reviews come only after a visit booked here.",
     "stars": "{stars, plural, one {# star} other {# stars}}",
     "starsCount": "{stars, plural, one {# star} other {# stars}}: {count}",
     "reply": "Reply from the business",

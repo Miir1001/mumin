@@ -78,7 +78,7 @@
     "5": "Shanba",
     "6": "Yakshanba"
   },
-  "sampleNotice": "Namuna maʼlumotlar bilan koʻrinish. Bu sahifadagi bizneslar, baholar va narxlar toʻqima.",
+  "sampleNotice": "Namuna maʼlumotlar bilan koʻrinish. Bu sahifadagi bizneslar, sharhlar, baholar va narxlar toʻqima. Suratlar fotobankdan olingan.",
   "results": {
     "fromCentre": "Masofa shahar markazidan hisoblangan ({city}).",
     "fromYou": "Masofa joylashuvingizdan hisoblangan.",
@@ -1389,6 +1389,7 @@
     "title": "Sharhlar",
     "none": "Hozircha sharh yoʻq. Faqat tashrif buyurgan mijozlar yoza oladi.",
     "note": "Faqat shu yerda yozilib, tashrif buyurgan mijozlardan.",
+    "sampleNote": "Bular namuna uchun yozilgan sharhlar, haqiqiy mijozlarniki emas. Haqiqiy sharh faqat shu yerda yozilgan tashrifdan keyin qoldiriladi.",
     "stars": "{stars} yulduz",
     "starsCount": "{stars} yulduz: {count}",
     "reply": "Biznes javobi",

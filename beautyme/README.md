@@ -2,7 +2,7 @@
 
 Discover beauty around you: a location-based beauty marketplace launching in Tashkent and Bukhara.
 
-**Status: all six milestones are built; not launched.** Customers find a place, request a visit, save favorites and review visits that took place. Owners publish listings, answer requests, keep a calendar, buy a plan or a campaign. One Super Admin moderates everything and sets the prices and rules. Before launch it needs your SMS provider, payment accounts and a server: see [Before production](#before-production). Development also loads 45 fictional businesses in both cities, every category in each, labelled "Sample", which cannot be booked.
+**Status: all six milestones are built; not launched.** Customers find a place, request a visit, save favorites and review visits that took place. Owners publish listings, answer requests, keep a calendar, buy a plan or a campaign. One Super Admin moderates everything and sets the prices and rules. Before launch it needs your SMS provider, payment accounts and a server: see [Before production](#before-production). Development also loads 45 fictional businesses in both cities, every category in each, labelled "Sample", which cannot be booked. Their photos are free stock images ([sources](frontend/public/images/SOURCES.md)) and their comments are examples from `backend/apps/reviews/samples.py`; both say so on the page.
 
 ## Run it
 

@@ -7,7 +7,7 @@ import type { Business } from "@/types/business";
 import type { ReviewPage } from "@/types/customer";
 
 /** Reviews on the public page: how the ratings are spread, then the texts. */
-export function ReviewSection({ business, data, signedIn, canReport }: { business: Pick<Business, "slug" | "rating">; data: ReviewPage; signedIn: boolean; canReport: boolean }) {
+export function ReviewSection({ business, data, signedIn, canReport }: { business: Pick<Business, "slug" | "rating" | "isSample">; data: ReviewPage; signedIn: boolean; canReport: boolean }) {
   const t = useTranslations("reviews");
   const locale = useLocale();
   return (
@@ -15,7 +15,7 @@ export function ReviewSection({ business, data, signedIn, canReport }: { busines
       <h2 className="mb-3 text-xl font-semibold tracking-[-0.01em]">{t("title")}</h2>
       {data.count === 0 ? <p className="text-muted">{t("none")}</p> : (
         <>
-          <p className="text-sm text-muted">{t("note")}</p>
+          <p className="text-sm text-muted">{t(business.isSample ? "sampleNote" : "note")}</p>
           <div className="mt-4 flex max-w-md items-center gap-6">
             <p aria-hidden className="text-5xl font-semibold tracking-tight tabular-nums">{business.rating !== null && formatDecimal(business.rating, locale)}</p>
             <ul className="grid flex-1 gap-1">

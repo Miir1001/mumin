@@ -1,4 +1,7 @@
-from django.test import Client
+from io import StringIO
+
+from django.core.management import call_command
+from django.test import Client, TestCase, override_settings
 
 from apps.administration.models import AdminAuditLog, PlatformSetting
 from apps.administration.tests.test_administration import AdminTestCase
@@ -111,3 +114,22 @@ class ReviewTests(Booking, AdminTestCase):
         self.ask("post", path, {"action": "dismiss", "note": "Tashrif bor"}, 204, self.admin)
         self.ask("post", path, {"action": "resolve", "note": "Yana"}, 409, self.admin)
         self.assertEqual(Report.objects.filter(status="OPEN").count(), 1)
+
+
+class SampleReviewTests(TestCase):
+    @override_settings(DEBUG=True)
+    def test_examples_match_the_business_and_are_never_stored(self):
+        call_command("load_reference_data", stdout=StringIO())
+        call_command("load_sample_businesses", stdout=StringIO())
+        for business in Business.objects.filter(is_sample=True):
+            data = self.client.get(f"/api/v1/businesses/{business.slug}/reviews/").json()
+            found = data["results"]
+            self.assertEqual(data["count"], business.review_count)
+            self.assertEqual(sum(data["ratings"]), len(found))
+            mean = sum(r["rating"] for r in found) / len(found)
+            self.assertAlmostEqual(float(business.rating_average), mean, delta=0.051)
+            self.assertEqual(len({r["text"] for r in found}), len(found))
+            offered = set(business.services.values_list("name_en", flat=True))
+            self.assertLessEqual({r["service_names"]["en"] for r in found}, offered)
+        self.assertEqual(Business.objects.values("cover_url").distinct().count(), Business.objects.count())
+        self.assertFalse(BusinessReview.objects.exists())
