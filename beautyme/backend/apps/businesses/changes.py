@@ -85,6 +85,8 @@ def assign_owner(business: Business, user: User, role: str = BusinessOwner.Role.
     BusinessOwner.objects.update_or_create(
         business=business, user=user, defaults={"ownership_role": role, "is_active": True}
     )
+    business.is_unclaimed = False
+    business.save(update_fields=["is_unclaimed", "updated_at"])
     business.refresh_phone_verified()
 
 

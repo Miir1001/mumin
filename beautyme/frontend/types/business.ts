@@ -49,6 +49,8 @@ export type Business = {
   promotedIn: Placement | "";
   /** Fictional record from the development seed. */
   isSample: boolean;
+  /** A real business from open map data that its owner has not confirmed. */
+  isUnclaimed: boolean;
 };
 
 /** What only the profile page shows. */

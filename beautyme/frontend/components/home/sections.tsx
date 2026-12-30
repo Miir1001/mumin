@@ -81,7 +81,7 @@ export async function HomeSections({ categories, homepage }: { categories: Categ
   const shown = data ? order : order.filter((key) => !NEEDS_LISTINGS.includes(key));
   return (
     <>
-      <div className="shell pt-8"><SampleNotice businesses={nearby} /></div>
+      <div className="shell pt-8"><SampleNotice businesses={[nearby, picks, sponsored, salons, barbers, nails, recent].flat().filter((b) => b !== null)} /></div>
       {!data && <StateMessage headingLevel="h2" kind="error" title={t("results.errorTitle")} body={t("results.errorBody")} action={<RetryButton />} />}
       {shown.map((key) => <Fragment key={key}>{sections[key]}</Fragment>)}
     </>

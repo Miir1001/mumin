@@ -1,0 +1,10 @@
+# directory.json
+
+Real beauty businesses in Tashkent and Bukhara, loaded by `python manage.py load_directory`.
+
+- Source: [Overture Maps](https://overturemaps.org) places, release 2026-12-16.0. The records come from Meta (CDLA-Permissive-2.0), Foursquare (Apache-2.0), Microsoft (CDLA-Permissive-2.0) and AllThePlaces (CC0-1.0). Keep the credit on the pages.
+- Districts of Tashkent: assigned with the borders in Overture divisions, © OpenStreetMap contributors, ODbL-1.0.
+- Kept: a confidence of at least 0.5 (Bukhara 0.2, because it has few records) and at least one contact. Categories were assigned from the name and the type in the data.
+- Left out: shops, schools, duplicates, e-mail addresses, and listings named after one person, whose number may be private.
+
+No photos, ratings, reviews, prices or hours: the source has none. Do not add them from Google Maps or Yandex Maps, whose terms forbid copying and whose photos belong to the people who took them.

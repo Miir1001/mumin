@@ -76,7 +76,7 @@ class BusinessSerializer(serializers.ModelSerializer):
             "slug", "name", "description", "category", "category_names", "district",
             "district_names", "city", "city_names", "address", "lat", "lng", "distance_km", "rating",
             "review_count", "cover_url", "services", "hours", "is_identity_verified",
-            "is_sponsored", "promoted_in", "is_sample",
+            "is_sponsored", "promoted_in", "is_sample", "is_unclaimed",
         ]
 
     def get_distance_km(self, business) -> float:

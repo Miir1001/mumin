@@ -56,7 +56,7 @@ trap 'exit 130' INT TERM HUP
 # It may still run if the window was closed the last time.
 pg_ctl -D "$home/db" status >/dev/null || pg_ctl -D "$home/db" -l "$home/db.log" -o "-p 5499 -c listen_addresses=127.0.0.1 -c unix_socket_directories=" -w start >/dev/null
 psql -h 127.0.0.1 -p 5499 -U beautyme -d postgres -Atc "select 1 from pg_database where datname='beautyme'" | grep -q 1 || createdb -h 127.0.0.1 -p 5499 -U beautyme beautyme
-(cd backend && python manage.py migrate -v0 && python manage.py load_reference_data -v0 && python manage.py load_sample_businesses -v0)
+(cd backend && python manage.py migrate -v0 && python manage.py load_reference_data -v0 && python manage.py load_sample_businesses -v0 && python manage.py load_directory -v0)
 
 cd "$root/frontend"
 if ! cmp -s package-lock.json "$home/installed-lock.json"; then

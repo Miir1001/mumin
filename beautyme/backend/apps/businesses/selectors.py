@@ -182,7 +182,7 @@ def _ordered(found, sort: str):
         return found.order_by(F("published_at").desc(nulls_last=True), "pk")
 
     # Recommended: labelled paid placements first, then review-weighted rating
-    # with a small penalty for each kilometre.
+    # with a small penalty for each kilometre. Fictional listings come after real ones.
     rating = Coalesce(F("rating_average"), Value(_PRIOR_RATING), output_field=FloatField())
     reviews = ExpressionWrapper(F("review_count") * 1.0, output_field=FloatField())
     return found.annotate(
@@ -192,4 +192,4 @@ def _ordered(found, sort: str):
             - ExpressionWrapper(F("distance"), output_field=FloatField()) / 1000 * 0.02,
             output_field=FloatField(),
         ),
-    ).order_by("-is_promoted", "-score", "pk")
+    ).order_by("-is_promoted", "is_sample", "-score", "pk")

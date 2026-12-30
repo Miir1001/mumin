@@ -11,7 +11,7 @@ type Names = Record<Locale, string>;
 export type ApiBusiness = {
   slug: string; name: string; category: string; category_names: Names; district_names: Names; city: string; city_names: Names;
   lat: number; lng: number; distance_km: number; rating: number | null; review_count: number;
-  cover_url: string; hours: DayHours[]; is_identity_verified: boolean; is_sponsored: boolean; promoted_in: Placement | ""; is_sample: boolean;
+  cover_url: string; hours: DayHours[]; is_identity_verified: boolean; is_sponsored: boolean; promoted_in: Placement | ""; is_sample: boolean; is_unclaimed: boolean;
   services: { id: number; names: Names; description: string; price: number; duration_minutes: number }[];
 };
 
@@ -70,6 +70,7 @@ export function toBusiness(raw: ApiBusiness, locale: Locale): Business {
     isSponsored: raw.is_sponsored,
     promotedIn: raw.promoted_in,
     isSample: raw.is_sample,
+    isUnclaimed: raw.is_unclaimed,
   };
 }
 

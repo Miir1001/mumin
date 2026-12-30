@@ -17,7 +17,7 @@ export function Photo({ src, category, alt = "", sizes, eager, className }: {
     const Icon = categoryArt(category).icon;
     return (
       <span className="absolute inset-0 grid place-items-center bg-accent-soft text-accent-deep">
-        <Icon aria-hidden className="size-7" strokeWidth={1.5} />
+        <Icon aria-hidden className="h-auto w-1/6 min-w-7 max-w-16" strokeWidth={1.25} />
       </span>
     );
   }

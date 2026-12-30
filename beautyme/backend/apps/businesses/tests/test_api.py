@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from io import StringIO
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
@@ -7,7 +8,9 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from apps.accounts.models import User
 from apps.billing.models import AdCampaign
+from apps.businesses.changes import assign_owner
 from apps.businesses.models import Business
 
 URL = "/api/v1/businesses/"
@@ -184,3 +187,29 @@ class SampleDataTests(TestCase):
     def test_samples_never_load_in_production(self):
         with self.assertRaises(CommandError):
             call_command("load_sample_businesses")
+
+
+class DirectoryTests(TestCase):
+    def test_real_businesses_are_added_once_and_marked_until_claimed(self):
+        call_command("load_reference_data", verbosity=0, stdout=StringIO())
+        call_command("load_directory", stdout=StringIO())
+        listed = Business.objects.filter(is_unclaimed=True)
+        total = listed.count()
+        self.assertGreater(total, 200)
+        for business in listed.prefetch_related("services", "working_hours"):
+            business.full_clean()
+            self.assertIsNone(business.rating_average)
+            self.assertFalse(business.cover_url or business.services.all() or business.working_hours.all())
+            self.assertTrue(business.phone or business.website or business.instagram or business.telegram)
+
+        claimed, removed = listed[:2]
+        owner = User.objects.create(
+            phone_number="+998901110022", full_name="Owner", role=User.Role.BUSINESS_OWNER,
+        )
+        assign_owner(claimed, owner)
+        removed.publication_status = Business.Status.DELETED
+        removed.save()
+        call_command("load_directory", stdout=StringIO())
+        self.assertEqual(Business.objects.count(), total)
+        self.assertFalse(self.client.get(f"/api/v1/businesses/{claimed.slug}/").json()["is_unclaimed"])
+        self.assertEqual(self.client.get(f"/api/v1/businesses/{removed.slug}/").status_code, 404)

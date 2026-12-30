@@ -9,6 +9,8 @@ import type { DayHours } from "@/types/business";
 export function OpenStatus({ hours }: { hours: DayHours[] }) {
   const t = useTranslations("common");
   const now = useNow();
+  // Nobody told us the hours, which is not the same as closed.
+  if (hours.every((day) => day === null)) return null;
   if (now === null) return <span className="invisible text-sm">{t("closed")}</span>;
   const open = isOpenAt(hours, now);
   return (

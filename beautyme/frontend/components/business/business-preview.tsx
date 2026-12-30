@@ -6,6 +6,7 @@ import { ContactLink } from "@/components/business/tracking";
 import { OpenStatus } from "@/components/business/open-status";
 import { OpeningHours } from "@/components/business/opening-hours";
 import { ServiceList } from "@/components/business/service-list";
+import { Unclaimed } from "@/components/business/unclaimed";
 import { buttonClasses } from "@/components/ui/button";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { Photo } from "@/components/ui/photo";
@@ -43,10 +44,14 @@ export function BusinessPreview({ business }: { business: Business }) {
         <Link href={`/business/${business.slug}`} className={buttonClasses("primary", "md", "flex-1")}>{t("profile")}</Link>
         <FavoriteButton target={{ business: business.slug }} name={business.name} className="border border-control" />
       </div>
-      <h3 className="mt-6 mb-1 font-semibold">{t("services")}</h3>
-      <ServiceList services={business.services} />
-      <h3 className="mt-6 mb-1 font-semibold">{t("hours")}</h3>
-      <OpeningHours hours={business.hours} />
+      {business.isUnclaimed ? <Unclaimed business={business} className="mt-6" /> : (
+        <>
+          <h3 className="mt-6 mb-1 font-semibold">{t("services")}</h3>
+          <ServiceList services={business.services} />
+          <h3 className="mt-6 mb-1 font-semibold">{t("hours")}</h3>
+          <OpeningHours hours={business.hours} />
+        </>
+      )}
       {business.isSample && <p className="mt-6 rounded-xl bg-surface px-4 py-3 text-sm text-muted">{t("note")}</p>}
     </div>
   );

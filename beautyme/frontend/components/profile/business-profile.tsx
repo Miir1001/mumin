@@ -7,6 +7,7 @@ import { ListingBadges } from "@/components/business/listing-badges";
 import { OpenStatus } from "@/components/business/open-status";
 import { OpeningHours } from "@/components/business/opening-hours";
 import { ContactLink } from "@/components/business/tracking";
+import { Unclaimed } from "@/components/business/unclaimed";
 import { ServiceList } from "@/components/business/service-list";
 import { LocationMap } from "@/components/map/location-map";
 import { buttonClasses } from "@/components/ui/button";
@@ -29,14 +30,16 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTi
   const links = [
     business.telegram && { kind: "TELEGRAM" as const, icon: Send, label: "Telegram", href: `https://t.me/${business.telegram}` },
     business.instagram && { kind: "INSTAGRAM" as const, icon: AtSign, label: "Instagram", href: `https://www.instagram.com/${business.instagram}/` },
-    business.website && { kind: "WEBSITE" as const, icon: Globe, label: t("website"), href: business.website },
+    business.website && { kind: "WEBSITE" as const, icon: Globe, label: business.website.startsWith("https://www.facebook.com/") ? "Facebook" : t("website"), href: business.website },
   ].filter((link) => link !== "");
 
   return (
     <article>
-      <div className="relative aspect-[16/9] overflow-hidden rounded-card sm:aspect-[21/9]">
-        <Photo src={business.coverUrl} category={business.category} sizes="(min-width: 1280px) 78rem, 95vw" eager />
-      </div>
+      {(business.coverUrl || !business.isUnclaimed) && (
+        <div className="relative aspect-[16/9] overflow-hidden rounded-card sm:aspect-[21/9]">
+          <Photo src={business.coverUrl} category={business.category} sizes="(min-width: 1280px) 78rem, 95vw" eager />
+        </div>
+      )}
       <div className="mt-6 grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <header className="flex gap-4 sm:gap-5">
           {business.logoUrl && (
@@ -77,10 +80,12 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTi
                 ))}
               </ul>
             )}
-            <div className="mt-3 rounded-card bg-surface p-5">
-              <Sub className="font-semibold">{preview("hours")}</Sub>
-              <OpeningHours hours={business.hours} />
-            </div>
+            {business.isUnclaimed ? <Unclaimed business={business} className="mt-3" /> : (
+              <div className="mt-3 rounded-card bg-surface p-5">
+                <Sub className="font-semibold">{preview("hours")}</Sub>
+                <OpeningHours hours={business.hours} />
+              </div>
+            )}
             {business.isSample && <p className="rounded-xl bg-surface px-4 py-3 text-sm text-muted">{preview("note")}</p>}
           </section>
         </div>
@@ -100,10 +105,12 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTi
               </ul>
             </section>
           )}
-          <section>
-            <Sub className={title}>{preview("services")}</Sub>
-            <ServiceList services={business.services} bookAt={canBook ? business.slug : undefined} />
-          </section>
+          {!(business.isUnclaimed && business.services.length === 0) && (
+            <section>
+              <Sub className={title}>{preview("services")}</Sub>
+              <ServiceList services={business.services} bookAt={canBook ? business.slug : undefined} />
+            </section>
+          )}
           {business.employees.length > 0 && (
             <section>
               <Sub className={title}>{t("team")}</Sub>

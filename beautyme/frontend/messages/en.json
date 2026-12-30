@@ -78,7 +78,14 @@
     "5": "Saturday",
     "6": "Sunday"
   },
-  "sampleNotice": "Preview with sample data. The businesses, comments, ratings and prices on this page are fictional. Photos are stock images.",
+  "unclaimed": {
+    "note": "Not confirmed by the owner yet. Name, address and contacts come from open map data and may be out of date.",
+    "google": "Photos and reviews on Google Maps",
+    "yandex": "Photos and reviews on Yandex Maps",
+    "claim": "Is this your business? Register it to add photos, prices and online booking.",
+    "source": "Source: Overture Maps Foundation (Meta, Foursquare)"
+  },
+  "sampleNotice": "Listings marked Sample are fictional: their comments, ratings and prices are examples and their photos are stock images.",
   "results": {
     "fromCentre": "Distances are measured from the centre of {city}.",
     "fromYou": "Distances are measured from your location.",
