@@ -18,6 +18,8 @@ cd beautyme/frontend && npm install && npm run dev
 
 Open http://localhost:3000. Uzbek is served at `/`, Russian at `/ru`, English at `/en`.
 
+Or without installing anything: [open a test copy in GitHub Codespaces](https://codespaces.new/Miir1001/mumin?devcontainer_path=.devcontainer%2Fbeautyme%2Fdevcontainer.json). After a few minutes the terminal prints a private link that works while the Codespace runs.
+
 In development no SMS or email is sent: codes are printed in the API log and other messages in the worker log (`docker compose logs api worker`).
 
 Create the Super Admin (it asks for a password and prints a key for an authenticator app), then sign in at `/login`:

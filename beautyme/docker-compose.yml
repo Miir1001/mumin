@@ -17,6 +17,7 @@ services:
     build: ./backend
     environment:
       DJANGO_DEBUG: "1"
+      SITE_ORIGINS: ${SITE_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       MEDIA_ROOT: /media
       DATABASE_URL: postgis://beautyme:beautyme@db:5432/beautyme
     command: >
@@ -33,6 +34,7 @@ services:
     build: ./backend
     environment:
       DJANGO_DEBUG: "1"
+      SITE_ORIGINS: ${SITE_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       DATABASE_URL: postgis://beautyme:beautyme@db:5432/beautyme
     command: python manage.py worker
     volumes: ["./backend:/app"]

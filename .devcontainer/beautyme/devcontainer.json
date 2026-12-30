@@ -1,0 +1,15 @@
+{
+  // A private test copy of BeautyMe in GitHub Codespaces. See beautyme/README.md.
+  "name": "BeautyMe test site",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22-bookworm",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "BeautyMe", "onAutoForward": "openBrowser" },
+    "8000": { "label": "API", "onAutoForward": "silent" },
+    "5432": { "label": "Database", "onAutoForward": "silent" }
+  },
+  "updateContentCommand": "cd beautyme/frontend && npm ci --no-audit --no-fund",
+  "postAttachCommand": "beautyme/infrastructure/codespace.sh"
+}

@@ -2,7 +2,7 @@ name: BeautyMe
 
 on:
   push:
-    paths: ["beautyme/**", ".github/workflows/beautyme.yml"]
+    paths: ["beautyme/**", ".devcontainer/beautyme/**", ".github/workflows/beautyme.yml"]
 
 permissions:
   contents: read
@@ -81,3 +81,29 @@ jobs:
       - run: infrastructure/backup.sh "$RUNNER_TEMP/backup"
       - if: failure()
         run: docker compose -f docker-compose.prod.yml logs --tail 50
+
+  # The start script of the Codespace, with a made-up name.
+  test-link:
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    env:
+      CODESPACE_NAME: example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          beautyme/infrastructure/codespace.sh > start.log 2>&1 &
+          timeout 400 sh -c 'until grep -q "is ready" start.log; do sleep 3; done' || { cat start.log; exit 1; }
+      - name: Forms work from the link and are refused from elsewhere
+        run: |
+          send() {
+            curl -s -c jar -o /dev/null http://localhost:3000/api/v1/auth/session
+            curl -s -b jar -o /dev/null -w '%{http_code}' -H "Origin: $1" -H "X-CSRFToken: $(awk '/csrftoken/{print $7}' jar)" \
+              --json '{"phone":"901112233","password":"x"}' http://localhost:3000/api/v1/auth/login
+          }
+          for case in "https://example-3000.app.github.dev 400" "http://localhost:3000 400" "https://elsewhere.example 403"; do
+            set -- $case; got=$(send "$1"); echo "$1 $got"; test "$got" = "$2"
+          done
+          curl -fs http://localhost:3000/en/explore | grep -q Sample
