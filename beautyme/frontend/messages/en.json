@@ -79,10 +79,9 @@
     "6": "Sunday"
   },
   "unclaimed": {
-    "googleTitle": "Photos and reviews from Google",
-    "googleNote": "These ratings and reviews come from Google users, not from BeautyMe.",
+    "panelTitle": "Photos and reviews",
+    "panelNote": "These reviews come from an outside service, not from BeautyMe customers.",
     "note": "Not confirmed by the owner yet. Name, address and contacts come from open map data and may be out of date.",
-    "google": "Photos and reviews on Google Maps",
     "yandex": "Photos and reviews on Yandex Maps",
     "claim": "Is this your business? Register it to add photos, prices and online booking.",
     "source": "Source: Overture Maps Foundation (Meta, Foursquare)"

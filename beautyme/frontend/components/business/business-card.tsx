@@ -28,7 +28,7 @@ export function BusinessCard({ business, large }: { business: Business; large?: 
       <div className="pt-3.5">
         <div className="flex items-start justify-between gap-3">
           <h3 className={cx("leading-snug font-semibold", large ? "text-xl" : "text-[1.0625rem]")}><PreviewTrigger business={business} /></h3>
-          <span className="pt-0.5"><Rating value={business.rating} count={business.reviewCount} /></span>
+          <span className="pt-0.5">{!(business.isUnclaimed && business.rating === null) && <Rating value={business.rating} count={business.reviewCount} />}</span>
         </div>
         <p className="mt-1 text-sm text-muted">
           {business.categoryName}, {business.districtName}, <Distance km={business.distanceKm} />

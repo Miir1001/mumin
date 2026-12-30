@@ -94,3 +94,25 @@
     display: none;
   }
 }
+
+/* The panel with outside photos and reviews, in our colours and type. Its own names for them. */
+.google-panel {
+  color-scheme: light;
+  --gmp-mat-font-family: var(--font-sans);
+  --gmp-mat-color-surface: var(--color-canvas);
+  --gmp-mat-color-on-surface: var(--color-ink);
+  --gmp-mat-color-on-surface-variant: var(--color-muted);
+  --gmp-mat-color-primary: var(--color-accent-deep);
+  --gmp-mat-color-secondary-container: var(--color-accent-soft);
+  --gmp-mat-color-on-secondary-container: var(--color-accent-deep);
+  --gmp-mat-color-neutral-container: var(--color-surface);
+  --gmp-mat-color-outline-decorative: var(--color-line);
+  --gmp-mat-color-positive: var(--color-success-deep);
+  --gmp-mat-color-negative: var(--color-error-deep);
+  --gmp-star-rating-color: var(--color-accent);
+  --gmp-button-border-radius: var(--radius-control);
+  --gmp-collage-border-radius-outer: 0.75rem;
+}
+.google-panel > * {
+  border: 0;
+}

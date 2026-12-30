@@ -79,10 +79,9 @@
     "6": "Yakshanba"
   },
   "unclaimed": {
-    "googleTitle": "Google’dagi suratlar va sharhlar",
-    "googleNote": "Bu baho va sharhlarni BeautyMe emas, Google foydalanuvchilari qoldirgan.",
+    "panelTitle": "Suratlar va sharhlar",
+    "panelNote": "Bu sharhlar tashqi xizmatdan olingan, ularni BeautyMe mijozlari yozmagan.",
     "note": "Bu sahifani biznes egasi hali tasdiqlamagan. Nomi, manzili va aloqa maʼlumotlari ochiq xarita maʼlumotlaridan olingan, eskirgan boʻlishi mumkin.",
-    "google": "Google Xaritalardagi suratlar va sharhlar",
     "yandex": "Yandex Xaritalardagi suratlar va sharhlar",
     "claim": "Bu sizning biznesingizmi? Surat, narx va onlayn yozilishni qoʻshish uchun roʻyxatdan oʻtkazing.",
     "source": "Manba: Overture Maps Foundation (Meta, Foursquare)"

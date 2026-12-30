@@ -23,7 +23,7 @@ export function BusinessPreview({ business }: { business: Business }) {
         <Photo src={business.coverUrl} category={business.category} sizes="(min-width: 640px) 30rem, 92vw" />
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Rating value={business.rating} count={business.reviewCount} />
+        {!(business.isUnclaimed && business.rating === null) && <Rating value={business.rating} count={business.reviewCount} />}
         <OpenStatus hours={business.hours} />
         <ListingBadges business={business} />
       </div>

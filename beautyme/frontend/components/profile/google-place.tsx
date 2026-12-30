@@ -37,7 +37,13 @@ export function GooglePlace({ id }: { id: string }) {
     const panel = document.createElement("gmp-place-details");
     const request = document.createElement("gmp-place-details-place-request");
     request.setAttribute("place", id);
-    panel.append(request, document.createElement("gmp-place-all-content"));
+    // The address, phone and website are already on the page.
+    const parts = ["media", "rating", "opening-hours", "reviews"].map((part) => document.createElement(`gmp-place-${part}`));
+    parts[0].setAttribute("lightbox-preferred", "");
+    // Google's credit must stay visible. Gray is the quietest colour Google offers for it.
+    const credit = document.createElement("gmp-place-attribution");
+    credit.setAttribute("light-scheme-color", "gray");
+    panel.append(request, ...parts, credit);
     panel.addEventListener("gmp-error", fail);
     loadGoogle(locale).then(() => { if (current) target.replaceChildren(panel); }, fail);
     return () => { current = false; panel.remove(); };
@@ -46,9 +52,9 @@ export function GooglePlace({ id }: { id: string }) {
   if (failed) return null;
   return (
     <section className="min-w-0">
-      <h2 className="mb-1 text-xl font-semibold tracking-[-0.01em]">{t("googleTitle")}</h2>
-      <p className="mb-4 text-sm text-muted">{t("googleNote")}</p>
-      <div ref={box} className="min-h-96 max-w-xl overflow-x-auto rounded-card border border-line [color-scheme:light]" />
+      <h2 className="mb-1 text-xl font-semibold tracking-[-0.01em]">{t("panelTitle")}</h2>
+      <p className="mb-4 text-sm text-muted">{t("panelNote")}</p>
+      <div ref={box} className="google-panel min-h-96 overflow-x-auto rounded-card border border-line" />
     </section>
   );
 }

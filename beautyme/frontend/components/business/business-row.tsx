@@ -18,7 +18,7 @@ export function BusinessRow({ business, rank, onMap }: { business: Business; ran
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h3 className="leading-snug font-semibold"><PreviewTrigger business={business} /></h3>
-          <Rating value={business.rating} count={business.reviewCount} />
+          {!(business.isUnclaimed && business.rating === null) && <Rating value={business.rating} count={business.reviewCount} />}
         </div>
         <p className="mt-0.5 text-sm text-muted">{business.districtName}{business.services.length > 0 && <>, <LowestPrice services={business.services} /></>}</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5"><ListingBadges business={business} /></div>
