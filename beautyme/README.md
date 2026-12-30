@@ -24,13 +24,13 @@ Without Docker, on macOS or Linux, one script installs everything into `beautyme
 ./infrastructure/local.sh
 ```
 
-Then `./infrastructure/create-admin.sh 901234567 "Your Name"` creates the Super Admin.
+Then `./infrastructure/create-admin.sh 901234567 "Your Name"` creates the Super Admin, who signs in at `/admin/login`.
 
 Or in the cloud: [open a test copy in GitHub Codespaces](https://codespaces.new/Miir1001/mumin?devcontainer_path=.devcontainer%2Fbeautyme%2Fdevcontainer.json). After a few minutes the terminal prints a private link that works while the Codespace runs.
 
 In development no SMS or email is sent: codes are printed in the API log and other messages in the worker log (`docker compose logs api worker`).
 
-Create the Super Admin (it asks for a password and prints a key for an authenticator app), then sign in at `/login`:
+Create the Super Admin (it asks for a password and prints a key for an authenticator app), then sign in at `/admin/login`:
 
 ```bash
 docker compose exec api python manage.py create_super_admin --phone 901234567 --name "Your Name"
@@ -84,6 +84,7 @@ To put it on a server, see [infrastructure/README.md](infrastructure/README.md).
 | `/business/analytics` | Views and contacts; the plan decides how much detail |
 | `/business/change-requests`, `/business/settings` | Changes under review; name, email and password |
 | `/business/onboarding`, `/business/onboarding/<id>` | Seven-step listing form |
+| `/admin/login` | Sign-in for the Super Admin; signed-out visitors of `/admin` land here |
 | `/admin` | Super Admin overview |
 | `/admin/businesses`, `/create`, `/<id>`, `/<id>/edit` | Search, create, publish, hide, suspend, restore, delete, badges, owners |
 | `/admin/{change-requests,owners,categories,locations}` | Decisions, owner and customer accounts, reference data |

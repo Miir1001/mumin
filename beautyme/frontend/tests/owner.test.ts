@@ -6,7 +6,7 @@ import ru from "@/messages/ru.json";
 import uz from "@/messages/uz.json";
 import { addDays, dayOf, formatDate, formatPhone, weekdayOf } from "@/lib/format";
 import { isOpenAt } from "@/lib/hours";
-import { homeFor, safeNext } from "@/lib/safe-next";
+import { homeFor, loginFor, safeNext } from "@/lib/safe-next";
 import { fromWeek, toOwnerDay, toWeek } from "@/lib/week-form";
 
 const keys = (value: object, path = ""): string[] => Object.entries(value).flatMap(([key, item]) => (
@@ -37,6 +37,9 @@ describe("owner tools", () => {
     expect(homeFor("CUSTOMER", "/business/appointments?status=PENDING")).toBe("/account");
     expect(homeFor("CUSTOMER", "/business/lola-beauty")).toBe("/business/lola-beauty");
     expect(homeFor("CUSTOMER", "/admin")).toBe("/account");
+    expect(loginFor("/admin/owners?page=2")).toBe("/admin/login");
+    expect(loginFor("/administrators")).toBe("/login");
+    expect(loginFor("/account")).toBe("/login");
   });
 
   it("counts calendar days in Tashkent", () => {

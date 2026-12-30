@@ -250,6 +250,9 @@
     "offerUntil": "{date} gacha"
   },
   "account": {
+    "adminTitle": "Administrator kirishi",
+    "adminBody": "Faqat BeautyMe administratori uchun. Autentifikator ilovangizni tayyorlab qoʻying.",
+    "backToSite": "Saytga qaytish",
     "loginTitle": "Kirish",
     "loginBody": "Roʻyxatdan oʻtgan raqamingizni kiriting.",
     "registerTitle": "Biznesingizni qoʻshing",

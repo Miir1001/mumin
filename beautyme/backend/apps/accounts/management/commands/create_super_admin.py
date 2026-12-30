@@ -67,5 +67,5 @@ class Command(BaseCommand):
         uri = pyotp.TOTP(secret).provisioning_uri(name=number, issuer_name="BeautyMe")
         self.stdout.write(
             f"Ready. Add this key to an authenticator app now; it is not shown again:\n"
-            f"  Key: {secret}\n  Link: {uri}\nThen sign in at /login."
+            f"  Key: {secret}\n  Link: {uri}\nThen sign in at /admin/login."
         )

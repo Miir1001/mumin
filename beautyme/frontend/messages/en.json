@@ -250,6 +250,9 @@
     "offerUntil": "Until {date}"
   },
   "account": {
+    "adminTitle": "Admin sign in",
+    "adminBody": "Only for the BeautyMe administrator. Have your authenticator app ready.",
+    "backToSite": "Back to the site",
     "loginTitle": "Sign in",
     "loginBody": "Use the phone number you registered with.",
     "registerTitle": "List your business",

@@ -30,13 +30,13 @@ function NewPassword({ submit, value, onChange }: { submit: Submit; value: strin
   return <TextField name="password" type="password" autoComplete="new-password" required maxLength={128} label={t("newPassword")} hint={t("passwordHint")} value={value} onChange={(e) => onChange(e.target.value)} error={submit.fieldError("password")} />;
 }
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, admin = false }: { next: string; admin?: boolean }) {
   const t = useTranslations("account");
   const submit = useSubmit();
   const enter = useEnter();
   const [phone, setPhone] = useState("");
   // Only the Super Admin is ever asked for this.
-  const [needsCode, setNeedsCode] = useState(false);
+  const [needsCode, setNeedsCode] = useState(admin);
   const login = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
@@ -57,7 +57,7 @@ export function LoginForm({ next }: { next: string }) {
       <TextField name="password" type="password" autoComplete="current-password" required label={t("password")} error={submit.fieldError("password")} />
       {needsCode && <TextField name="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required label={t("otp")} error={submit.fieldError("otp")} />}
       <Button type="submit" size="lg" disabled={submit.pending}>{t("signIn")}</Button>
-      <Link href="/password-reset" className="justify-self-center text-sm font-medium underline underline-offset-4">{t("forgot")}</Link>
+      {!admin && <Link href="/password-reset" className="justify-self-center text-sm font-medium underline underline-offset-4">{t("forgot")}</Link>}
     </form>
   );
 }

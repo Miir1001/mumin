@@ -2,7 +2,7 @@ import type { Locale } from "next-intl";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { redirect } from "@/i18n/navigation";
-import { homeFor } from "@/lib/safe-next";
+import { homeFor, loginFor } from "@/lib/safe-next";
 import type { User } from "@/types/customer";
 
 const COOKIE = "sessionid";
@@ -36,7 +36,7 @@ export async function ownerRequest<T>(path: string, locale: Locale, returnTo: st
     return redirect({ href: user ? homeFor(user.role) : "/", locale });
   }
   if (!response || response.status === 401) {
-    return redirect({ href: { pathname: "/login", query: { next: returnTo } }, locale });
+    return redirect({ href: { pathname: loginFor(returnTo), query: { next: returnTo } }, locale });
   }
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`API ${path} answered ${response.status}`);

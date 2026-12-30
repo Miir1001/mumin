@@ -11,12 +11,17 @@ export const settingsFor = (role: string) => SETTINGS[role] ?? "/login";
 
 const OWNER_PAGE = /^\/business\/(dashboard|businesses|analytics|appointments|reviews|notifications|promotions|subscription|payments|onboarding|change-requests|settings)(\/|\?|$)/;
 
+const isAdminPage = (path: string) => /^\/admin(\/|\?|$)/.test(path);
+
+/** Where a signed-out visitor of a protected page signs in. */
+export const loginFor = (page: string) => (isAdminPage(page) ? "/admin/login" : "/login");
+
 /** The wanted page if it is meant for this role, or else the home of the role. The API refuses the others anyway. */
 export function homeFor(role: string, next = ""): string {
   const home = HOMES[role] ?? "/";
   if (!next) return home;
-  const isAdminPage = /^\/admin(\/|\?|$)/.test(next);
-  if (role === "SUPER_ADMIN" || isAdminPage) return role === "SUPER_ADMIN" && isAdminPage ? next : home;
+  const forAdmin = isAdminPage(next);
+  if (role === "SUPER_ADMIN" || forAdmin) return role === "SUPER_ADMIN" && forAdmin ? next : home;
   return OWNER_PAGE.test(next) && role !== "BUSINESS_OWNER" ? home : next;
 }
 
