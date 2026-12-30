@@ -97,6 +97,19 @@ export async function businessesInBounds(
   return { count: data.count, city: data.city, results: data.results.map((b) => toBusiness(b, locale)) };
 }
 
+export type NameMatch = { slug: string; name: string; about: string; isSample: boolean };
+
+/** Businesses whose name fits what has been typed so far. */
+export async function businessNames(q: string, city: string, locale: Locale, signal: AbortSignal): Promise<NameMatch[]> {
+  const found = await request<{ slug: string; name: string; category_names: Names; district_names: Names; city_names: Names; is_sample: boolean }[]>(
+    "businesses/names", { q, city }, { signal },
+  );
+  return found.map((b) => ({
+    slug: b.slug, name: b.name, isSample: b.is_sample,
+    about: [b.category_names[locale], b.district_names[locale], b.city_names[locale]].join(", "),
+  }));
+}
+
 /** Null when there is no such published business. */
 export async function getBusiness(slug: string, locale: Locale): Promise<BusinessProfile | null> {
   const raw = await request<ApiProfile>(`businesses/${encodeURIComponent(slug)}`, {}, { cache: "no-store" }).catch((error: unknown) => {

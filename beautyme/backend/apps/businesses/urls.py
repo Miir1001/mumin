@@ -2,12 +2,13 @@ from django.urls import path
 
 from . import change_views as changes
 from . import owner_views as owner
-from .views import BusinessDetail, BusinessSearch, MapBusinesses, NearbyBusinesses
+from .views import BusinessDetail, BusinessNames, BusinessSearch, MapBusinesses, NearbyBusinesses
 
 urlpatterns = [
     path("businesses/", BusinessSearch.as_view(), name="business-search"),
     path("businesses/nearby/", NearbyBusinesses.as_view(), name="business-nearby"),
     path("businesses/map/", MapBusinesses.as_view(), name="business-map"),
+    path("businesses/names/", BusinessNames.as_view(), name="business-names"),
     path("businesses/<slug:slug>/", BusinessDetail.as_view(), name="business-detail"),
     path("owner/businesses/", owner.OwnerBusinesses.as_view()),
     path("owner/businesses/<int:pk>/", owner.OwnerBusiness.as_view()),

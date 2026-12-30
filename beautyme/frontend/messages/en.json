@@ -45,7 +45,8 @@
   "search": {
     "label": "Find beauty services",
     "what": "What are you looking for?",
-    "whatPlaceholder": "Service or business name",
+    "whatPlaceholder": "Business name or service",
+    "options": "Suggestions",
     "where": "Where?",
     "allDistricts": "All of {city}",
     "otherCities": "Other cities",

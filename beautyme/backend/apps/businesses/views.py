@@ -1,9 +1,10 @@
 from rest_framework.generics import GenericAPIView, RetrieveAPIView
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.public import PublicView
 
-from .selectors import interpret, search_businesses
+from .selectors import interpret, search_businesses, suggest_names
 from .serializers import BusinessDetailSerializer, BusinessSerializer, SearchParams
 
 MAP_LIMIT = 200
@@ -55,6 +56,23 @@ class MapBusinesses(BusinessSearch):
         results = self.get_serializer(found[:MAP_LIMIT], many=True).data
         total = found.count() if len(results) == MAP_LIMIT else len(results)
         return Response({"count": total, "results": results, "city": parsed.city})
+
+
+class BusinessNames(PublicView, APIView):
+    """Names to offer while someone types in the search box."""
+
+    def get(self, request):
+        params = SearchParams(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        found = suggest_names(params.validated_data.get("q", ""), params.validated_data.get("city"))
+        return Response([
+            {
+                "slug": b.slug, "name": b.name, "category_names": b.category.names,
+                "district_names": b.location.district.names, "city_names": b.location.district.city.names,
+                "is_sample": b.is_sample,
+            }
+            for b in found
+        ])
 
 
 class BusinessDetail(PublicView, RetrieveAPIView):

@@ -70,6 +70,36 @@ def _named_service(words: list[str]) -> Q:
     return every_word
 
 
+def _is_service(phrase: str) -> bool:
+    """Calling a business "Manicure" must not put it above everyone who offers one."""
+    categories = BusinessCategory.objects.all()
+    return (
+        any(phrase in normalize(name) for c in categories for name in c.names.values())
+        or BusinessService.objects.filter(search_text__contains=phrase).exists()
+    )
+
+
+def suggest_names(raw: str, city: str | None, limit: int = 6) -> list[Business]:
+    """Businesses whose name matches what has been typed so far, in either alphabet."""
+    key = to_latin(raw)
+    if len(key) < 2:
+        return []
+    return list(
+        Business.objects.published()
+        .filter(category__is_active=True, location__district__city__is_active=True)
+        .annotate(
+            similarity=TrigramWordSimilarity(key, "name_key"),
+            is_here=ExpressionWrapper(Q(location__district__city__slug=city), output_field=BooleanField()),
+            is_start=ExpressionWrapper(
+                Q(name_key__startswith=key) | Q(name_key__contains=f" {key}"), output_field=BooleanField()
+            ),
+        )
+        .filter(Q(name_key__contains=key) | Q(similarity__gte=_TYPO_SIMILARITY))
+        .select_related("category", "location__district__city")
+        .order_by("-is_start", "-is_here", "is_sample", "-similarity", "name", "pk")[:limit]
+    )
+
+
 def _named_business(raw: str, city: str | None) -> ParsedQuery | None:
     """Reads the phrase as a name, so "Best Nails Bukhara" is not taken apart into filters."""
     phrase, key = normalize(raw), to_latin(raw)
@@ -79,14 +109,7 @@ def _named_business(raw: str, city: str | None) -> ParsedQuery | None:
         Business.objects.published().filter(name_key=key).order_by("pk")
         .values_list("location__district__city__slug", flat=True)
     )
-    if not cities:
-        return None
-    # Calling a business "Manicure" must not put it above everyone who offers one.
-    categories = BusinessCategory.objects.all()
-    if (
-        any(phrase in normalize(name) for c in categories for name in c.names.values())
-        or BusinessService.objects.filter(search_text__contains=phrase).exists()
-    ):
+    if not cities or _is_service(phrase):
         return None
     return ParsedQuery(
         words=phrase.split()[:8], name_key=key, city=city if city in cities else cities[0]
@@ -112,6 +135,9 @@ def interpret(params: dict) -> ParsedQuery:
     parsed.city = parsed.city or params.get("city")
     if params.get("sort"):
         parsed.sort = params["sort"]
+    phrase = " ".join(parsed.words)
+    if phrase and not _is_service(phrase):
+        parsed.in_name = to_latin(phrase)
     return parsed
 
 
@@ -192,10 +218,10 @@ def search_businesses(params: dict, parsed: ParsedQuery):
     if params.get("placement"):
         # Everyone paid the same, so the order changes from visit to visit.
         return found.exclude(promoted_in="").order_by("?")
-    return _ordered(found, parsed.sort or "recommended", parsed.name_key)
+    return _ordered(found, parsed.sort or "recommended", parsed)
 
 
-def _ordered(found, sort: str, name_key: str = ""):
+def _ordered(found, sort: str, parsed: ParsedQuery):
     if sort == "nearest":
         return found.order_by("distance", "pk")
     if sort == "rating":
@@ -210,16 +236,20 @@ def _ordered(found, sort: str, name_key: str = ""):
         return found.order_by(F("published_at").desc(nulls_last=True), "pk")
 
     # Recommended: the business that was asked for by name, then labelled paid placements,
-    # then review-weighted rating with a small penalty for each kilometre. Fictional listings
-    # come after real ones.
+    # then names that hold the words, then review-weighted rating with a small penalty for each
+    # kilometre. Fictional listings come after real ones.
+    in_name = Q(name_key__contains=parsed.in_name) if parsed.in_name else Q(pk__isnull=True)
     rating = Coalesce(F("rating_average"), Value(_PRIOR_RATING), output_field=FloatField())
     reviews = ExpressionWrapper(F("review_count") * 1.0, output_field=FloatField())
     return found.annotate(
-        is_named=ExpressionWrapper(Q(name_key=name_key) & ~Q(name_key=""), output_field=BooleanField()),
+        is_named=ExpressionWrapper(
+            Q(name_key=parsed.name_key) & ~Q(name_key=""), output_field=BooleanField()
+        ),
+        is_in_name=ExpressionWrapper(in_name, output_field=BooleanField()),
         is_promoted=ExpressionWrapper(~Q(promoted_in=""), output_field=BooleanField()),
         score=ExpressionWrapper(
             (rating * reviews + _PRIOR_RATING * _PRIOR_REVIEWS) / (reviews + _PRIOR_REVIEWS)
             - ExpressionWrapper(F("distance"), output_field=FloatField()) / 1000 * 0.02,
             output_field=FloatField(),
         ),
-    ).order_by("-is_named", "-is_promoted", "is_sample", "-score", "pk")
+    ).order_by("-is_named", "-is_promoted", "-is_in_name", "is_sample", "-score", "pk")

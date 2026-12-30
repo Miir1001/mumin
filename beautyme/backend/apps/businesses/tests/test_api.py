@@ -96,6 +96,29 @@ class DiscoveryApiTests(TestCase):
             usual = self.names(q="manicure")
         self.assertEqual(self.names(q="manicure"), usual)
 
+    def test_names_are_offered_while_typing(self):
+        self.rename("nafis-nails", "Zarina")
+        self.rename("usta-barbers", "Mia Zarina")
+
+        def offered(q, **params):
+            return [b["name"] for b in self.get(URL + "names/", q=q, **params)]
+
+        for query in ("zari", "Зари", "зарина", "zarinna"):
+            self.assertCountEqual(offered(query)[:2], ["Zarina", "Mia Zarina"], query)
+        self.assertEqual(offered("z"), [])
+        self.assertEqual(offered("manicure"), [])
+        self.assertEqual(offered("mia z", city="bukhara"), ["Mia Zarina"])
+        Business.objects.filter(slug="nafis-nails").update(publication_status="DRAFT")
+        self.assertNotIn("Zarina", offered("zar"))
+
+    def test_names_that_hold_the_words_come_before_other_matches(self):
+        self.rename("bektemir-barbers", "Qwerty Nur")
+        other = Business.objects.get(slug="nafis-nails")
+        other.search_text += " qwerty"
+        other.save()
+        AdCampaign.objects.all().delete()
+        self.assertEqual(self.names(q="qwerty"), ["Qwerty Nur", "Nafis Nails"])
+
     def test_explicit_filters_beat_the_phrase(self):
         data = self.get(q="best manicure in Mirabad", district="chilanzar", sort="price")
         self.assertEqual([b["name"] for b in data["results"]], ["Gilos Nail Bar"])

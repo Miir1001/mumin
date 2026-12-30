@@ -45,7 +45,8 @@
   "search": {
     "label": "Поиск бьюти-услуг",
     "what": "Что вы ищете?",
-    "whatPlaceholder": "Услуга или название",
+    "whatPlaceholder": "Название или услуга",
+    "options": "Подсказки",
     "where": "Где?",
     "allDistricts": "{city}: все районы",
     "otherCities": "Другие города",

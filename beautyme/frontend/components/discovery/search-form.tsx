@@ -5,12 +5,11 @@ import { useTranslations } from "next-intl";
 import { useTransition, type FormEvent } from "react";
 import { useOrigin } from "@/components/discovery/origin-provider";
 import { LocateButton, LocateProblem } from "@/components/discovery/locate-button";
+import { SearchInput } from "@/components/discovery/search-input";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { filterHref, type Filters } from "@/lib/filters";
 import type { City } from "@/types/business";
-
-const SUGGESTIONS = ["haircut", "manicure", "makeup", "massage", "facial", "beard"] as const;
 
 /** Starts a new search. Filters from a previous one are dropped on purpose. */
 export function SearchForm({ city, initial = {}, autoFocus }: { city: City; initial?: Filters; autoFocus?: boolean }) {
@@ -28,7 +27,8 @@ export function SearchForm({ city, initial = {}, autoFocus }: { city: City; init
   };
 
   return (
-    <div>
+    // The suggestions are placed against this box: the form cuts off what sticks out.
+    <div className="relative">
       <form
         key={`${initial.q}|${initial.district}|${city.slug}`}
         role="search"
@@ -36,24 +36,7 @@ export function SearchForm({ city, initial = {}, autoFocus }: { city: City; init
         onSubmit={submit}
         className="grid gap-px overflow-hidden rounded-card border border-line bg-line shadow-float lg:grid-cols-[1.2fr_1fr_auto]"
       >
-        <label className="grid cursor-text gap-0.5 bg-canvas px-5 py-3.5 focus-within:shadow-[inset_0_-2px_0_var(--color-ink)]">
-          <span className="text-sm font-medium">{t("what")}</span>
-          <input
-            name="q"
-            autoFocus={autoFocus}
-            type="search"
-            maxLength={120}
-            list="service-suggestions"
-            defaultValue={initial.q}
-            placeholder={t("whatPlaceholder")}
-            autoComplete="off"
-            enterKeyHint="search"
-            className="min-h-7 w-full bg-transparent text-base outline-none placeholder:text-muted"
-          />
-          <datalist id="service-suggestions">
-            {SUGGESTIONS.map((id) => <option key={id} value={t(`suggestions.${id}`)} />)}
-          </datalist>
-        </label>
+        <SearchInput city={city.slug} initial={initial.q} autoFocus={autoFocus} />
         <div className="flex items-center gap-2 bg-canvas pr-3 focus-within:shadow-[inset_0_-2px_0_var(--color-ink)]">
           <label className="relative grid min-w-0 flex-1 gap-0.5 py-3.5 pl-5">
             <span className="text-sm font-medium">{t("where")}</span>

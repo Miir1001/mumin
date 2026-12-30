@@ -37,6 +37,8 @@ class ParsedQuery:
     sort: str | None = None
     # Set when the whole phrase is the name of a business.
     name_key: str = ""
+    # The words in Latin letters, unless they name a service: names that hold them rank higher.
+    in_name: str = ""
 
 
 def _find_place(text: str, places: dict[str, list[str]]) -> tuple[str | None, str]:

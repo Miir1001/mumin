@@ -45,7 +45,8 @@
   "search": {
     "label": "Goʻzallik xizmatlarini qidirish",
     "what": "Nima qidiryapsiz?",
-    "whatPlaceholder": "Xizmat yoki joy nomi",
+    "whatPlaceholder": "Joy nomi yoki xizmat",
+    "options": "Takliflar",
     "where": "Qayerda?",
     "allDistricts": "{city}: barcha hududlar",
     "otherCities": "Boshqa shaharlar",
