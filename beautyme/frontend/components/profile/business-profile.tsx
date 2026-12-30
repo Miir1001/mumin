@@ -9,6 +9,7 @@ import { OpeningHours } from "@/components/business/opening-hours";
 import { ContactLink } from "@/components/business/tracking";
 import { Unclaimed } from "@/components/business/unclaimed";
 import { ServiceList } from "@/components/business/service-list";
+import { GooglePlace } from "@/components/profile/google-place";
 import { LocationMap } from "@/components/map/location-map";
 import { buttonClasses } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
@@ -90,6 +91,7 @@ export function BusinessProfile({ business, headingLevel: Heading = "h1", nextTi
           </section>
         </div>
         <div className="grid min-w-0 gap-12">
+          {business.isUnclaimed && business.googlePlaceId && <GooglePlace id={business.googlePlaceId} />}
           {business.description && <p className="max-w-[65ch] text-lg leading-relaxed break-words whitespace-pre-line">{business.description}</p>}
           {business.offers.length > 0 && (
             <section>

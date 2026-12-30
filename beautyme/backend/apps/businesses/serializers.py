@@ -102,7 +102,8 @@ class BusinessDetailSerializer(BusinessSerializer):
 
     class Meta(BusinessSerializer.Meta):
         fields = [*BusinessSerializer.Meta.fields, "phone", "telegram", "instagram", "website",
-                  "logo_url", "photos", "employees", "offers", "accepts_bookings"]
+                  "logo_url", "photos", "employees", "offers", "accepts_bookings",
+                  "google_place_id"]
 
     def get_logo_url(self, business) -> str:
         return next((m.image.url for m in business.media.all() if m.kind == "LOGO"), "")

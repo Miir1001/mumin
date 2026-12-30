@@ -79,6 +79,8 @@
     "6": "Yakshanba"
   },
   "unclaimed": {
+    "googleTitle": "Google’dagi suratlar va sharhlar",
+    "googleNote": "Bu baho va sharhlarni BeautyMe emas, Google foydalanuvchilari qoldirgan.",
     "note": "Bu sahifani biznes egasi hali tasdiqlamagan. Nomi, manzili va aloqa maʼlumotlari ochiq xarita maʼlumotlaridan olingan, eskirgan boʻlishi mumkin.",
     "google": "Google Xaritalardagi suratlar va sharhlar",
     "yandex": "Yandex Xaritalardagi suratlar va sharhlar",

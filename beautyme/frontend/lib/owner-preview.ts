@@ -31,6 +31,6 @@ export function draftToProfile(draft: OwnerBusiness, options: FilterOptions, loc
     description: draft.description, address: draft.location?.address ?? "", phone: draft.phone,
     telegram: draft.telegram, instagram: draft.instagram, website: draft.website,
     coverUrl: photo("COVER")[0] ?? "", logoUrl: photo("LOGO")[0] ?? "",
-    photos: [...photo("INTERIOR"), ...photo("PORTFOLIO")], employees: [], offers: [], acceptsBookings: false,
+    photos: [...photo("INTERIOR"), ...photo("PORTFOLIO")], employees: [], offers: [], googlePlaceId: "", acceptsBookings: false,
   };
 }

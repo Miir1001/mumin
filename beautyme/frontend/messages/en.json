@@ -79,6 +79,8 @@
     "6": "Sunday"
   },
   "unclaimed": {
+    "googleTitle": "Photos and reviews from Google",
+    "googleNote": "These ratings and reviews come from Google users, not from BeautyMe.",
     "note": "Not confirmed by the owner yet. Name, address and contacts come from open map data and may be out of date.",
     "google": "Photos and reviews on Google Maps",
     "yandex": "Photos and reviews on Yandex Maps",

@@ -26,7 +26,10 @@ class Command(BaseCommand):
         districts = {d.slug: d for d in District.objects.all()}
         added = 0
         for row in json.loads(DATA.read_text(encoding="utf-8")):
+            google = row.get("google_place_id", "")
             if row["id"] in known:
+                if google:
+                    Business.objects.filter(source_id=row["id"], google_place_id="").update(google_place_id=google)
                 continue
             base = slugify(to_latin(row["name"]))[:120] or "business"
             slug, number = base, 1
@@ -35,7 +38,7 @@ class Command(BaseCommand):
                 slug = f"{base}-{number}"
             slugs.add(slug)
             business = Business.objects.create(
-                source_id=row["id"], is_unclaimed=True, accepts_bookings=False,
+                source_id=row["id"], google_place_id=google, is_unclaimed=True, accepts_bookings=False,
                 name=row["name"], slug=slug, category=categories[row["category"]],
                 phone=row["phone"], website=row["website"],
                 instagram=row["instagram"], telegram=row["telegram"],

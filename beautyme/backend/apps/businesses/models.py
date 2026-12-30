@@ -70,6 +70,8 @@ class Business(models.Model):
     is_unclaimed = models.BooleanField(default=False)
     # Its id in that data. Kept after a claim or removal, so that it is never added twice.
     source_id = models.CharField(max_length=64, null=True, blank=True, unique=True, editable=False)
+    # Google allows this id to be stored, and nothing else about the place.
+    google_place_id = models.CharField(max_length=255, blank=True)
 
     search_text = models.TextField(blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)

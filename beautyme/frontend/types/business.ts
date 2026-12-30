@@ -63,6 +63,8 @@ export type BusinessProfile = Business & {
   telegram: string;
   instagram: string;
   website: string;
+  /** The same business on Google Maps, or empty. */
+  googlePlaceId: string;
   logoUrl: string;
   photos: string[];
   /** Without services listed, a person does all of them. */

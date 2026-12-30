@@ -17,7 +17,7 @@ export type ApiBusiness = {
 
 type ApiProfile = ApiBusiness & {
   description: string; address: string; phone: string; telegram: string; instagram: string; website: string;
-  logo_url: string; photos: string[]; employees: BusinessProfile["employees"];
+  google_place_id: string; logo_url: string; photos: string[]; employees: BusinessProfile["employees"];
   offers: { id: number; title: string; text: string; valid_until: string }[]; accepts_bookings: boolean;
 };
 
@@ -106,7 +106,7 @@ export async function getBusiness(slug: string, locale: Locale): Promise<Busines
   return raw && {
     ...toBusiness(raw, locale),
     description: raw.description, address: raw.address, phone: raw.phone, telegram: raw.telegram,
-    instagram: raw.instagram, website: raw.website, logoUrl: raw.logo_url, photos: raw.photos, employees: raw.employees,
+    instagram: raw.instagram, website: raw.website, googlePlaceId: raw.google_place_id, logoUrl: raw.logo_url, photos: raw.photos, employees: raw.employees,
     // Nobody would answer a request to a fictional listing.
     acceptsBookings: raw.accepts_bookings && !raw.is_sample,
     offers: raw.offers.map(({ valid_until, ...offer }) => ({ ...offer, validUntil: valid_until })),

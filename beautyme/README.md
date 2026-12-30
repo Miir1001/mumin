@@ -224,6 +224,7 @@ Only for the Super Admin, checked by the API on every request:
 - **The Super Admin** needs a password and an authenticator code, is signed out after 12 hours and cannot reset the password by SMS.
 - **A verified phone is not a verification badge.** The badge needs separate identity approval.
 - **Uploads are re-encoded** to WebP, at most 2000 px, which removes GPS data and anything hidden in the file.
+- **Google photos and reviews** appear on pages of unconfirmed businesses with a known Google place once `NEXT_PUBLIC_GOOGLE_MAPS_KEY` is set (`frontend/.env.local`, or `GOOGLE_MAPS_KEY` in production) and the site is rebuilt. Google shows them in its own panel, live, and may charge for each view. Nothing from it is stored, counted or mixed with BeautyMe ratings.
 - **Map tiles** come from OpenFreeMap (OpenStreetMap data, free, no key, no uptime guarantee). Set `NEXT_PUBLIC_MAP_STYLE_URL` to use another provider or your own.
 
 ## Before production

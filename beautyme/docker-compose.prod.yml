@@ -65,6 +65,7 @@ services:
       context: ./frontend
       args:
         NEXT_PUBLIC_SITE_URL: https://${DOMAIN:?}
+        NEXT_PUBLIC_GOOGLE_MAPS_KEY: ${GOOGLE_MAPS_KEY:-}
         NEXT_PUBLIC_MAP_STYLE_URL: ${MAP_STYLE_URL:-https://tiles.openfreemap.org/styles/positron}
     image: beautyme-web
     restart: unless-stopped

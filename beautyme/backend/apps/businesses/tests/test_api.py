@@ -211,5 +211,6 @@ class DirectoryTests(TestCase):
         removed.save()
         call_command("load_directory", stdout=StringIO())
         self.assertEqual(Business.objects.count(), total)
+        self.assertTrue(listed.exclude(google_place_id="").exists())
         self.assertFalse(self.client.get(f"/api/v1/businesses/{claimed.slug}/").json()["is_unclaimed"])
         self.assertEqual(self.client.get(f"/api/v1/businesses/{removed.slug}/").status_code, 404)
