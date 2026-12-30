@@ -29,7 +29,7 @@ if [ ! -x "$home/micromamba" ]; then
 fi
 if [ ! -f "$home/tools/.ready" ]; then
   echo 'Installing Python, Node.js and the database. This happens once.'
-  "$home/micromamba" create -y -q --no-rc -p "$home/tools" --override-channels -c conda-forge python=3.13 nodejs=22 postgresql=17 postgis libgdal-core geos
+  "$home/micromamba" create -y --no-rc -p "$home/tools" --override-channels -c conda-forge python=3.13 nodejs=22 postgresql=18 postgis libgdal-core geos > "$home/install.log" 2>&1 || { tail -n 30 "$home/install.log"; exit 1; }
   touch "$home/tools/.ready"
 fi
 export PATH="$home/tools/bin:$PATH"
