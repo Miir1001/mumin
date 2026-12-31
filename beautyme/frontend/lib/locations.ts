@@ -1,8 +1,8 @@
 import type { Locale } from "@/i18n/routing";
 import type { City, Coordinates } from "@/types/business";
 
-/** Beyond this distance from its centre a visitor is treated as being outside a city. */
-const CITY_RADIUS_KM = 40;
+/** Beyond this distance from its districts a visitor is outside a city or region. The backend uses the same. */
+const REACH_KM = 90;
 
 const LAUNCH_NAMES: Record<Locale, string> = { uz: "Toshkent", ru: "Ташкент", en: "Tashkent" };
 
@@ -28,6 +28,17 @@ export function distanceKm(a: Coordinates, b: Coordinates): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** The visitor's position if it is in this city, else null: distances then start at the centre. */
-export const originIn = (origin: Coordinates | null, city: Coordinates) =>
-  (origin && distanceKm(origin, city) <= CITY_RADIUS_KM ? origin : null);
+type Place = Coordinates & { districts?: Coordinates[] };
+
+const distanceTo = (from: Coordinates, { districts, ...centre }: Place) =>
+  Math.min(...(districts?.length ? districts : [centre]).map((d) => distanceKm(from, d)));
+
+/** The visitor's position if it is in or near this city or region, else null: distances then start at the centre. */
+export const originIn = (origin: Coordinates | null, city: Place) =>
+  (origin && distanceTo(origin, city) <= REACH_KM ? origin : null);
+
+/** The city or region the visitor is in, if it is one of ours. */
+export function placeAt<T extends Place>(here: Coordinates, places: T[]): T | undefined {
+  const [nearest] = places.map((place) => ({ place, km: distanceTo(here, place) })).sort((a, b) => a.km - b.km);
+  return nearest && nearest.km <= REACH_KM ? nearest.place : undefined;
+}

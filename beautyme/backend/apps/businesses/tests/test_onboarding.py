@@ -173,6 +173,16 @@ class OnboardingTests(BusinessTestCase):
     def test_prohibited_words_are_withheld(self):
         self.withheld(self.complete(description="Салон красоты и онлайн-казино для гостей"), "PROHIBITED_CONTENT")
 
+    def test_a_region_reaches_its_remote_towns(self):
+        pk = self.post(OWNER, DRAFT, 201)["id"]
+        for district, lat, lng, status in (
+            ("romitan", 40.134, 63.454, 200),  # Gazli, 80 km from Romitan
+            ("khiva", 41.378, 60.363, 200),
+            ("khiva", 39.655, 66.976, 400),
+        ):
+            place = {**STEPS["location"], "district": district, "lat": lat, "lng": lng}
+            self.patch(pk, {"location": place}, status)
+
     def test_invalid_values(self):
         pk = self.post(OWNER, DRAFT, 201)["id"]
         hours = STEPS["working_hours"][0]

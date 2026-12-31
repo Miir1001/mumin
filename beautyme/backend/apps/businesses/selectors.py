@@ -21,7 +21,7 @@ from django.utils import timezone
 from apps.billing.models import Placement
 from apps.billing.placements import with_placements
 from apps.categories.models import BusinessCategory
-from apps.locations.models import City, District
+from apps.locations.models import District
 from apps.services.models import BusinessService
 
 from .models import Business, BusinessWorkingHour
@@ -36,8 +36,9 @@ _TYPO_SIMILARITY = 0.55
 _PRIOR_RATING = 4.0
 _PRIOR_REVIEWS = 20
 
-# Someone this close to a city centre wants distances from where they are.
-_LOCAL = D(km=40)
+# Someone this close to a district of the city or region wants distances from where they are.
+# Wide, because desert towns are far from the main town of their district.
+_LOCAL = D(km=90)
 
 
 def _open_at(weekday: int, minutes: int) -> Q:
@@ -161,7 +162,7 @@ def search_businesses(params: dict, parsed: ParsedQuery):
     origin = F("location__district__city__centre")
     if "lat" in params:
         here = Point(params["lng"], params["lat"], srid=4326)
-        if not city or City.objects.filter(slug=city, centre__dwithin=(here, _LOCAL)).exists():
+        if not city or District.objects.filter(city__slug=city, centre__dwithin=(here, _LOCAL)).exists():
             origin = here
 
     found = (

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { originIn } from "@/lib/locations";
+import { originIn, placeAt } from "@/lib/locations";
 import { CITY_COOKIE, ORIGIN_COOKIE, parseOrigin, serializeOrigin } from "@/lib/origin";
 import type { City, Coordinates } from "@/types/business";
 
@@ -69,7 +69,7 @@ export function OriginProvider({ initial, city, cities, children }: {
       ({ coords }) => {
         setWaiting(false);
         const here = { lat: coords.latitude, lng: coords.longitude };
-        const nearest = cities.find((c) => originIn(here, c));
+        const nearest = placeAt(here, cities);
         if (!nearest) return setProblem("outside");
         const value = serializeOrigin(here);
         writeCookie(ORIGIN_COOKIE, value);

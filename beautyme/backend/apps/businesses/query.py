@@ -21,9 +21,17 @@ _OPEN_TODAY = re.compile(r"\b(open today|открыт\w* сегодня|сего
 _BEST = re.compile(r"\b(best|top rated|top|лучш\w*|eng yaxshi)\b")
 _CHEAP = re.compile(r"\b(cheapest|cheap|недорог\w*|дешев\w*|arzon\w*)\b")
 _NOISE = {
-    "a", "an", "the", "in", "at", "for", "and", "with", "district",
-    "в", "во", "на", "и", "для", "с", "район", "районе",
-    "va", "bilan", "uchun", "tumani", "tumanida",
+    "a", "an", "the", "in", "at", "for", "and", "with", "district", "region",
+    "в", "во", "на", "и", "для", "с", "район", "районе", "область", "области", "город", "городе",
+    "va", "bilan", "uchun", "tumani", "tumanida", "viloyati", "viloyatida",
+}
+# Places that are also ordinary words, first names, streets or metro stations ("uzun soch" is long hair,
+# "akne qarshi" is against acne). They count only alone or with the Uzbek ending for "in": "Qarshida".
+_AMBIGUOUS = {
+    "qarshi", "uzun", "узун", "pop", "пап", "kitob", "nishon", "marhamat", "мархамат", "kasbi", "касби",
+    "касан", "koson", "olot", "sox", "сох", "бука", "boston", "shirin", "ширин", "muborak", "furqat",
+    "фуркат", "beruniy", "беруни", "beruni", "mirishkor", "миришкор", "dostlik", "paxtakor", "пахтакор",
+    "pakhtakor",
 }
 
 
@@ -42,13 +50,19 @@ class ParsedQuery:
 
 
 def _find_place(text: str, places: dict[str, list[str]]) -> tuple[str | None, str]:
-    """The first place named in the text, and the text without it."""
-    for slug, names in places.items():
-        for name in {normalize(n) for n in names}:
+    """The place named in the text, and the text without it. "Tashkent region" is tried before "Tashkent"."""
+    named = {(normalize(name), slug) for slug, names in places.items() for name in names}
+    for name, slug in sorted(named, key=lambda pair: (-len(pair[0]), pair)):
+        stem = name.removesuffix("а")
+        if stem not in text:
+            continue
+        if name in _AMBIGUOUS:
+            pattern = re.compile(rf"\b{name}da\b|^\s*{name}\s*$")
+        else:
             # Endings are allowed: "Mirobodda", "в Мирабаде", "на Чиланзаре", "в Бухаре".
-            pattern = re.compile(rf"\b{re.escape(name.removesuffix('а'))}\w{{0,4}}\b")
-            if pattern.search(text):
-                return slug, pattern.sub(" ", text)
+            pattern = re.compile(rf"\b{re.escape(stem)}\w{{0,4}}\b")
+        if pattern.search(text):
+            return slug, pattern.sub(" ", text)
     return None, text
 
 
@@ -75,6 +89,7 @@ def parse_query(
         if hits and getattr(parsed, attribute) is None:
             setattr(parsed, attribute, value)
 
+    text = re.sub(r"\bташкентск\w+ област\w+", "ташкентская область", text)
     # Districts first: "Old Bukhara" also contains the name of its city.
     parsed.district, text = _find_place(text, districts)
     parsed.city, text = _find_place(text, cities or {})

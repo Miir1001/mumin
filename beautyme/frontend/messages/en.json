@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "BeautyMe: discover beauty around you",
-    "description": "Find salons, barbershops and beauty professionals near you in Tashkent and Bukhara. Compare services, prices and opening hours."
+    "description": "Find salons, barbershops and beauty professionals near you anywhere in Uzbekistan. Compare services, prices and opening hours."
   },
   "common": {
     "skip": "Skip to content",
@@ -21,7 +21,7 @@
   },
   "nav": {
     "search": "Search",
-    "city": "City",
+    "city": "City or region",
     "label": "Main navigation",
     "home": "BeautyMe home",
     "explore": "Explore",
@@ -49,14 +49,14 @@
     "options": "Suggestions",
     "where": "Where?",
     "allDistricts": "All of {city}",
-    "otherCities": "Other cities",
+    "otherCities": "Other cities and regions",
     "submit": "Find services",
     "locate": "Use my location",
     "locating": "Finding you",
     "located": "Using your location",
     "denied": "Location is blocked in your browser. Choose a district instead.",
     "unavailable": "Your location could not be found. Choose a district instead.",
-    "outside": "We are not in your city yet, so distances are measured from the city centre.",
+    "outside": "BeautyMe does not cover the place where you are, so distances are measured from the city centre.",
     "suggestions": {
       "haircut": "Haircut",
       "manicure": "Manicure",
@@ -97,7 +97,7 @@
   },
   "sampleNotice": "Listings marked Sample are fictional: their comments, ratings and prices are examples and their photos are stock images.",
   "results": {
-    "fromCentre": "Distances are measured from the centre of {city}.",
+    "fromCentre": "Distances are measured from the centre of the main city ({city}).",
     "fromYou": "Distances are measured from your location.",
     "count": "{count, plural, one {# business} other {# businesses}}",
     "understood": "Also filtered by:",
@@ -150,7 +150,7 @@
     "discover": "Discover",
     "forBusiness": "For business",
     "account": "Account",
-    "launch": "Launching in Tashkent and Bukhara, Uzbekistan",
+    "launch": "Launching across Uzbekistan",
     "rights": "© {year} BeautyMe",
     "contact": "Contact us",
     "createAccount": "Create an account"
@@ -171,7 +171,7 @@
   "explore": {
     "title": "Explore {city}",
     "titleCategory": "{category} in {city}",
-    "body": "Compare services, prices and opening hours across the city."
+    "body": "Compare services, prices and opening hours in one place."
   },
   "searchPage": {
     "title": "Search",
@@ -179,7 +179,7 @@
     "hint": "Try a business name or a full phrase, such as “best manicure in Mirabad” or “haircut under 150,000 UZS”."
   },
   "filters": {
-    "city": "City",
+    "city": "City or region",
     "title": "Filters",
     "category": "Category",
     "anyCategory": "All categories",
@@ -222,7 +222,7 @@
     "truncated": "Showing the first {shown} of {count}. Zoom in to see the rest.",
     "emptyTitle": "Nothing in this area",
     "emptyBody": "Move the map or remove some filters.",
-    "wholeCity": "Show the whole city",
+    "wholeCity": "Show the whole area",
     "preview": "Selected business",
     "resize": "Resize preview",
     "mapErrorTitle": "The map did not load",
@@ -512,7 +512,7 @@
     "not_draft": "This listing is already submitted and cannot be changed here.",
     "not_found": "This listing no longer exists.",
     "too_many_drafts": "You have 5 unfinished drafts. Finish or delete one first.",
-    "outside_city": "This place is outside the city of the chosen district. Move the pin or choose another district.",
+    "outside_city": "This place is too far from the chosen district. Move the pin or choose another district.",
     "pin_missing": "Place the pin on the map.",
     "invalid_username": "Enter a username or a profile link.",
     "hours_order": "Closing must be within 24 hours of opening.",

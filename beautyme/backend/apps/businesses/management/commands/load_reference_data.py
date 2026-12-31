@@ -4,14 +4,18 @@ from django.db import transaction
 
 from apps.categories.models import BusinessCategory
 from apps.locations.models import City, District
+from apps.locations.regions import DISTRICTS as REGION_DISTRICTS
+from apps.locations.regions import REGIONS
 
-# slug, uz, ru, en, lat, lng. The first one is the default.
+# What a visitor chooses: Tashkent, then every region. The first one is the default.
+# slug, uz, ru, en, lat, lng
 CITIES = [
     ("tashkent", "Toshkent", "Ташкент", "Tashkent", 41.3111, 69.2797),
     ("bukhara", "Buxoro", "Бухара", "Bukhara", 39.7680, 64.4220),
+    *REGIONS,
 ]
 
-# slug, uz, ru, en, lat, lng (approximate centres)
+# slug, uz, ru, en, lat, lng (approximate centres). Those of the other regions are in apps/locations/regions.py.
 DISTRICTS = {"tashkent": [
     ("mirabad", "Mirobod", "Мирабад", "Mirabad", 41.286, 69.283),
     ("yunusabad", "Yunusobod", "Юнусабад", "Yunusabad", 41.365, 69.288),
@@ -60,7 +64,7 @@ class Command(BaseCommand):
                 **dict(zip(NAMES, city_names, strict=True)),
                 "centre": Point(city_lng, city_lat, srid=4326), "is_active": True,
             })
-            for slug, *names, lat, lng in DISTRICTS[city_slug]:
+            for slug, *names, lat, lng in [*DISTRICTS.get(city_slug, []), *REGION_DISTRICTS.get(city_slug, [])]:
                 District.objects.get_or_create(slug=slug, defaults={
                     "city": city, **dict(zip(NAMES, names, strict=True)),
                     "centre": Point(lng, lat, srid=4326),

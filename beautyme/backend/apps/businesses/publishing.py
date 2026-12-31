@@ -11,13 +11,15 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.administration.models import platform_settings
-from apps.locations.models import City
+from apps.locations.models import District
 from apps.notifications.service import notify_admin
 
 from .models import Business, BusinessMedia, ModerationFlag
 from .text import normalize, to_latin
 
-CITY_RADIUS = D(km=30)
+DISTRICT_RADIUS = D(km=30)
+# Remote towns may be this far from the nearest district centre.
+REMOTE_RADIUS = D(km=200)
 SAME_PLACE = D(m=150)
 SAME_NAME = 0.75
 
@@ -48,7 +50,13 @@ def missing_steps(business: Business) -> list[dict]:
 
 
 def outside_city(point, city) -> bool:
-    return not City.objects.filter(pk=city.pk, centre__dwithin=(point, CITY_RADIUS)).exists()
+    """Further than usual from every district of the city or region, and closer to another one."""
+    if city.districts.filter(centre__dwithin=(point, DISTRICT_RADIUS)).exists():
+        return False
+    nearest = District.objects.filter(centre__dwithin=(point, REMOTE_RADIUS)).annotate(
+        gap=Distance("centre", point)
+    ).order_by("gap").first()
+    return nearest is None or nearest.city_id != city.pk
 
 
 def _suspicions(business: Business) -> list[tuple[str, str]]:

@@ -203,7 +203,9 @@ class DiscoveryApiTests(TestCase):
             return {b["city"] for b in self.get(page_size=48, **params)["results"]}
 
         listed = self.get("/api/v1/locations/")
-        self.assertEqual([c["slug"] for c in listed], ["tashkent", "bukhara"])
+        self.assertEqual([c["slug"] for c in listed][:2], ["tashkent", "bukhara"])
+        self.assertEqual(len(listed), 14)
+        self.assertTrue(all(len(c["districts"]) > 10 for c in listed))
         self.assertEqual(cities(), {"tashkent", "bukhara"})
         self.assertEqual(cities(city="bukhara"), {"bukhara"})
         # A place in the phrase or a chosen district beats the chosen city.
@@ -213,6 +215,14 @@ class DiscoveryApiTests(TestCase):
             self.assertEqual({b["city"] for b in answer["results"]}, {"bukhara"}, phrase)
         self.assertEqual(cities(q="Old Bukhara", city="tashkent"), {"bukhara"})
         self.assertEqual(cities(district="mirabad", city="bukhara"), {"tashkent"})
+        for phrase, city, district in (
+            ("massaj Samarqandda", "samarkand", None), ("маникюр в Хиве", "khorezm", "khiva"),
+            ("nails in Tashkent region", "tashkent-region", None), ("маникюр в Ташкентской области", "tashkent-region", None),
+            ("Qarshida massaj", "kashkadarya", "karshi"), ("Kattakurgan district", "samarkand", "kattakurgan-district"),
+            ("uzun soch", "tashkent", None), ("akne qarshi", "tashkent", None),
+        ):
+            read = self.get(q=phrase, city="tashkent")["interpreted"]
+            self.assertEqual((read["city"], read["district"]), (city, district), phrase)
         # Both cities offer every category.
         for category in self.get("/api/v1/categories/"):
             self.assertEqual(cities(category=category["slug"]), {"tashkent", "bukhara"})

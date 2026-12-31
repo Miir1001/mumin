@@ -3,7 +3,7 @@ import { filterHref, parseFilters, toApiParams } from "@/lib/filters";
 import { formatDecimal, formatNumber } from "@/lib/format";
 import { groupPins } from "@/lib/group-pins";
 import { isOpenAt } from "@/lib/hours";
-import { boundsOf, distanceKm, launchCity, originIn } from "@/lib/locations";
+import { boundsOf, distanceKm, launchCity, originIn, placeAt } from "@/lib/locations";
 import { parseOrigin, serializeOrigin } from "@/lib/origin";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
@@ -80,6 +80,13 @@ describe("cities", () => {
     expect(originIn(near, bukhara)).toBe(near);
     expect(originIn(near, launchCity("en"))).toBeNull();
     expect(originIn(null, bukhara)).toBeNull();
+  });
+  it("finds the region by its districts", () => {
+    const tashkent = { ...launchCity("en"), districts: [] };
+    const region = { lat: 41.043, lng: 69.358, districts: [{ lat: 41.473, lng: 69.581 }] };
+    expect(placeAt({ lat: 41.46, lng: 69.55 }, [tashkent, region])).toBe(region);
+    expect(placeAt({ lat: 41.3, lng: 69.27 }, [tashkent, region])).toBe(tashkent);
+    expect(placeAt({ lat: 55.75, lng: 37.61 }, [tashkent, region])).toBeUndefined();
   });
   it("draws a box around every district", () => {
     const [west, south, east, north] = boundsOf([bukhara, { lat: 39.79, lng: 64.45 }]);

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "BeautyMe: goʻzallik yoningizda",
-    "description": "Toshkent va Buxoroda yaqin atrofdagi salonlar, sartaroshxonalar va goʻzallik ustalarini toping. Xizmatlar, narxlar va ish vaqtini solishtiring."
+    "description": "Butun Oʻzbekiston boʻylab yaqin atrofdagi salonlar, sartaroshxonalar va goʻzallik ustalarini toping. Xizmatlar, narxlar va ish vaqtini solishtiring."
   },
   "common": {
     "skip": "Asosiy qismga oʻtish",
@@ -21,7 +21,7 @@
   },
   "nav": {
     "search": "Qidiruv",
-    "city": "Shahar",
+    "city": "Shahar yoki viloyat",
     "label": "Asosiy menyu",
     "home": "BeautyMe bosh sahifasi",
     "explore": "Kashf etish",
@@ -49,14 +49,14 @@
     "options": "Takliflar",
     "where": "Qayerda?",
     "allDistricts": "{city}: barcha hududlar",
-    "otherCities": "Boshqa shaharlar",
+    "otherCities": "Boshqa shahar va viloyatlar",
     "submit": "Xizmat topish",
     "locate": "Joylashuvim",
     "locating": "Aniqlanmoqda",
     "located": "Yoningizda",
     "denied": "Brauzerda joylashuvga ruxsat berilmagan. Tumanni tanlang.",
     "unavailable": "Joylashuvingiz aniqlanmadi. Tumanni tanlang.",
-    "outside": "Hozircha sizning shahringizda ishlamaymiz, shuning uchun masofa shahar markazidan hisoblanadi.",
+    "outside": "BeautyMe hozircha siz turgan joyda ishlamaydi, shuning uchun masofa shahar markazidan hisoblanadi.",
     "suggestions": {
       "haircut": "Soch olish",
       "manicure": "Manikyur",
@@ -97,7 +97,7 @@
   },
   "sampleNotice": "«Namuna» belgisi bor bizneslar toʻqima: ulardagi sharh, baho va narxlar namuna, suratlar esa fotobankdan olingan.",
   "results": {
-    "fromCentre": "Masofa shahar markazidan hisoblangan ({city}).",
+    "fromCentre": "Masofa asosiy shahar markazidan hisoblangan ({city}).",
     "fromYou": "Masofa joylashuvingizdan hisoblangan.",
     "count": "{count} ta joy",
     "understood": "Bular ham hisobga olindi:",
@@ -150,7 +150,7 @@
     "discover": "Katalog",
     "forBusiness": "Biznes uchun",
     "account": "Hisob",
-    "launch": "Toshkent va Buxoroda, Oʻzbekistonda ishga tushmoqda",
+    "launch": "Butun Oʻzbekistonda ishga tushmoqda",
     "rights": "© {year} BeautyMe",
     "contact": "Biz bilan aloqa",
     "createAccount": "Hisob yaratish"
@@ -171,7 +171,7 @@
   "explore": {
     "title": "{city}: salonlar va ustalar",
     "titleCategory": "{city}: {category}",
-    "body": "Shahar boʻylab xizmatlar, narxlar va ish vaqtini solishtiring."
+    "body": "Xizmatlar, narxlar va ish vaqtini bir joyda solishtiring."
   },
   "searchPage": {
     "title": "Qidiruv",
@@ -179,7 +179,7 @@
     "hint": "Joy nomini yoki butun jumlani yozish mumkin: “Mirobodda eng yaxshi manikyur”, “soch olish 150 000 soʻmgacha”."
   },
   "filters": {
-    "city": "Shahar",
+    "city": "Shahar yoki viloyat",
     "title": "Filtrlar",
     "category": "Turkum",
     "anyCategory": "Barcha turkumlar",
@@ -222,7 +222,7 @@
     "truncated": "{count} tadan dastlabki {shown} tasi koʻrsatilgan. Qolganini koʻrish uchun yaqinlashtiring.",
     "emptyTitle": "Bu hududda hech narsa yoʻq",
     "emptyBody": "Xaritani suring yoki baʼzi filtrlarni olib tashlang.",
-    "wholeCity": "Butun shaharni koʻrsatish",
+    "wholeCity": "Butun hududni koʻrsatish",
     "preview": "Tanlangan joy",
     "resize": "Kartani kattalashtirish",
     "mapErrorTitle": "Xarita yuklanmadi",
@@ -512,7 +512,7 @@
     "not_draft": "Bu biznes yuborilgan, uni bu yerda oʻzgartirib boʻlmaydi.",
     "not_found": "Bu biznes endi mavjud emas.",
     "too_many_drafts": "Sizda 5 ta tugallanmagan qoralama bor. Avval birini yakunlang yoki oʻchiring.",
-    "outside_city": "Bu joy tanlangan hudud shahridan tashqarida. Belgini suring yoki boshqa hududni tanlang.",
+    "outside_city": "Bu joy tanlangan hududdan juda uzoq. Belgini suring yoki boshqa hududni tanlang.",
     "pin_missing": "Xaritaga belgi qoʻying.",
     "invalid_username": "Foydalanuvchi nomi yoki profil havolasini kiriting.",
     "hours_order": "Yopilish ochilishdan keyingi 24 soat ichida boʻlishi kerak.",
