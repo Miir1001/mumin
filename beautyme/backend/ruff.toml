@@ -1,0 +1,10 @@
+line-length = 110
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[lint.per-file-ignores]
+# Tables of cases and seed data; seed tables read better with one record per line.
+"**/tests/*.py" = ["E501"]
+"**/migrations/*.py" = ["E501"]
+"**/management/commands/load_*.py" = ["E501"]

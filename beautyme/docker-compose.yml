@@ -1,0 +1,47 @@
+# Local development only: debug mode, a known password and sample businesses.
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: beautyme
+      POSTGRES_PASSWORD: beautyme
+      POSTGRES_DB: beautyme
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      # Over TCP, so the image's temporary setup server does not count as ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "beautyme"]
+      interval: 3s
+      retries: 40
+  api:
+    build: ./backend
+    environment:
+      DJANGO_DEBUG: "1"
+      SITE_ORIGINS: ${SITE_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      MEDIA_ROOT: /media
+      DATABASE_URL: postgis://beautyme:beautyme@db:5432/beautyme
+    command: >
+      sh -c "python manage.py migrate
+      && python manage.py load_reference_data
+      && python manage.py load_sample_businesses
+      && python manage.py load_directory
+      && python manage.py runserver 0.0.0.0:8000"
+    volumes: ["./backend:/app", "media:/media"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+  # Reminders and messages. They are printed here instead of being sent.
+  worker:
+    build: ./backend
+    environment:
+      DJANGO_DEBUG: "1"
+      SITE_ORIGINS: ${SITE_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      DATABASE_URL: postgis://beautyme:beautyme@db:5432/beautyme
+    command: python manage.py worker
+    volumes: ["./backend:/app"]
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  db:
+  media:
